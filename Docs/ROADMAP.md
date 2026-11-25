@@ -7,23 +7,28 @@
 - Add build, format, and smoke-test commands.
 - Add deny-all Firebase configuration placeholders.
 
-## Phase 2 — Domain Design
+## Phase 2 — Domain Design (in progress)
 
 - Resolve the open product and security questions in this document.
-- Define application, dedication, localization, schedule, placement, and ordering models.
-- Define repository protocols and domain validation.
-- Add exhaustive unit tests for activation, scheduling, ordering, and localization fallback.
+- Define application, dedication, localization, schedule, placement, and ordering models. **Complete.**
+- Add model validation, serialization, and unit tests. **Complete.**
+- Define repository protocols, dependency containers, and offline mocks. **Complete.**
+- Define use-case contracts.
+- Add use cases and exhaustive tests for runtime activation, ordering, and localization fallback.
 
 ## Phase 3 — Firebase Data Layer
 
-- Select Firebase projects for development and production.
+- Configure Firebase CLI, deny-all rules, indexes, and local Auth/Firestore emulators. **Complete.**
+- Define administrative/public schemas, serialization DTOs, initial types, indexes, and emulator seed data. **Complete.**
+- Manually create and select separate Firebase projects for development and production.
 - Add Firebase Apple SDK products only to Data and composition targets.
 - Define Firestore paths, DTOs, mappers, indexes, and error translation.
-- Test Authentication and Firestore rules with the Firebase Emulator Suite.
+- Add Firebase email/password adapter and strict-concurrency error translation. **Complete.**
+- Test Authentication and Firestore rules with the Firebase Emulator Suite. **Complete: 15 emulator tests pass.**
 
 ## Phase 4 — Administration App
 
-- Implement sign-in and authorization states.
+- Implement sign-in, restored-session, authorization, error, and logout states. **Complete.**
 - Add application and dedication management workflows using MVVM.
 - Add validation, loading, empty, error, and accessibility states.
 - Add unit tests and focused UI tests for critical flows.

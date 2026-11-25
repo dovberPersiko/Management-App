@@ -1,0 +1,120 @@
+# Firebase Environment Setup
+
+## Safety Boundary
+
+This repository contains no Firebase credentials and has not been connected to a live project. Never commit service-account keys, CLI tokens, or `GoogleService-Info.plist`. Apple configuration plists identify an app and project but do not grant administrative access; they are still kept local here to prevent environment mix-ups.
+
+Do not enable billing, paid Firestore features, extensions, Cloud Functions, or other paid services without explicit approval. Do not deploy to production without explicit approval. The checked-in rules permit public reads only from `publishedApps`; all administrative paths require an active administrator grant.
+
+## Prerequisites
+
+Install Node.js, Firebase CLI, and Java 11 or newer. Node.js and Java are already available on the current development machine; Firebase CLI is not.
+
+```sh
+npm install --global firebase-tools
+firebase --version
+firebase login
+```
+
+Login is required for live project management, not for the local `demo-` emulator project. Do not generate or store a CI token for local development.
+
+## Environment Matrix
+
+| Environment | Project selection | Apple configuration | Permitted use |
+| --- | --- | --- | --- |
+| Local | `demo-dedications-local` | Emulator wiring only | Development and automated tests |
+| Development | `.firebaserc` alias `development` | Development plist for each registered bundle ID | Approved integration testing |
+| Production | `.firebaserc` alias `production` | Production plist for each registered bundle ID | Explicitly approved releases and deployments only |
+
+Development and production must never share a Firebase project, Auth tenant, Firestore database, or Apple configuration plist.
+
+## Local Emulator Suite
+
+The local project ID is `demo-dedications-local`. A `demo-` ID has no live resources, so accidental non-emulated calls fail instead of reaching development or production.
+
+```sh
+make firebase-emulators
+```
+
+This starts Firestore on `127.0.0.1:8080`, Authentication on `127.0.0.1:9099`, and Emulator Suite UI on `127.0.0.1:4000`. The first run downloads emulator binaries. Run `make firebase-validate` to start Firestore briefly and verify that the CLI can load the checked-in rules and indexes.
+
+Install and run the authorization tests with:
+
+```sh
+make firebase-rules-install
+make firebase-rules-test
+```
+
+With the emulators running, load deterministic Firestore examples in another terminal:
+
+```sh
+make firebase-seed
+```
+
+This clears and reseeds only the local demo database. It does not create an Authentication emulator user; `admins/local-admin` is a Firestore schema fixture whose document ID demonstrates the required UID relationship.
+
+Debug builds use a non-secret `demo-dedications-local` configuration and connect both SDKs to the local emulators before their first use. No `GoogleService-Info.plist` is needed for this default local mode:
+
+```swift
+Auth.auth().useEmulator(withHost: "127.0.0.1", port: 9099)
+Firestore.firestore().useEmulator(withHost: "127.0.0.1", port: 8080)
+```
+
+To test a Debug build against a registered development Firebase project, add its untracked `GoogleService-Info.plist` and set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` in the scheme environment. Release builds always require configured Firebase project credentials.
+
+These addresses work for the iOS Simulator. Physical devices require the Mac's LAN address and an intentionally exposed emulator host; do not expose emulator ports on an untrusted network.
+
+## Create Development and Production Projects
+
+Perform these steps manually in the Firebase console twice, once for development and once for production:
+
+1. Create two distinct Firebase projects with unmistakable names, such as `dedications-development` and `dedications-production`.
+2. Keep both projects on the no-cost plan. Decline Google Analytics unless it is separately required and approved.
+3. Open **Databases & Storage > Firestore**, create the `(default)` database in Native mode, and select **Production mode** so access starts deny-all.
+4. Choose the database location deliberately. The location affects latency and cannot be casually changed later; use the same approved region strategy in both environments.
+5. Open **Security > Authentication > Sign-in method** and enable only **Email/Password** for administrators. Do not enable anonymous authentication.
+6. Do not create service-account keys. Firebase Apple SDKs use client configuration plus Security Rules, never privileged backend credentials.
+
+Creating Firestore enables a Google API. Confirm the console still shows the approved no-cost plan before continuing. Features such as additional databases, backups, point-in-time recovery, TTL deletion, and extensions are outside this task.
+
+## Configure CLI Project Aliases
+
+Copy the example and replace both placeholders with actual Firebase project IDs:
+
+```sh
+cp .firebaserc.example .firebaserc
+firebase projects:list
+firebase use development
+```
+
+The local `.firebaserc` is ignored. Its aliases must remain exactly `development` and `production`. Prefer explicit project flags for any live command:
+
+```sh
+firebase deploy --only firestore --project development
+```
+
+That command is documented for future use; do not run it until rules tests exist and deployment is approved. A production deployment would use `--project production` and requires separate explicit approval.
+
+## Register Apple Applications
+
+Register every bundle identifier separately in both Firebase projects:
+
+1. In **Project settings > Your apps**, choose **Add app**, then select iOS.
+2. Enter the exact, case-sensitive bundle identifier. Confirm it before registration because Firebase does not allow changing it afterward.
+3. Register the admin app in each environment after replacing the placeholder `com.example.DedicationsAdmin` bundle identifier.
+4. Register each consumer iOS application in each environment using its published bundle identifier.
+5. Download the distinct `GoogleService-Info.plist` for every app/environment pair.
+6. Store plists outside Git and add only the correct environment's file to the relevant local Xcode configuration and target. Never copy a production plist into a development build.
+7. The package pins Firebase Apple SDK `12.5.0` and links only Core, Authentication, and Firestore into `DedicationsData`.
+
+No Apple applications were registered during this task because project access and final bundle identifiers were unavailable.
+
+## Rules and Indexes
+
+- `Backend/firestore.rules` requires an active `admins/{uid}` grant for private paths and allows unauthenticated reads only under `publishedApps`.
+- `Backend/firestore.indexes.json` contains the indexes required by the documented administrative and public queries.
+- Rules must distinguish authenticated administrators from public readers using server-verifiable authorization, not UI state.
+- Add indexes only for implemented and tested queries; speculative indexes create maintenance cost and can hide a poor schema.
+- Test all allowed and denied paths with the Emulator Suite before any development deployment.
+
+See [Administrator Authentication and Authorization](ADMIN_AUTHORIZATION.md) for trusted grant and revocation procedures.

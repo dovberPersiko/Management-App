@@ -1,5 +1,6 @@
 .DS_Store
 .build/
+node_modules/
 DerivedData/
 *.xcuserstate
 xcuserdata/
@@ -7,8 +8,13 @@ xcuserdata/
 
 # Local Firebase configuration and secrets
 .firebaserc
-GoogleService-Info.plist
-*.service-account.json
+**/GoogleService-Info*.plist
+*service-account*.json
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/
+Backend/emulator-data/
 .env
 .env.*
 !.env.example

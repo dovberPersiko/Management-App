@@ -1,0 +1,167 @@
+{
+  "projectId": "demo-dedications-local",
+  "documents": [
+    {
+      "path": "apps/demo-prayers",
+      "data": {
+        "name": "Demo Prayers",
+        "bundleIdentifier": "com.example.demo-prayers",
+        "supportedLanguages": ["en", "he"],
+        "defaultLanguage": "en",
+        "isActive": true,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "apps/demo-prayers/dedications/memorial-example",
+      "data": {
+        "typeId": "memorial",
+        "translations": {
+          "en": {
+            "title": "In memory of",
+            "name": "Example Person",
+            "description": "A local emulator dedication"
+          },
+          "he": {
+            "title": "לעילוי נשמת",
+            "name": "ישראל ישראלי",
+            "description": "הקדשה מקומית לדוגמה"
+          }
+        },
+        "isFeatured": true,
+        "placements": ["dedicationsScreen", "splash"],
+        "isActive": true,
+        "sortOrder": 0,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "apps/demo-prayers/dedications/recovery-example",
+      "data": {
+        "typeId": "recovery",
+        "translations": {
+          "en": {
+            "title": "For a complete recovery",
+            "name": "Example Patient"
+          },
+          "he": {
+            "title": "לרפואה שלמה",
+            "name": "פלוני בן פלונית"
+          }
+        },
+        "isFeatured": true,
+        "placements": ["dedicationsScreen"],
+        "isActive": true,
+        "sortOrder": 1,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "dedicationTypes/memorial",
+      "data": {
+        "localizedTitles": { "en": "Memorial", "he": "לעילוי נשמת" },
+        "sortOrder": 0,
+        "isActive": true,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "dedicationTypes/recovery",
+      "data": {
+        "localizedTitles": { "en": "Recovery", "he": "לרפואה שלמה" },
+        "sortOrder": 1,
+        "isActive": true,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "dedicationTypes/success",
+      "data": {
+        "localizedTitles": { "en": "Success", "he": "להצלחה" },
+        "sortOrder": 2,
+        "isActive": true,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "dedicationTypes/merit",
+      "data": {
+        "localizedTitles": { "en": "Merit", "he": "לזכות" },
+        "sortOrder": 3,
+        "isActive": true,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "admins/local-admin",
+      "data": {
+        "role": "administrator",
+        "isActive": true,
+        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
+        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "publishedApps/demo-prayers",
+      "data": {
+        "schemaVersion": 1,
+        "supportedLanguages": ["en", "he"],
+        "defaultLanguage": "en",
+        "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "publishedApps/demo-prayers/dedications/memorial-example",
+      "data": {
+        "schemaVersion": 1,
+        "typeId": "memorial",
+        "typeTitles": { "en": "Memorial", "he": "לעילוי נשמת" },
+        "translations": {
+          "en": {
+            "title": "In memory of",
+            "name": "Example Person",
+            "description": "A local emulator dedication"
+          },
+          "he": {
+            "title": "לעילוי נשמת",
+            "name": "ישראל ישראלי",
+            "description": "הקדשה מקומית לדוגמה"
+          }
+        },
+        "isFeatured": true,
+        "placements": ["dedicationsScreen", "splash"],
+        "sortOrder": 0,
+        "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    },
+    {
+      "path": "publishedApps/demo-prayers/dedications/recovery-example",
+      "data": {
+        "schemaVersion": 1,
+        "typeId": "recovery",
+        "typeTitles": { "en": "Recovery", "he": "לרפואה שלמה" },
+        "translations": {
+          "en": {
+            "title": "For a complete recovery",
+            "name": "Example Patient"
+          },
+          "he": {
+            "title": "לרפואה שלמה",
+            "name": "פלוני בן פלונית"
+          }
+        },
+        "isFeatured": true,
+        "placements": ["dedicationsScreen"],
+        "sortOrder": 1,
+        "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+      }
+    }
+  ]
+}

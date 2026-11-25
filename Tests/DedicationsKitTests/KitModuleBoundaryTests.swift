@@ -1,8 +1,20 @@
+import DedicationsDomain
+import DedicationsKit
+import DedicationsTestSupport
 import Testing
 
-@testable import DedicationsKit
-
 @Test
-func kitModuleCompiles() {
-    _ = KitModuleBoundary.self
+func kitDependenciesAcceptReplaceablePublicRepositories() async throws {
+    let dependencies = DedicationsKitDependencies(
+        publishedRepository: InMemoryPublishedDedicationsRepository(),
+        cache: InMemoryDedicationsCache()
+    )
+    let applicationId = try ApplicationID("application")
+
+    #expect(
+        try await dependencies.publishedRepository.publishedDedications(
+            applicationId: applicationId
+        ).isEmpty
+    )
+    #expect(try await dependencies.cache.cachedDedications(applicationId: applicationId) == nil)
 }

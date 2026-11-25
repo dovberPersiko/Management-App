@@ -1,13 +1,19 @@
 # DedicationsBackend
 
-This directory is the version-controlled Firebase boundary. The current configuration is intentionally safe but unusable: Firestore denies every read and write.
+Firebase configuration is rooted at [`../firebase.json`](../firebase.json). It configures the default Firestore database, checked-in rules and indexes, plus local Authentication and Firestore emulators.
 
-Before implementation:
+The Firestore rules allow reads from `publishedApps`, require a valid active `admins/{uid}` record for administrative access, and deny client writes to administrator grants. Administrative writes use exact schemas and server timestamps. Active app and dedication mutations must atomically write matching public projections; malformed schedules, placements, language maps, and cross-application projections are rejected.
 
-1. Create separate development and production Firebase projects.
-2. Copy `.firebaserc.example` to `../.firebaserc` and set local aliases.
-3. Define administrator authorization and consumer-read policy.
-4. Add Firebase Emulator Suite tests for every rule path.
-5. Deploy rules only after emulator tests pass.
+Use the local demo project, which has no live resources:
 
-Do not commit service-account keys, `GoogleService-Info.plist`, or production project IDs.
+```sh
+make firebase-emulators
+```
+
+The Emulator Suite UI runs at `http://127.0.0.1:4000`, Firestore at port `8080`, and Authentication at port `9099`.
+
+In another terminal, run `make firebase-seed` to clear and load the safe demo Firestore instance. The seed command refuses live project IDs and remote hosts.
+
+Run `make firebase-rules-install` once and `make firebase-rules-test` to exercise both Authentication and Firestore emulators. The suite covers public reads, denied writes, non-administrators, administrator grants, schema validation, ownership, schedules, placements, atomic publication, logout, and revocation. The CLI is pinned as a local npm dependency; Node.js, npm, and Java are required, and no live project is contacted.
+
+See [Firebase Environment Setup](../Docs/FIREBASE_SETUP.md) before creating projects, registering iOS apps, changing aliases, or running any deployment command. See [Administrator Authorization](../Docs/ADMIN_AUTHORIZATION.md) for grant and revocation procedures, and [Firestore Schema](../Docs/FIRESTORE_SCHEMA.md) for document contracts.

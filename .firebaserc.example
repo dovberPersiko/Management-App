@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "demo-dedications-local",
+    "development": "replace-with-development-project-id",
+    "production": "replace-with-production-project-id"
+  }
+}

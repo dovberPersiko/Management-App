@@ -2,7 +2,379 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasActiveAdministratorGrant() {
+      let grant = get(
+        /databases/$(database)/documents/admins/$(request.auth.uid)
+      ).data;
+      return grant.role == "administrator" && grant.isActive == true;
+    }
+
+    function isActiveAdministrator() {
+      return isSignedIn() && hasActiveAdministratorGrant();
+    }
+
+    function hasExactFields(data, required, optional) {
+      return data.keys().hasAll(required)
+        && data.keys().hasOnly(required.concat(optional));
+    }
+
+    function isBoundedString(value, maximumLength) {
+      return value is string
+        && value.size() > 0
+        && value.size() <= maximumLength
+        && value.matches('.*[^ ].*');
+    }
+
+    function isStableIdentifier(value) {
+      return value is string
+        && value.matches('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$');
+    }
+
+    function isLanguageTag(value) {
+      return value is string
+        && value.size() <= 35
+        && value.matches('^(([a-z]{2,3}(-[a-z]{3}){0,3}|[a-z]{4,8})(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+|en-GB-oed|i-ami|i-bnn|i-default|i-enochian|i-hak|i-klingon|i-lux|i-mingo|i-navajo|i-pwn|i-tao|i-tay|i-tsu|sgn-BE-FR|sgn-BE-NL|sgn-CH-DE)$');
+    }
+
+    function isLanguageAt(languages, index) {
+      return languages.size() <= index || isLanguageTag(languages[index]);
+    }
+
+    function isLanguageList(languages) {
+      return languages is list
+        && languages.size() > 0
+        && languages.size() <= 5
+        && languages.toSet().size() == languages.size()
+        && isLanguageAt(languages, 0)
+        && isLanguageAt(languages, 1)
+        && isLanguageAt(languages, 2)
+        && isLanguageAt(languages, 3)
+        && isLanguageAt(languages, 4);
+    }
+
+    function isTranslation(data) {
+      return data is map
+        && hasExactFields(data, ["title", "name"], ["description"])
+        && isBoundedString(data.title, 200)
+        && isBoundedString(data.name, 200)
+        && data.get("description", "valid-default") is string
+        && data.get("description", "valid-default").size() <= 2000
+        && data.get("description", "valid-default").matches('.*[^ ].*');
+    }
+
+    function isTranslationAt(translations, languages, index) {
+      return languages.size() <= index
+        || isTranslation(translations[languages[index]]);
+    }
+
+    function areTranslationsValid(translations, requiredLanguages) {
+      let languages = translations.keys();
+      return translations is map
+        && isLanguageList(languages)
+        && languages.toSet().hasAll(requiredLanguages)
+        && isTranslationAt(translations, languages, 0)
+        && isTranslationAt(translations, languages, 1)
+        && isTranslationAt(translations, languages, 2)
+        && isTranslationAt(translations, languages, 3)
+        && isTranslationAt(translations, languages, 4);
+    }
+
+    function isLocalizedTitleAt(titles, languages, index) {
+      return languages.size() <= index
+        || isBoundedString(titles[languages[index]], 100);
+    }
+
+    function areLocalizedTitlesValid(titles) {
+      let languages = titles.keys();
+      return titles is map
+        && isLanguageList(languages)
+        && isLocalizedTitleAt(titles, languages, 0)
+        && isLocalizedTitleAt(titles, languages, 1)
+        && isLocalizedTitleAt(titles, languages, 2)
+        && isLocalizedTitleAt(titles, languages, 3)
+        && isLocalizedTitleAt(titles, languages, 4);
+    }
+
+    function hasValidSchedule(data) {
+      return data.get("startDate", request.time) is timestamp
+        && data.get("endDate", request.time) is timestamp
+        && (!("startDate" in data) || !("endDate" in data) || data.startDate < data.endDate);
+    }
+
+    function hasValidCreateAudit(data) {
+      return data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && data.createdAt <= data.updatedAt;
+    }
+
+    function hasValidUpdateAudit(data, previousData) {
+      return data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdAt == previousData.createdAt
+        && data.updatedAt == request.time
+        && data.createdAt <= data.updatedAt;
+    }
+
+    function isApplication(data) {
+      return hasExactFields(
+          data,
+          ["name", "bundleIdentifier", "supportedLanguages", "defaultLanguage", "isActive", "createdAt", "updatedAt"],
+          []
+        )
+        && isBoundedString(data.name, 200)
+        && data.bundleIdentifier is string
+        && data.bundleIdentifier.size() <= 255
+        && data.bundleIdentifier.matches(
+          '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?([.][A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'
+        )
+        && isLanguageList(data.supportedLanguages)
+        && isLanguageTag(data.defaultLanguage)
+        && data.defaultLanguage in data.supportedLanguages
+        && data.isActive is bool;
+    }
+
+    function hasValidPlacements(placements) {
+      return placements is list
+        && placements.size() > 0
+        && placements.size() <= 2
+        && placements.toSet().size() == placements.size()
+        && placements.toSet().hasOnly(["splash", "dedicationsScreen"]);
+    }
+
+    function isDedication(data, supportedLanguages) {
+      return hasExactFields(
+          data,
+          ["typeId", "translations", "isFeatured", "placements", "isActive", "sortOrder", "createdAt", "updatedAt"],
+          ["startDate", "endDate"]
+        )
+        && isStableIdentifier(data.typeId)
+        && areTranslationsValid(data.translations, supportedLanguages)
+        && data.isFeatured is bool
+        && hasValidPlacements(data.placements)
+        && data.isActive is bool
+        && hasValidSchedule(data)
+        && data.sortOrder is int
+        && data.sortOrder >= 0;
+    }
+
+    function isDedicationType(data) {
+      return hasExactFields(
+          data,
+          ["localizedTitles", "sortOrder", "isActive", "createdAt", "updatedAt"],
+          []
+        )
+        && areLocalizedTitlesValid(data.localizedTitles)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.isActive is bool;
+    }
+
+    function publishedApplicationMatches(appId, applicationData) {
+      let path = /databases/$(database)/documents/publishedApps/$(appId);
+      let published = getAfter(path).data;
+      return existsAfter(path)
+        && published.schemaVersion == 1
+        && published.publishedAt == request.time
+        && published.supportedLanguages == applicationData.supportedLanguages
+        && published.defaultLanguage == applicationData.defaultLanguage;
+    }
+
+    function applicationPublicationIsConsistent(appId, applicationData) {
+      return applicationData.isActive
+        ? publishedApplicationMatches(appId, applicationData)
+        : !existsAfter(/databases/$(database)/documents/publishedApps/$(appId));
+    }
+
+    function publishedDedicationMatches(appId, dedicationId, dedicationData) {
+      let publishedPath = /databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId);
+      let typeId = dedicationData.typeId;
+      let typePath = /databases/$(database)/documents/dedicationTypes/$(typeId);
+      let published = getAfter(publishedPath).data;
+      let type = getAfter(typePath).data;
+      return existsAfter(publishedPath)
+        && existsAfter(typePath)
+        && type.isActive == true
+        && published.schemaVersion == 1
+        && published.publishedAt == request.time
+        && published.typeId == dedicationData.typeId
+        && published.typeTitles == type.localizedTitles
+        && published.translations == dedicationData.translations
+        && published.isFeatured == dedicationData.isFeatured
+        && published.placements == dedicationData.placements
+        && published.get("startDate", null) == dedicationData.get("startDate", null)
+        && published.get("endDate", null) == dedicationData.get("endDate", null)
+        && published.sortOrder == dedicationData.sortOrder;
+    }
+
+    function dedicationShouldBePublished(dedicationData, appData) {
+      return dedicationData.isActive == true && appData.isActive == true;
+    }
+
+    function dedicationPublicationIsConsistent(appId, dedicationId, dedicationData, appData) {
+      return dedicationShouldBePublished(dedicationData, appData)
+        ? publishedDedicationMatches(appId, dedicationId, dedicationData)
+        : !existsAfter(/databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId));
+    }
+
+    function dedicationTypeExistsAfter(typeId) {
+      return isStableIdentifier(typeId)
+        && existsAfter(/databases/$(database)/documents/dedicationTypes/$(typeId));
+    }
+
+    function publicationGateIsCurrent(appId) {
+      let parentPath = /databases/$(database)/documents/publishedApps/$(appId);
+      return !existsAfter(parentPath)
+        || getAfter(parentPath).data.publishedAt == request.time;
+    }
+
+    function validDedicationCreate(appId, dedicationId) {
+      let appPath = /databases/$(database)/documents/apps/$(appId);
+      let app = getAfter(appPath).data;
+      let dedication = request.resource.data;
+      return isStableIdentifier(appId)
+        && isStableIdentifier(dedicationId)
+        && existsAfter(appPath)
+        && isDedication(dedication, app.supportedLanguages)
+        && dedicationTypeExistsAfter(dedication.typeId)
+        && hasValidCreateAudit(dedication)
+        && (!dedication.isActive || publicationGateIsCurrent(appId))
+        && dedicationPublicationIsConsistent(
+          appId,
+          dedicationId,
+          dedication,
+          app
+        );
+    }
+
+    function validDedicationUpdate(appId, dedicationId) {
+      let appPath = /databases/$(database)/documents/apps/$(appId);
+      let app = getAfter(appPath).data;
+      let dedication = request.resource.data;
+      return existsAfter(appPath)
+        && isDedication(dedication, app.supportedLanguages)
+        && dedicationTypeExistsAfter(dedication.typeId)
+        && hasValidUpdateAudit(dedication, resource.data)
+        && (!(resource.data.isActive || dedication.isActive) || publicationGateIsCurrent(appId))
+        && dedicationPublicationIsConsistent(
+          appId,
+          dedicationId,
+          dedication,
+          app
+        );
+    }
+
+    function validPublishedApplicationWrite(appId) {
+      let sourcePath = /databases/$(database)/documents/apps/$(appId);
+      let source = getAfter(sourcePath).data;
+      return isStableIdentifier(appId)
+        && existsAfter(sourcePath)
+        && source.isActive == true
+        && request.resource.data.keys().hasOnly(
+          ["schemaVersion", "supportedLanguages", "defaultLanguage", "publishedAt"]
+        )
+        && publishedApplicationMatches(appId, source);
+    }
+
+    function validPublishedDedicationWrite(appId, dedicationId) {
+      let appPath = /databases/$(database)/documents/apps/$(appId);
+      let dedicationPath = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
+      let appData = getAfter(appPath).data;
+      let dedicationData = getAfter(dedicationPath).data;
+      return isStableIdentifier(appId)
+        && isStableIdentifier(dedicationId)
+        && existsAfter(appPath)
+        && existsAfter(dedicationPath)
+        && dedicationShouldBePublished(dedicationData, appData)
+        && publicationGateIsCurrent(appId)
+        && request.resource.data.keys().hasOnly(
+          ["schemaVersion", "typeId", "typeTitles", "translations", "isFeatured", "placements", "sortOrder", "publishedAt", "startDate", "endDate"]
+        )
+        && publishedDedicationMatches(appId, dedicationId, dedicationData);
+    }
+
+    function validPublishedDedicationDelete(appId, dedicationId) {
+      let parentPath = /databases/$(database)/documents/publishedApps/$(appId);
+      let appPath = /databases/$(database)/documents/apps/$(appId);
+      let dedicationPath = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
+      return publicationGateIsCurrent(appId)
+        && (
+          !existsAfter(parentPath)
+          || !existsAfter(appPath)
+          || !existsAfter(dedicationPath)
+          || !dedicationShouldBePublished(getAfter(dedicationPath).data, getAfter(appPath).data)
+        );
+    }
+
+    match /admins/{userId} {
+      // Authorization grants are created and revoked only by trusted tooling.
+      allow get: if isActiveAdministrator() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /apps/{appId} {
+      allow read: if isActiveAdministrator();
+      allow create: if isActiveAdministrator()
+        && isStableIdentifier(appId)
+        && isApplication(request.resource.data)
+        && hasValidCreateAudit(request.resource.data)
+        && applicationPublicationIsConsistent(appId, request.resource.data);
+      allow update: if isActiveAdministrator()
+        && isApplication(request.resource.data)
+        && hasValidUpdateAudit(request.resource.data, resource.data)
+        && applicationPublicationIsConsistent(appId, request.resource.data);
+      // Client deletion cannot prove that every dedication subdocument is gone.
+      allow delete: if false;
+
+      match /dedications/{dedicationId} {
+        allow read: if isActiveAdministrator()
+          && exists(/databases/$(database)/documents/apps/$(appId));
+        allow create: if isActiveAdministrator()
+          && validDedicationCreate(appId, dedicationId);
+        allow update: if isActiveAdministrator()
+          && validDedicationUpdate(appId, dedicationId);
+        allow delete: if isActiveAdministrator()
+          && (!resource.data.isActive || publicationGateIsCurrent(appId))
+          && !existsAfter(/databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId));
+      }
+    }
+
+    match /dedicationTypes/{typeId} {
+      allow read: if isActiveAdministrator();
+      allow create: if isActiveAdministrator()
+        && isStableIdentifier(typeId)
+        && isDedicationType(request.resource.data)
+        && hasValidCreateAudit(request.resource.data);
+      allow update: if isActiveAdministrator()
+        && isDedicationType(request.resource.data)
+        && hasValidUpdateAudit(request.resource.data, resource.data);
+      // Client deletion cannot prove that no dedication references the type. Deactivate instead.
+      allow delete: if false;
+    }
+
+    match /publishedApps/{appId} {
+      allow read: if true;
+      allow create, update: if isActiveAdministrator()
+        && validPublishedApplicationWrite(appId);
+      // Deleting the visibility gate is allowed for atomic deactivation and hidden rebuilds.
+      allow delete: if isActiveAdministrator();
+
+      match /dedications/{dedicationId} {
+        allow read: if exists(/databases/$(database)/documents/publishedApps/$(appId));
+        allow create, update: if isActiveAdministrator()
+          && validPublishedDedicationWrite(appId, dedicationId);
+        allow delete: if isActiveAdministrator()
+          && validPublishedDedicationDelete(appId, dedicationId);
+      }
+    }
+
     match /{document=**} {
+      // Unknown collections and paths stay closed.
       allow read, write: if false;
     }
   }

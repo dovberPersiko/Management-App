@@ -1,0 +1,160 @@
+import DedicationsDomain
+@preconcurrency import FirebaseAuth
+@preconcurrency import FirebaseFirestore
+import Foundation
+
+/// Firebase-backed authentication with Firestore administrator authorization.
+@MainActor
+public final class FirebaseAuthenticationRepository: AuthenticationRepository {
+    private let auth: Auth
+    private let firestore: Firestore
+
+    /// Creates a repository after `FirebaseBootstrap.configure(environment:)` has run.
+    public init() {
+        auth = Auth.auth()
+        firestore = Firestore.firestore()
+    }
+
+    /// Restores Firebase's persisted user and revalidates administrator access on the server.
+    public func currentSession() async throws -> AuthenticationSession? {
+        await waitUntilAuthIsInitialized()
+        guard let user = auth.currentUser else {
+            return nil
+        }
+
+        do {
+            return try await authorizedSession(for: user)
+        } catch let error as AuthenticationError {
+            if error == .notAuthorized || error == .sessionExpired || error == .accountDisabled {
+                try? auth.signOut()
+            }
+            throw error
+        } catch {
+            throw map(error)
+        }
+    }
+
+    /// Signs in with email/password, then requires an active administrator document.
+    public func signIn(email: String, password: String) async throws -> AuthenticationSession {
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedEmail.isEmpty, !password.isEmpty else {
+            throw AuthenticationError.invalidCredentials
+        }
+
+        let user: User
+        do {
+            user = try await auth.signIn(withEmail: normalizedEmail, password: password).user
+        } catch {
+            throw map(error)
+        }
+
+        do {
+            return try await authorizedSession(for: user)
+        } catch let error as AuthenticationError {
+            try? auth.signOut()
+            throw error
+        } catch {
+            try? auth.signOut()
+            throw map(error)
+        }
+    }
+
+    /// Ends the persisted Firebase session.
+    public func signOut() async throws {
+        do {
+            try auth.signOut()
+        } catch {
+            throw map(error)
+        }
+    }
+
+    private func waitUntilAuthIsInitialized() async {
+        await withCheckedContinuation { continuation in
+            var handle: NSObjectProtocol?
+            handle = auth.addStateDidChangeListener { [weak auth] _, _ in
+                if let handle {
+                    auth?.removeStateDidChangeListener(handle)
+                }
+                continuation.resume()
+            }
+        }
+    }
+
+    private func authorizedSession(for user: User) async throws -> AuthenticationSession {
+        do {
+            try await user.reload()
+            _ = try await user.getIDToken(forcingRefresh: true)
+        } catch {
+            throw map(error)
+        }
+
+        let snapshot: DocumentSnapshot
+        do {
+            snapshot =
+                try await firestore
+                .collection("admins")
+                .document(user.uid)
+                .getDocument(source: .server)
+        } catch {
+            throw mapAuthorizationRead(error)
+        }
+
+        guard
+            let data = snapshot.data(),
+            data["role"] as? String == "administrator",
+            data["isActive"] as? Bool == true
+        else {
+            throw AuthenticationError.notAuthorized
+        }
+
+        guard let email = user.email, !email.isEmpty else {
+            throw AuthenticationError.operationFailed(
+                reason: "The administrator account has no email address.")
+        }
+
+        do {
+            return try AuthenticationSession(
+                id: user.uid,
+                email: email,
+                displayName: user.displayName
+            )
+        } catch {
+            throw AuthenticationError.operationFailed(
+                reason: "The authenticated user profile is invalid.")
+        }
+    }
+
+    private func mapAuthorizationRead(_ error: Error) -> AuthenticationError {
+        let code = FirestoreErrorCode.Code(rawValue: (error as NSError).code)
+        switch code {
+        case .permissionDenied:
+            return .notAuthorized
+        case .unauthenticated:
+            return .sessionExpired
+        case .unavailable, .deadlineExceeded, .resourceExhausted:
+            return .unavailable
+        default:
+            return .operationFailed(reason: "Administrator authorization could not be verified.")
+        }
+    }
+
+    private func map(_ error: Error) -> AuthenticationError {
+        if let error = error as? AuthenticationError {
+            return error
+        }
+
+        let code = AuthErrorCode(rawValue: (error as NSError).code)
+        switch code {
+        case .invalidCredential, .invalidEmail, .userNotFound, .wrongPassword:
+            return .invalidCredentials
+        case .userDisabled:
+            return .accountDisabled
+        case .invalidUserToken, .userTokenExpired:
+            return .sessionExpired
+        case .networkError, .tooManyRequests:
+            return .unavailable
+        default:
+            return .operationFailed(reason: "Authentication failed.")
+        }
+    }
+}

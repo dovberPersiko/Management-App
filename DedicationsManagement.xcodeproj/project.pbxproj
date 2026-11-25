@@ -7,18 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2C0D4AB49BA78E8681324C5B /* AdminRootViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8664AD8B8560B519EEB4FDC /* AdminRootViewModel.swift */; };
-		504C0DC3448C697764F670DD /* DedicationsDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */; };
+		12F4FE1F4D1FBE1D028CDF7F /* AuthenticatedAdminView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B2CE66EF5B56D3D12E63FF6 /* AuthenticatedAdminView.swift */; };
+		1575EE0A22041DA52AB9A183 /* DedicationsDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */; };
+		504C0DC3448C697764F670DD /* DedicationsAdminPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 7EC004C56FF28BB816D28836 /* DedicationsAdminPresentation */; };
 		C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */; };
 		D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 21C89120CDFF8B0B785EA031 /* DedicationsData */; };
 		DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF931F2809F631792D200E9E /* AdminRootView.swift */; };
+		EC5521E0F3AA36C36D979D8E /* AdminSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67839F83741025371EBBB7BC /* AdminSignInView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		67839F83741025371EBBB7BC /* AdminSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSignInView.swift; sourceTree = "<group>"; };
+		8B2CE66EF5B56D3D12E63FF6 /* AuthenticatedAdminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticatedAdminView.swift; sourceTree = "<group>"; };
 		A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DedicationsAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AF02B684CEB9644E632CC6EB /* ManagementApp */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ManagementApp; path = .; sourceTree = SOURCE_ROOT; };
 		BF931F2809F631792D200E9E /* AdminRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRootView.swift; sourceTree = "<group>"; };
-		D8664AD8B8560B519EEB4FDC /* AdminRootViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRootViewModel.swift; sourceTree = "<group>"; };
 		D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationsAdminApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -27,8 +30,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				504C0DC3448C697764F670DD /* DedicationsDomain in Frameworks */,
+				504C0DC3448C697764F670DD /* DedicationsAdminPresentation in Frameworks */,
 				D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */,
+				1575EE0A22041DA52AB9A183 /* DedicationsDomain in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -47,9 +51,17 @@
 			isa = PBXGroup;
 			children = (
 				BF931F2809F631792D200E9E /* AdminRootView.swift */,
-				D8664AD8B8560B519EEB4FDC /* AdminRootViewModel.swift */,
 			);
 			path = Root;
+			sourceTree = "<group>";
+		};
+		89AFC21CAF0838FB5AE334FE /* Authentication */ = {
+			isa = PBXGroup;
+			children = (
+				67839F83741025371EBBB7BC /* AdminSignInView.swift */,
+				8B2CE66EF5B56D3D12E63FF6 /* AuthenticatedAdminView.swift */,
+			);
+			path = Authentication;
 			sourceTree = "<group>";
 		};
 		9D42ED8E3CCDD9A0F167C3BF = {
@@ -97,6 +109,7 @@
 		DAC0FAD1248AF5353EDBEB22 /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				89AFC21CAF0838FB5AE334FE /* Authentication */,
 				2DD127AC566F90F583AE5D37 /* Root */,
 			);
 			path = Presentation;
@@ -126,8 +139,9 @@
 			);
 			name = DedicationsAdmin;
 			packageProductDependencies = (
-				38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */,
+				7EC004C56FF28BB816D28836 /* DedicationsAdminPresentation */,
 				21C89120CDFF8B0B785EA031 /* DedicationsData */,
+				38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */,
 			);
 			productName = DedicationsAdmin;
 			productReference = A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */;
@@ -172,7 +186,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */,
-				2C0D4AB49BA78E8681324C5B /* AdminRootViewModel.swift in Sources */,
+				EC5521E0F3AA36C36D979D8E /* AdminSignInView.swift in Sources */,
+				12F4FE1F4D1FBE1D028CDF7F /* AuthenticatedAdminView.swift in Sources */,
 				C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -249,6 +264,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.DedicationsAdmin;
 				PRODUCT_NAME = DedicationsAdmin;
 				SDKROOT = iphoneos;
@@ -269,6 +285,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.DedicationsAdmin;
 				PRODUCT_NAME = DedicationsAdmin;
 				SDKROOT = iphoneos;
@@ -377,6 +394,10 @@
 		38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DedicationsDomain;
+		};
+		7EC004C56FF28BB816D28836 /* DedicationsAdminPresentation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DedicationsAdminPresentation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

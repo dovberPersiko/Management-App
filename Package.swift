@@ -12,28 +12,60 @@ let package = Package(
         .library(name: "DedicationsDomain", targets: ["DedicationsDomain"]),
         .library(name: "DedicationsData", targets: ["DedicationsData"]),
         .library(name: "DedicationsKit", targets: ["DedicationsKit"]),
+        .library(
+            name: "DedicationsAdminPresentation",
+            targets: ["DedicationsAdminPresentation"]
+        ),
+        .library(name: "DedicationsTestSupport", targets: ["DedicationsTestSupport"]),
+    ],
+    dependencies: [
+        .package(
+            url: "https://github.com/firebase/firebase-ios-sdk.git",
+            exact: "12.5.0"
+        )
     ],
     targets: [
         .target(name: "DedicationsDomain"),
         .target(
             name: "DedicationsData",
-            dependencies: ["DedicationsDomain"]
+            dependencies: [
+                "DedicationsDomain",
+                .product(name: "FirebaseAuth", package: "firebase-ios-sdk"),
+                .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
+                .product(name: "FirebaseFirestore", package: "firebase-ios-sdk"),
+            ]
         ),
         .target(
             name: "DedicationsKit",
-            dependencies: ["DedicationsDomain", "DedicationsData"]
+            dependencies: ["DedicationsDomain"]
         ),
-        .testTarget(
-            name: "DedicationsDomainTests",
+        .target(
+            name: "DedicationsAdminPresentation",
+            dependencies: ["DedicationsDomain"]
+        ),
+        .target(
+            name: "DedicationsTestSupport",
             dependencies: ["DedicationsDomain"]
         ),
         .testTarget(
+            name: "DedicationsDomainTests",
+            dependencies: ["DedicationsDomain", "DedicationsTestSupport"]
+        ),
+        .testTarget(
             name: "DedicationsDataTests",
-            dependencies: ["DedicationsData"]
+            dependencies: ["DedicationsData", "DedicationsDomain"]
         ),
         .testTarget(
             name: "DedicationsKitTests",
-            dependencies: ["DedicationsKit"]
+            dependencies: ["DedicationsDomain", "DedicationsKit", "DedicationsTestSupport"]
+        ),
+        .testTarget(
+            name: "DedicationsAdminPresentationTests",
+            dependencies: [
+                "DedicationsAdminPresentation",
+                "DedicationsDomain",
+                "DedicationsTestSupport",
+            ]
         ),
     ]
 )

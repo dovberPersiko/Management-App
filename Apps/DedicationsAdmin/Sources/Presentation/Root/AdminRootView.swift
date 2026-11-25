@@ -1,24 +1,25 @@
+import DedicationsAdminPresentation
 import SwiftUI
 
 struct AdminRootView: View {
-    @State private var viewModel: AdminRootViewModel
+    @State private var viewModel: AuthenticationViewModel
 
-    init(viewModel: AdminRootViewModel) {
+    init(viewModel: AuthenticationViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {
-        NavigationStack {
-            ContentUnavailableView(
-                viewModel.title,
-                systemImage: "text.document",
-                description: Text(viewModel.message)
-            )
-            .navigationTitle("Dedications")
+        Group {
+            if viewModel.isRestoring {
+                ProgressView("Restoring session…")
+            } else if let session = viewModel.session {
+                AuthenticatedAdminView(session: session, viewModel: viewModel)
+            } else {
+                AdminSignInView(viewModel: viewModel)
+            }
+        }
+        .task {
+            await viewModel.restoreSession()
         }
     }
-}
-
-#Preview {
-    AdminRootView(viewModel: AdminRootViewModel())
 }

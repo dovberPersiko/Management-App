@@ -2,13 +2,13 @@ name: DedicationsManagement
 options:
   createIntermediateGroups: true
   minimumXcodeGenVersion: 2.45.0
-packages:
-  DedicationsModules:
-    path: .
 settings:
   base:
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_VERSION: 6.0
+packages:
+  DedicationsManagement:
+    path: .
 targets:
   DedicationsAdmin:
     type: application
@@ -17,10 +17,12 @@ targets:
     sources:
       - path: Apps/DedicationsAdmin/Sources
     dependencies:
-      - package: DedicationsModules
-        product: DedicationsDomain
-      - package: DedicationsModules
+      - package: DedicationsManagement
+        product: DedicationsAdminPresentation
+      - package: DedicationsManagement
         product: DedicationsData
+      - package: DedicationsManagement
+        product: DedicationsDomain
     settings:
       base:
         CURRENT_PROJECT_VERSION: 1
@@ -28,6 +30,7 @@ targets:
         MARKETING_VERSION: 0.1.0
         PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdmin
         PRODUCT_NAME: DedicationsAdmin
+        OTHER_LDFLAGS: "$(inherited) -ObjC"
         TARGETED_DEVICE_FAMILY: "1,2"
     scheme:
       gatherCoverageData: true
