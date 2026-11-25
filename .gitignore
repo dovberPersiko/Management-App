@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+
+# Local Firebase configuration and secrets
+.firebaserc
+GoogleService-Info.plist
+*.service-account.json
+.env
+.env.*
+!.env.example

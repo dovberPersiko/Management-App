@@ -1,0 +1,384 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2C0D4AB49BA78E8681324C5B /* AdminRootViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8664AD8B8560B519EEB4FDC /* AdminRootViewModel.swift */; };
+		504C0DC3448C697764F670DD /* DedicationsDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */; };
+		C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */; };
+		D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 21C89120CDFF8B0B785EA031 /* DedicationsData */; };
+		DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF931F2809F631792D200E9E /* AdminRootView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DedicationsAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF02B684CEB9644E632CC6EB /* ManagementApp */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ManagementApp; path = .; sourceTree = SOURCE_ROOT; };
+		BF931F2809F631792D200E9E /* AdminRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRootView.swift; sourceTree = "<group>"; };
+		D8664AD8B8560B519EEB4FDC /* AdminRootViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRootViewModel.swift; sourceTree = "<group>"; };
+		D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationsAdminApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		40E47FDDE0F8FCFE8216C98C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				504C0DC3448C697764F670DD /* DedicationsDomain in Frameworks */,
+				D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		281EC464391283D1AD19B2F0 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				D2AAA571455EC40E8EE35635 /* DedicationsAdmin */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		2DD127AC566F90F583AE5D37 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				BF931F2809F631792D200E9E /* AdminRootView.swift */,
+				D8664AD8B8560B519EEB4FDC /* AdminRootViewModel.swift */,
+			);
+			path = Root;
+			sourceTree = "<group>";
+		};
+		9D42ED8E3CCDD9A0F167C3BF = {
+			isa = PBXGroup;
+			children = (
+				281EC464391283D1AD19B2F0 /* Apps */,
+				CFBA9BD26D9C87061C4B73A4 /* Packages */,
+				DE311DD0CF708595C357A4E9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BA1EDC2262F0DE1EC320D5C3 /* Application */ = {
+			isa = PBXGroup;
+			children = (
+				D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */,
+			);
+			path = Application;
+			sourceTree = "<group>";
+		};
+		CFBA9BD26D9C87061C4B73A4 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				AF02B684CEB9644E632CC6EB /* ManagementApp */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		D2AAA571455EC40E8EE35635 /* DedicationsAdmin */ = {
+			isa = PBXGroup;
+			children = (
+				D9B82467AD4E4B19A829682B /* Sources */,
+			);
+			path = DedicationsAdmin;
+			sourceTree = "<group>";
+		};
+		D9B82467AD4E4B19A829682B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				BA1EDC2262F0DE1EC320D5C3 /* Application */,
+				DAC0FAD1248AF5353EDBEB22 /* Presentation */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		DAC0FAD1248AF5353EDBEB22 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				2DD127AC566F90F583AE5D37 /* Root */,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		DE311DD0CF708595C357A4E9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BF01B292B05E98D72E4164AE /* DedicationsAdmin */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F737AEFF6547EA2899DCC5A0 /* Build configuration list for PBXNativeTarget "DedicationsAdmin" */;
+			buildPhases = (
+				ECACB4429B4AA9A9C6704D3B /* Sources */,
+				40E47FDDE0F8FCFE8216C98C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DedicationsAdmin;
+			packageProductDependencies = (
+				38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */,
+				21C89120CDFF8B0B785EA031 /* DedicationsData */,
+			);
+			productName = DedicationsAdmin;
+			productReference = A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2F43F6AE2F53A355DE606AC0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 89AD3293C0D342B0A494B128 /* Build configuration list for PBXProject "DedicationsManagement" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9D42ED8E3CCDD9A0F167C3BF;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				05F29709A7FDB4DE90E61383 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DE311DD0CF708595C357A4E9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BF01B292B05E98D72E4164AE /* DedicationsAdmin */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		ECACB4429B4AA9A9C6704D3B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */,
+				2C0D4AB49BA78E8681324C5B /* AdminRootViewModel.swift in Sources */,
+				C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4C7EC88EC7FFD1F5443CE1CF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		EC168AA2B73B0FBE735101AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.DedicationsAdmin;
+				PRODUCT_NAME = DedicationsAdmin;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		ED3BF9E8C525F892B9FB1FB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.DedicationsAdmin;
+				PRODUCT_NAME = DedicationsAdmin;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F6F894187FEC660924D78829 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		89AD3293C0D342B0A494B128 /* Build configuration list for PBXProject "DedicationsManagement" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F6F894187FEC660924D78829 /* Debug */,
+				4C7EC88EC7FFD1F5443CE1CF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F737AEFF6547EA2899DCC5A0 /* Build configuration list for PBXNativeTarget "DedicationsAdmin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ED3BF9E8C525F892B9FB1FB8 /* Debug */,
+				EC168AA2B73B0FBE735101AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		05F29709A7FDB4DE90E61383 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		21C89120CDFF8B0B785EA031 /* DedicationsData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DedicationsData;
+		};
+		38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DedicationsDomain;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 2F43F6AE2F53A355DE606AC0 /* Project object */;
+}

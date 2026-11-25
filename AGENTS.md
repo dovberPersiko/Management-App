@@ -1,0 +1,35 @@
+# Repository Guidelines
+
+## Project Structure
+
+- `Apps/DedicationsAdmin/`: native SwiftUI administration app. Keep app startup in `Application/` and feature UI in `Presentation/`.
+- `Sources/DedicationsDomain/`: entities, value objects, use cases, and repository protocols. This target must not import Firebase, SwiftUI, or concrete persistence code.
+- `Sources/DedicationsData/`: repository implementations, Firebase adapters, DTOs, and mapping code. It may depend on `DedicationsDomain`.
+- `Sources/DedicationsKit/`: public consumer SDK facade and reusable SwiftUI presentation. Keep its public API small and source-compatible.
+- `Backend/`: Firebase rules, indexes, and deployment documentation. Never place credentials here.
+- `Tests/`: Swift Testing targets mirroring package modules.
+- `Docs/`: architecture decisions and roadmap.
+
+## Build and Verification
+
+Use the checked-in Xcode project for normal work:
+
+- `make build`: compile all Swift package modules.
+- `make test`: run package tests.
+- `make admin-build`: build the admin app for a generic iOS Simulator.
+- `make lint`: check Swift formatting without modifying files.
+- `make format`: apply the repository's `swift-format` rules.
+- `make check`: run lint, package tests, and the admin build.
+- `make project`: regenerate the Xcode project with XcodeGen after changing `project.yml`.
+
+## Architecture and Coding Conventions
+
+Use Swift 6 language mode, four-space indentation, and one primary type per file. Prefer structs and immutable state. Types use `PascalCase`; properties, functions, and enum cases use `camelCase`. Use `async`/`await`; do not introduce completion-handler wrappers or GCD when a concurrency API exists.
+
+Presentation follows MVVM. View models are `@MainActor` and use Observation. Inject dependencies through protocols and explicit initializers; do not add a dependency-injection framework. Keep Firebase types behind the Data layer. Do not expose Firebase models from Domain or `DedicationsKit`.
+
+## Testing and Changes
+
+Use Swift Testing (`@Test`, `#expect`). Name tests after observable behavior, for example `expiredDedicationIsNotActive()`. Add unit tests for domain rules and data mapping; use emulator-backed integration tests only for Firebase boundaries.
+
+Commit subjects should be short and imperative, such as `Add Firestore repository adapter`. Pull requests must state scope, architectural impact, verification performed, and unresolved risks. Include screenshots for visible UI changes. Never commit `GoogleService-Info.plist`, service-account keys, or production Firebase identifiers.
