@@ -67,6 +67,42 @@ func applicationRejectsMoreThanFiveSupportedLanguages() throws {
 }
 
 @Test
+func applicationTextMatchesFirestoreLimits() throws {
+    let maximumName = String(repeating: "a", count: Application.maximumNameLength)
+    let maximumBundleIdentifier =
+        "a." + String(repeating: "b", count: Application.maximumBundleIdentifierLength - 2)
+
+    #expect(
+        try makeApplication(
+            name: maximumName,
+            bundleIdentifier: maximumBundleIdentifier
+        ).name == maximumName
+    )
+
+    let oversizedName = maximumName + "a"
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "application.name",
+            maximum: Application.maximumNameLength,
+            actual: oversizedName.count
+        )
+    ) {
+        try makeApplication(name: oversizedName)
+    }
+
+    let oversizedBundleIdentifier = maximumBundleIdentifier + "b"
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "application.bundleIdentifier",
+            maximum: Application.maximumBundleIdentifierLength,
+            actual: oversizedBundleIdentifier.count
+        )
+    ) {
+        try makeApplication(bundleIdentifier: oversizedBundleIdentifier)
+    }
+}
+
+@Test
 func dedicationRejectsMoreThanFiveTranslations() throws {
     let languages = try ["en", "he", "fr", "de", "es", "it"].map(LanguageIdentifier.init)
     let translations = try Dictionary(
@@ -140,6 +176,61 @@ func translationRejectsBlankRequiredText() {
 }
 
 @Test
+func dedicationTranslationTextMatchesFirestoreLimits() throws {
+    let maximumTitle = String(
+        repeating: "t",
+        count: DedicationTranslation.maximumTitleLength
+    )
+    let maximumName = String(
+        repeating: "n",
+        count: DedicationTranslation.maximumNameLength
+    )
+    let maximumDescription = String(
+        repeating: "d",
+        count: DedicationTranslation.maximumDescriptionLength
+    )
+
+    let translation = try DedicationTranslation(
+        title: maximumTitle,
+        name: maximumName,
+        description: maximumDescription
+    )
+    #expect(translation.title == maximumTitle)
+
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "translation.title",
+            maximum: DedicationTranslation.maximumTitleLength,
+            actual: maximumTitle.count + 1
+        )
+    ) {
+        try DedicationTranslation(title: maximumTitle + "t", name: maximumName)
+    }
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "translation.name",
+            maximum: DedicationTranslation.maximumNameLength,
+            actual: maximumName.count + 1
+        )
+    ) {
+        try DedicationTranslation(title: maximumTitle, name: maximumName + "n")
+    }
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "translation.description",
+            maximum: DedicationTranslation.maximumDescriptionLength,
+            actual: maximumDescription.count + 1
+        )
+    ) {
+        try DedicationTranslation(
+            title: maximumTitle,
+            name: maximumName,
+            description: maximumDescription + "d"
+        )
+    }
+}
+
+@Test
 func applicationRejectsBackdatedUpdates() throws {
     let english = try LanguageIdentifier("en")
     let updatedAt = referenceDate.addingTimeInterval(-1)
@@ -191,6 +282,61 @@ func dedicationTypeRemainsDynamic() throws {
     )
 
     #expect(type.id.value == "community-anniversary")
+}
+
+@Test
+func dedicationTypeTitlesMatchFirestoreLimit() throws {
+    let english = try LanguageIdentifier("en")
+    let maximumTitle = String(
+        repeating: "t",
+        count: DedicationType.maximumLocalizedTitleLength
+    )
+
+    let type = try DedicationType(
+        id: DedicationTypeID("maximum-title"),
+        localizedTitles: [english: maximumTitle],
+        sortOrder: 0,
+        isActive: true
+    )
+    #expect(type.localizedTitles[english] == maximumTitle)
+
+    let oversizedTitle = maximumTitle + "t"
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "dedicationType.localizedTitle",
+            maximum: DedicationType.maximumLocalizedTitleLength,
+            actual: oversizedTitle.count
+        )
+    ) {
+        try DedicationType(
+            id: DedicationTypeID("oversized-title"),
+            localizedTitles: [english: oversizedTitle],
+            sortOrder: 0,
+            isActive: true
+        )
+    }
+
+    #expect(
+        throws: DomainValidationError.valueTooLong(
+            field: "publishedDedication.typeTitle",
+            maximum: DedicationType.maximumLocalizedTitleLength,
+            actual: oversizedTitle.count
+        )
+    ) {
+        try PublishedDedication(
+            id: DedicationID("published-dedication"),
+            applicationId: ApplicationID("application-one"),
+            typeId: DedicationTypeID("oversized-title"),
+            typeTitles: [english: oversizedTitle],
+            translations: [english: try makeTranslation()],
+            isFeatured: false,
+            placements: [.dedicationsScreen],
+            startDate: nil,
+            endDate: nil,
+            sortOrder: 0,
+            publishedAt: referenceDate
+        )
+    }
 }
 
 @Test
@@ -296,14 +442,16 @@ func decodingRejectsInvalidDedicationDateRange() throws {
 private let referenceDate = Date(timeIntervalSince1970: 1_700_000_000)
 
 private func makeApplication(
+    name: String = "Application One",
+    bundleIdentifier: String = "com.example.application-one",
     supportedLanguages: [LanguageIdentifier]? = nil,
     defaultLanguage: LanguageIdentifier? = nil
 ) throws -> Application {
     let english = try LanguageIdentifier("en-US")
     return try Application(
         id: ApplicationID("application-one"),
-        name: "Application One",
-        bundleIdentifier: "com.example.application-one",
+        name: name,
+        bundleIdentifier: bundleIdentifier,
         supportedLanguages: supportedLanguages ?? [english],
         defaultLanguage: defaultLanguage ?? english,
         isActive: true,

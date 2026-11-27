@@ -117,8 +117,8 @@ test("authorized administrators can perform valid administrative operations", as
       updatedAt: serverTimestamp(),
     }),
   );
-  await assertFails(database.doc("apps/inactive-app").delete());
-  await assertFails(database.doc("dedicationTypes/community").delete());
+  await assertSucceeds(database.doc("apps/inactive-app").delete());
+  await assertSucceeds(database.doc("dedicationTypes/community").delete());
 });
 
 test("canonical BCP 47 language identifiers are accepted", async () => {
@@ -316,6 +316,43 @@ test("active private and public dedication records must be written atomically", 
     publishedAt: serverTimestamp(),
   });
   await assertSucceeds(updateBatch.commit());
+});
+
+test("inactive applications stage active dedications behind the public gate", async () => {
+  const database = adminDatabase();
+  await assertSucceeds(
+    database.doc("apps/staged-app").set(applicationData({ isActive: false })),
+  );
+
+  const stagedBatch = database.batch();
+  stagedBatch.set(
+    database.doc("apps/staged-app/dedications/staged-dedication"),
+    dedicationData(),
+  );
+  stagedBatch.set(
+    database.doc("publishedApps/staged-app/dedications/staged-dedication"),
+    publishedDedicationData(),
+  );
+  await assertSucceeds(stagedBatch.commit());
+
+  const consumer = testEnvironment.unauthenticatedContext().firestore();
+  await assertFails(
+    consumer.doc("publishedApps/staged-app/dedications/staged-dedication").get(),
+  );
+
+  const activationBatch = database.batch();
+  activationBatch.update(database.doc("apps/staged-app"), {
+    isActive: true,
+    updatedAt: serverTimestamp(),
+  });
+  activationBatch.set(
+    database.doc("publishedApps/staged-app"),
+    publishedApplicationData(),
+  );
+  await assertSucceeds(activationBatch.commit());
+  await assertSucceeds(
+    consumer.doc("publishedApps/staged-app/dedications/staged-dedication").get(),
+  );
 });
 
 test("mismatched administrative and published projections are rejected", async () => {

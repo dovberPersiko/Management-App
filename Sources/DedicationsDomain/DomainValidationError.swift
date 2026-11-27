@@ -6,6 +6,8 @@ public enum DomainValidationError: Error, Equatable, Sendable {
     case invalidIdentifier(field: String, value: String)
     /// A required text value is empty or contains only whitespace.
     case emptyValue(field: String)
+    /// A text value exceeds the backend-supported character limit.
+    case valueTooLong(field: String, maximum: Int, actual: Int)
     /// An application bundle identifier is not a valid reverse-DNS identifier.
     case invalidBundleIdentifier(String)
     /// A language identifier is not a well-formed BCP 47 tag.

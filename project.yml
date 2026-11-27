@@ -1,6 +1,7 @@
 name: DedicationsManagement
 options:
   createIntermediateGroups: true
+  developmentLanguage: en
   minimumXcodeGenVersion: 2.45.0
 settings:
   base:
@@ -16,6 +17,8 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: Apps/DedicationsAdmin/Sources
+      - path: Apps/DedicationsAdmin/Resources
+        buildPhase: resources
     dependencies:
       - package: DedicationsManagement
         product: DedicationsAdminPresentation

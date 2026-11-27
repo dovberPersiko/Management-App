@@ -1,5 +1,8 @@
 /// An administrator-defined dedication category.
 public struct DedicationType: Codable, Identifiable, Equatable, Sendable {
+    /// Maximum localized title length accepted by Firestore.
+    public static let maximumLocalizedTitleLength = 100
+
     /// The type's stable dynamic identifier.
     public let id: DedicationTypeID
     /// Display titles keyed by normalized BCP 47 language identifier.
@@ -24,7 +27,11 @@ public struct DedicationType: Codable, Identifiable, Equatable, Sendable {
             field: "dedicationType.localizedTitles"
         )
         for title in localizedTitles.values {
-            try DomainValidation.requireNonBlank(title, field: "dedicationType.localizedTitle")
+            try DomainValidation.requireBoundedNonBlank(
+                title,
+                maximumLength: Self.maximumLocalizedTitleLength,
+                field: "dedicationType.localizedTitle"
+            )
         }
         try DomainValidation.validateSortOrder(sortOrder)
 

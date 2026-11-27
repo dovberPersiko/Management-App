@@ -13,7 +13,7 @@ public enum FirebaseBootstrap {
                 FirebaseApp.configure()
             case .emulators:
                 let options = FirebaseOptions(
-                    googleAppID: "1:1234567890:ios:dedications-local",
+                    googleAppID: "1:1234567890:ios:deadbeefdeadbeef",
                     gcmSenderID: "1234567890"
                 )
                 options.apiKey = "demo-api-key"

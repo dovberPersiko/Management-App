@@ -212,12 +212,12 @@ service cloud.firestore {
         && published.sortOrder == dedicationData.sortOrder;
     }
 
-    function dedicationShouldBePublished(dedicationData, appData) {
-      return dedicationData.isActive == true && appData.isActive == true;
+    function dedicationShouldBePublished(dedicationData) {
+      return dedicationData.isActive == true;
     }
 
-    function dedicationPublicationIsConsistent(appId, dedicationId, dedicationData, appData) {
-      return dedicationShouldBePublished(dedicationData, appData)
+    function dedicationPublicationIsConsistent(appId, dedicationId, dedicationData) {
+      return dedicationShouldBePublished(dedicationData)
         ? publishedDedicationMatches(appId, dedicationId, dedicationData)
         : !existsAfter(/databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId));
     }
@@ -247,8 +247,7 @@ service cloud.firestore {
         && dedicationPublicationIsConsistent(
           appId,
           dedicationId,
-          dedication,
-          app
+          dedication
         );
     }
 
@@ -264,8 +263,7 @@ service cloud.firestore {
         && dedicationPublicationIsConsistent(
           appId,
           dedicationId,
-          dedication,
-          app
+          dedication
         );
     }
 
@@ -284,13 +282,12 @@ service cloud.firestore {
     function validPublishedDedicationWrite(appId, dedicationId) {
       let appPath = /databases/$(database)/documents/apps/$(appId);
       let dedicationPath = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
-      let appData = getAfter(appPath).data;
       let dedicationData = getAfter(dedicationPath).data;
       return isStableIdentifier(appId)
         && isStableIdentifier(dedicationId)
         && existsAfter(appPath)
         && existsAfter(dedicationPath)
-        && dedicationShouldBePublished(dedicationData, appData)
+        && dedicationShouldBePublished(dedicationData)
         && publicationGateIsCurrent(appId)
         && request.resource.data.keys().hasOnly(
           ["schemaVersion", "typeId", "typeTitles", "translations", "isFeatured", "placements", "sortOrder", "publishedAt", "startDate", "endDate"]
@@ -307,7 +304,7 @@ service cloud.firestore {
           !existsAfter(parentPath)
           || !existsAfter(appPath)
           || !existsAfter(dedicationPath)
-          || !dedicationShouldBePublished(getAfter(dedicationPath).data, getAfter(appPath).data)
+          || !dedicationShouldBePublished(getAfter(dedicationPath).data)
         );
     }
 
@@ -328,8 +325,9 @@ service cloud.firestore {
         && isApplication(request.resource.data)
         && hasValidUpdateAudit(request.resource.data, resource.data)
         && applicationPublicationIsConsistent(appId, request.resource.data);
-      // Client deletion cannot prove that every dedication subdocument is gone.
-      allow delete: if false;
+      // Repository deletion first verifies that no dedication documents remain.
+      allow delete: if isActiveAdministrator()
+        && !existsAfter(/databases/$(database)/documents/publishedApps/$(appId));
 
       match /dedications/{dedicationId} {
         allow read: if isActiveAdministrator()
@@ -353,8 +351,8 @@ service cloud.firestore {
       allow update: if isActiveAdministrator()
         && isDedicationType(request.resource.data)
         && hasValidUpdateAudit(request.resource.data, resource.data);
-      // Client deletion cannot prove that no dedication references the type. Deactivate instead.
-      allow delete: if false;
+      // Repository deletion first verifies that no administrative dedication references the type.
+      allow delete: if isActiveAdministrator();
     }
 
     match /publishedApps/{appId} {

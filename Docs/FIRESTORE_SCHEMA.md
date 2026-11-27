@@ -4,7 +4,7 @@
 
 - Document IDs are the domain IDs; IDs are not duplicated as fields.
 - Administrative collections are private and retain operational metadata.
-- Public collections are minimal projections. Existence means published; inactive records are deleted rather than exposed with `isActive: false`.
+- Public collections are minimal projections. Active dedications may be staged beneath an absent application parent; the parent is the visibility gate. Inactive dedication projections are deleted rather than exposed with `isActive: false`.
 - Language maps use normalized BCP 47 tags such as `en`, `he`, and `en-US` as keys.
 - All real writes use Firestore `FieldValue.serverTimestamp()`. Dates shown below are resolved timestamp values.
 - Display order is the tuple `(sortOrder, document ID)`. Multiple documents may be featured simultaneously.
@@ -13,7 +13,7 @@ The checked-in rules allow unauthenticated reads only from `publishedApps`. Admi
 
 Rules use exact field allowlists, type checks, bounded text, canonical language-tag checks, and server-timestamp equality. Applications support at most five languages so every dynamic language-map entry can be validated within Firestore's rule-expression limit. Language tags are canonical BCP 47 values of at most 35 characters. Stable IDs are 1–128 ASCII characters, start with an alphanumeric character, and otherwise allow alphanumerics, `-`, `_`, and `.`. Application names and dedication titles/names are limited to 200 characters, type titles to 100, descriptions to 2,000, and bundle identifiers to 255. Translation maps must contain every application language; additional valid translations are allowed so language migrations can be staged while the public parent is hidden.
 
-Client deletion of application and dedication-type documents is denied because Firestore Rules cannot prove that every nested or referencing dedication has been removed. Deactivate records instead. Permanent cleanup is a reviewed trusted-backend operation.
+Application and dedication-type deletion is available only to authorized administrators through repositories that first verify no administrative dedication depends on the record. Firestore Rules require an application's public visibility gate to be removed atomically with its private document. Rules cannot prove arbitrary subcollections are empty, so repository preflight checks are part of the administrative integrity contract; production cleanup should still be reviewed.
 
 ## Administrative Collections
 
@@ -80,7 +80,7 @@ Only active applications have a document. Fields are:
 
 ### `publishedApps/{appId}/dedications/{dedicationId}`
 
-Only active dedications belonging to an active app are projected:
+Active dedications are projected even while their application is inactive so reactivation requires only an atomic parent write. Consumer reads still require the active application's parent visibility gate:
 
 ```json
 {
@@ -102,13 +102,13 @@ Optional schedule fields are omitted when absent.
 
 Public documents deliberately omit `isActive`, `createdAt`, `updatedAt`, bundle identifiers, administrator records, and other operational fields. Consumers reject unsupported `schemaVersion` values.
 
-`typeTitles` is a public snapshot of the referenced dynamic type, allowing existing clients to render new type IDs. Type activation, ordering, and audit timestamps remain private. Updating a type title requires republishing affected dedications while the public app parent is absent.
+`typeTitles` is a public snapshot of the referenced dynamic type, allowing existing clients to render new type IDs. Type activation, ordering, and audit timestamps remain private. Updating a type title hides each affected public app parent, rewrites its staged dedication projections, and restores the parent only after the rebuild succeeds. This is fail-closed rather than partially exposing mixed titles.
 
 ## Publication and Atomicity
 
 No Cloud Function is required. An authenticated admin client will use a Firestore write batch or transaction:
 
-1. Create/update a dedication: write its administrative document and set or delete its public projection in the same atomic batch. Update the public parent `publishedAt` in that batch.
+1. Create/update a dedication: write its administrative document and set or delete its public projection in the same atomic batch. If the app is visible, update the public parent `publishedAt` in that batch; otherwise the projection remains staged and unreadable.
 2. Deactivate an app: update the private app and delete `publishedApps/{appId}` atomically. Future public rules must require the parent document to exist before child reads, immediately hiding orphaned children.
 3. Reactivate or rebuild an app: while the public parent is absent, stage all child projections in bounded batches. The final atomic batch updates the private app and creates the public parent, acting as the visibility switch.
 4. Change languages or perform a bulk rebuild: first remove the public parent, rebuild children, then recreate the parent. This favors consistency over uninterrupted visibility.

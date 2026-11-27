@@ -7,14 +7,14 @@ struct AdminSignInView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Administrator Login") {
-                    TextField("Email", text: $viewModel.email)
-                        .textContentType(.username)
+                Section("auth.login.section") {
+                    TextField("auth.email", text: $viewModel.email)
+                        .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    SecureField("Password", text: $viewModel.password)
+                    SecureField("auth.password", text: $viewModel.password)
                         .textContentType(.password)
                         .submitLabel(.go)
                         .onSubmit(signIn)
@@ -24,7 +24,7 @@ struct AdminSignInView: View {
                     Section {
                         Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.red)
-                            .accessibilityLabel("Authentication error: \(errorMessage)")
+                            .accessibilityLabel(errorMessage)
                     }
                 }
 
@@ -35,7 +35,7 @@ struct AdminSignInView: View {
                             if viewModel.isSubmitting {
                                 ProgressView()
                             } else {
-                                Text("Sign In")
+                                Text("auth.signIn")
                             }
                             Spacer()
                         }
@@ -46,9 +46,10 @@ struct AdminSignInView: View {
                                 .isEmpty
                             || viewModel.password.isEmpty
                     )
+                    .frame(minHeight: AdminDesign.minimumTapTarget)
                 }
             }
-            .navigationTitle("Dedications Admin")
+            .navigationTitle("admin.title")
         }
     }
 
@@ -58,3 +59,15 @@ struct AdminSignInView: View {
         }
     }
 }
+
+#if DEBUG
+    #Preview("Login — Hebrew RTL") {
+        AdminSignInView(
+            viewModel: AuthenticationViewModel(
+                repository: PreviewAuthenticationRepository()
+            )
+        )
+        .environment(\.locale, Locale(identifier: "he"))
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+#endif

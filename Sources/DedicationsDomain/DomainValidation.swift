@@ -36,7 +36,29 @@ enum DomainValidation {
         }
     }
 
-    static func validateBundleIdentifier(_ value: String) throws {
+    static func requireBoundedNonBlank(
+        _ value: String,
+        maximumLength: Int,
+        field: String
+    ) throws {
+        try requireNonBlank(value, field: field)
+        guard value.count <= maximumLength else {
+            throw DomainValidationError.valueTooLong(
+                field: field,
+                maximum: maximumLength,
+                actual: value.count
+            )
+        }
+    }
+
+    static func validateBundleIdentifier(_ value: String, maximumLength: Int) throws {
+        guard value.count <= maximumLength else {
+            throw DomainValidationError.valueTooLong(
+                field: "application.bundleIdentifier",
+                maximum: maximumLength,
+                actual: value.count
+            )
+        }
         let components = value.split(separator: ".", omittingEmptySubsequences: false)
         let isValid =
             components.count >= 2

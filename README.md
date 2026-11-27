@@ -1,6 +1,6 @@
 # Dedications Management System
 
-Foundation for centrally managing text-only dedications across multiple published iOS apps. The repository contains validated domain models, an email/password administrator login flow, server-enforced Firestore authorization, Firebase infrastructure, and a reusable Swift package. Administrative persistence, consumer networking, and dedication presentation are not implemented.
+Foundation for centrally managing text-only dedications across multiple published iOS apps. The repository contains validated domain models, an email/password administrator login flow, server-enforced Firestore authorization, Firebase repository adapters, a native administration shell, and a reusable Swift package. Editing workflows remain placeholders.
 
 ## Components
 
@@ -46,6 +46,10 @@ Run `make check` before opening a pull request. Open `DedicationsManagement.xcod
 Run `make firebase-emulators` for local Authentication and Firestore, then `make firebase-seed` in another terminal for example data. This uses the non-live `demo-dedications-local` project ID. See [Firebase Environment Setup](Docs/FIREBASE_SETUP.md) and [Firestore Schema](Docs/FIRESTORE_SCHEMA.md) before connecting any real project.
 
 Run `make firebase-rules-install` once to install the pinned local Firebase CLI and test SDK, then `make firebase-rules-test` to verify login identity, administrator grants, public reads, denied writes, schema validation, application ownership, atomic publication, logout, and revocation.
+
+Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
+
+The administration shell includes authenticated and unauthenticated roots, tab navigation, application list/detail navigation, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a configured development project.
 
 ## Configuration
 

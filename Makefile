@@ -1,7 +1,7 @@
 FIREBASE_CLI ?= npm --prefix Backend/rules-tests exec --offline -- firebase
 FIREBASE_LOCAL_PROJECT ?= demo-dedications-local
 
-.PHONY: admin-build build check firebase-emulators firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -48,6 +48,13 @@ firebase-rules-test:
 		--project $(FIREBASE_LOCAL_PROJECT) \
 		--only auth,firestore \
 		'npm --prefix Backend/rules-tests test'
+
+firebase-repositories-test:
+	$(FIREBASE_CLI) emulators:exec \
+		--config firebase.json \
+		--project $(FIREBASE_LOCAL_PROJECT) \
+		--only auth,firestore \
+		'DEDICATIONS_RUN_FIREBASE_INTEGRATION_TESTS=1 swift test --filter FirebaseRepositoriesIntegrationTests'
 
 firebase-seed:
 	FIREBASE_PROJECT_ID=$(FIREBASE_LOCAL_PROJECT) \

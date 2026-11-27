@@ -3,17 +3,23 @@ import SwiftUI
 
 struct AdminRootView: View {
     @State private var viewModel: AuthenticationViewModel
+    private let dependencies: AdminDependencies
 
-    init(viewModel: AuthenticationViewModel) {
+    init(viewModel: AuthenticationViewModel, dependencies: AdminDependencies) {
         _viewModel = State(initialValue: viewModel)
+        self.dependencies = dependencies
     }
 
     var body: some View {
         Group {
             if viewModel.isRestoring {
-                ProgressView("Restoring session…")
+                AdminLoadingStateView(title: "auth.restoring")
             } else if let session = viewModel.session {
-                AuthenticatedAdminView(session: session, viewModel: viewModel)
+                AuthenticatedAdminView(
+                    session: session,
+                    viewModel: viewModel,
+                    dependencies: dependencies
+                )
             } else {
                 AdminSignInView(viewModel: viewModel)
             }

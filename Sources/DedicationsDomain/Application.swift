@@ -4,6 +4,10 @@ import Foundation
 public struct Application: Codable, Identifiable, Equatable, Sendable {
     /// Maximum languages supported by the Firestore document contract.
     public static let maximumSupportedLanguageCount = DomainValidation.maximumLanguageCount
+    /// Maximum administrator-facing name length accepted by Firestore.
+    public static let maximumNameLength = 200
+    /// Maximum bundle identifier length accepted by Firestore.
+    public static let maximumBundleIdentifierLength = 255
 
     /// The application's stable domain identifier.
     public let id: ApplicationID
@@ -33,8 +37,15 @@ public struct Application: Codable, Identifiable, Equatable, Sendable {
         createdAt: Date,
         updatedAt: Date
     ) throws {
-        try DomainValidation.requireNonBlank(name, field: "application.name")
-        try DomainValidation.validateBundleIdentifier(bundleIdentifier)
+        try DomainValidation.requireBoundedNonBlank(
+            name,
+            maximumLength: Self.maximumNameLength,
+            field: "application.name"
+        )
+        try DomainValidation.validateBundleIdentifier(
+            bundleIdentifier,
+            maximumLength: Self.maximumBundleIdentifierLength
+        )
         guard !supportedLanguages.isEmpty else {
             throw DomainValidationError.supportedLanguagesEmpty
         }

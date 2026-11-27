@@ -17,7 +17,8 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
 
     /// Restores Firebase's persisted user and revalidates administrator access on the server.
     public func currentSession() async throws -> AuthenticationSession? {
-        await waitUntilAuthIsInitialized()
+        try Task.checkCancellation()
+        try await waitUntilAuthIsInitialized()
         guard let user = auth.currentUser else {
             return nil
         }
@@ -29,6 +30,8 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
                 try? auth.signOut()
             }
             throw error
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw map(error)
         }
@@ -36,6 +39,7 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
 
     /// Signs in with email/password, then requires an active administrator document.
     public func signIn(email: String, password: String) async throws -> AuthenticationSession {
+        try Task.checkCancellation()
         let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedEmail.isEmpty, !password.isEmpty else {
             throw AuthenticationError.invalidCredentials
@@ -44,6 +48,9 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         let user: User
         do {
             user = try await auth.signIn(withEmail: normalizedEmail, password: password).user
+            try Task.checkCancellation()
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw map(error)
         }
@@ -53,6 +60,9 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         } catch let error as AuthenticationError {
             try? auth.signOut()
             throw error
+        } catch is CancellationError {
+            try? auth.signOut()
+            throw CancellationError()
         } catch {
             try? auth.signOut()
             throw map(error)
@@ -61,6 +71,7 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
 
     /// Ends the persisted Firebase session.
     public func signOut() async throws {
+        try Task.checkCancellation()
         do {
             try auth.signOut()
         } catch {
@@ -68,7 +79,7 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         }
     }
 
-    private func waitUntilAuthIsInitialized() async {
+    private func waitUntilAuthIsInitialized() async throws {
         await withCheckedContinuation { continuation in
             var handle: NSObjectProtocol?
             handle = auth.addStateDidChangeListener { [weak auth] _, _ in
@@ -78,12 +89,17 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
                 continuation.resume()
             }
         }
+        try Task.checkCancellation()
     }
 
     private func authorizedSession(for user: User) async throws -> AuthenticationSession {
         do {
             try await user.reload()
+            try Task.checkCancellation()
             _ = try await user.getIDToken(forcingRefresh: true)
+            try Task.checkCancellation()
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw map(error)
         }
@@ -95,6 +111,9 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
                 .collection("admins")
                 .document(user.uid)
                 .getDocument(source: .server)
+            try Task.checkCancellation()
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw mapAuthorizationRead(error)
         }
@@ -142,7 +161,6 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         if let error = error as? AuthenticationError {
             return error
         }
-
         let code = AuthErrorCode(rawValue: (error as NSError).code)
         switch code {
         case .invalidCredential, .invalidEmail, .userNotFound, .wrongPassword:

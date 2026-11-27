@@ -5,31 +5,39 @@ import SwiftUI
 struct AuthenticatedAdminView: View {
     let session: AuthenticationSession
     @Bindable var viewModel: AuthenticationViewModel
+    @State private var applicationsViewModel: ApplicationsListViewModel
+
+    init(
+        session: AuthenticationSession,
+        viewModel: AuthenticationViewModel,
+        dependencies: AdminDependencies
+    ) {
+        self.session = session
+        self.viewModel = viewModel
+        _applicationsViewModel = State(
+            initialValue: ApplicationsListViewModel(
+                repository: dependencies.applicationsRepository
+            )
+        )
+    }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                ContentUnavailableView(
-                    "Administration Ready",
-                    systemImage: "checkmark.shield",
-                    description: Text(
-                        "Signed in as \(session.email). Business features are not part of this task."
-                    )
-                )
-
-                if let errorMessage = viewModel.errorMessage {
-                    Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
-                        .padding(.horizontal)
-                        .accessibilityLabel("Authentication error: \(errorMessage)")
-                }
+        TabView {
+            Tab("tab.applications", systemImage: "square.grid.2x2") {
+                ApplicationsListView(viewModel: applicationsViewModel)
             }
-            .navigationTitle("Dedications")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Sign Out", action: signOut)
-                        .disabled(viewModel.isSubmitting)
-                }
+
+            Tab("tab.types", systemImage: "tag") {
+                DedicationTypesView()
+            }
+
+            Tab("tab.settings", systemImage: "gearshape") {
+                AdminSettingsView(
+                    session: session,
+                    errorMessage: viewModel.errorMessage,
+                    isSubmitting: viewModel.isSubmitting,
+                    signOut: signOut
+                )
             }
         }
     }

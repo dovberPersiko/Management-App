@@ -20,10 +20,21 @@ public final class AuthenticationViewModel {
     public private(set) var errorMessage: String?
 
     private let repository: any AuthenticationRepository
+    private let errorMessageProvider: @MainActor (Error) -> String
 
     /// Creates a view model with an injected authentication repository.
     public init(repository: any AuthenticationRepository) {
         self.repository = repository
+        errorMessageProvider = Self.defaultMessage(for:)
+    }
+
+    /// Creates a view model with injected authentication and localized error presentation.
+    public init(
+        repository: any AuthenticationRepository,
+        errorMessageProvider: @escaping @MainActor (Error) -> String
+    ) {
+        self.repository = repository
+        self.errorMessageProvider = errorMessageProvider
     }
 
     /// Restores and revalidates a previously persisted Firebase session.
@@ -36,7 +47,7 @@ public final class AuthenticationViewModel {
             session = try await repository.currentSession()
         } catch {
             session = nil
-            errorMessage = message(for: error)
+            errorMessage = errorMessageProvider(error)
         }
     }
 
@@ -61,7 +72,7 @@ public final class AuthenticationViewModel {
             )
         } catch {
             session = nil
-            errorMessage = message(for: error)
+            errorMessage = errorMessageProvider(error)
         }
     }
 
@@ -81,11 +92,11 @@ public final class AuthenticationViewModel {
             email = ""
             password = ""
         } catch {
-            errorMessage = message(for: error)
+            errorMessage = errorMessageProvider(error)
         }
     }
 
-    private func message(for error: Error) -> String {
+    private static func defaultMessage(for error: Error) -> String {
         switch error as? AuthenticationError {
         case .invalidCredentials:
             return "The email or password is incorrect."

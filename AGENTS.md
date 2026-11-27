@@ -26,12 +26,16 @@ Use the checked-in Xcode project for normal work:
 - `make firebase-emulators`: start local Auth and Firestore against the safe demo project.
 - `make firebase-seed`: clear and load deterministic demo Firestore documents.
 - `make firebase-validate`: verify that the Firebase CLI can load Firestore rules and indexes.
+- `make firebase-rules-test`: run Firestore authorization and schema tests against emulators.
+- `make firebase-repositories-test`: run Swift Firebase repository integration tests against fresh emulators.
 
 ## Architecture and Coding Conventions
 
 Use Swift 6 language mode, four-space indentation, and one primary type per file. Prefer structs and immutable state. Types use `PascalCase`; properties, functions, and enum cases use `camelCase`. Use `async`/`await`; do not introduce completion-handler wrappers or GCD when a concurrency API exists.
 
 Presentation follows MVVM. View models are `@MainActor` and use Observation. Inject dependencies through protocols and explicit initializers; do not add a dependency-injection framework. Keep Firebase types behind the Data layer. Do not expose Firebase models from Domain or `DedicationsKit`.
+
+Use native SwiftUI controls, semantic text styles, and leading/trailing alignment. Add user-facing text to `Apps/DedicationsAdmin/Resources/Localizable.xcstrings` in English and Hebrew. New feature views need previews covering representative data plus relevant dark-mode, right-to-left, or accessibility Dynamic Type states. Reuse the shared loading, empty, and error components instead of creating feature-specific variants.
 
 Administrative repositories may read and write. `PublishedDedicationsRepository` is consumer-facing and must remain read-only. Repository protocols and backend-independent errors belong in Domain; concrete persistence belongs in Data. Keep mocks in `DedicationsTestSupport`.
 

@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document defines the system boundaries. The Firestore schema and administrator authorization policy are established; public SDK behavior and dedication presentation remain future work.
+This document defines the system boundaries. The Firestore schema, administrator authorization policy, repository adapters, and administration shell are established; complete editing workflows and public SDK behavior remain future work.
 
 ## System Context
 
@@ -35,7 +35,7 @@ Dependencies point inward: Presentation and Data depend on Domain; Domain never 
 
 A local Swift package holds reusable modules while a native Xcode target hosts the admin app. This makes boundaries compiler-enforced and lets consumer apps depend only on `DedicationsKit`. The cost is coordinating package and app build settings in one repository.
 
-The admin app links Domain, Data, and AdminPresentation products. Its composition root configures Firebase and injects `FirebaseAuthenticationRepository` into `AuthenticationViewModel`; no view constructs a repository.
+The admin app links Domain, Data, and AdminPresentation products. `AdminCompositionRoot` configures Firebase once, creates all concrete repositories, and injects them into root view models; no view constructs a repository. Debug builds select the emulator environment by default so a clean checkout does not require a committed Firebase plist.
 
 ### MVVM with explicit dependency injection
 
@@ -43,19 +43,23 @@ SwiftUI views own `@MainActor`, `@Observable` view models. Dependencies enter th
 
 `AdminDependencies` groups administrative repositories for presentation. `DedicationsKitDependencies` groups the public repository and cache. Both store `Sendable` protocol existentials and are created explicitly by their composition roots.
 
+The app root switches between session restoration, login, and authenticated shells. The authenticated shell uses native `TabView` and feature-owned `NavigationStack` paths. Typed `AdminRoute` values keep application details and dedication-editor navigation explicit. Shared loading, empty, error, and placeholder views provide consistent state presentation without introducing a custom component framework. English and Hebrew live in a string catalog; layouts rely on semantic leading/trailing alignment so system right-to-left behavior remains authoritative.
+
 ### Firebase isolated in Data
 
 Firestore snapshots, timestamps, authentication objects, and errors must be mapped before crossing into Domain. This prevents vendor lock-in from contaminating business rules and tests. It adds mapping code, which is intentional rather than accidental duplication.
 
 ### Structured concurrency
 
-Repository APIs will be `async throws`; live updates will use `AsyncSequence` where appropriate. Mutable shared state must be actor-isolated. Cancellation should flow from SwiftUI tasks to Firebase listeners. This avoids parallel callback APIs but requires careful listener cleanup.
+Repository APIs use `async throws` and check cancellation before and after Firebase operations. The current adapters use one-shot server reads rather than listeners; future live updates will use `AsyncSequence` with explicit listener cleanup. Firebase objects remain inside `DedicationsData`, whose stateless repository adapters are safe to inject through `Sendable` protocols.
 
 ### Administrative and public repositories
 
 `ApplicationsRepository`, `DedicationsRepository`, and `DedicationTypesRepository` expose administrative reads and writes. Dedication identity operations require both application and dedication IDs because Firestore document IDs are only unique within an application's subcollection. `AuthenticationRepository` owns session operations. `PublishedDedicationsRepository` returns the dedicated `PublishedDedication` projection and has no write methods; it never fabricates administrative timestamps or activation state absent from public documents. `DedicationsCache` stores the same public projection locally, but it cannot modify the remote published source.
 
 All repository protocols are `Sendable`, use `async throws`, and expose only domain models and domain errors. Actor-backed implementations in `DedicationsTestSupport` prove that Firebase is replaceable and keep unit tests offline.
+
+Concrete Firebase repositories perform deterministic server reads and use write batches for every private/public mutation. Active dedication projections remain staged under an absent public application parent, so deactivation hides content immediately and reactivation is a single atomic parent write. Type-title changes hide affected parents, rebuild staged projections, and restore visibility only after successful completion. This fail-closed rebuild trades temporary unavailability for avoiding mixed public content.
 
 ### Conservative consumer compatibility
 
@@ -75,6 +79,6 @@ Multilingual content, schedule evaluation, ordering, activation, and placement a
 
 ## Domain Validation
 
-Domain models use throwing initializers, and decoding calls the same initializers so persisted data cannot bypass invariants. Identifiers are typed stable ASCII keys and use the same 128-character path contract as Firestore. Language identifiers are normalized and validated as canonical BCP 47 tags, with the same five-language and 35-character limits enforced by the backend. Bundle identifiers use reverse-DNS syntax; sort orders are nonnegative; audit timestamps are chronological; translations and placements are nonempty; and a bounded schedule requires its end to be later than its start.
+Domain models use throwing initializers, and decoding calls the same initializers so persisted data cannot bypass invariants. Identifiers are typed stable ASCII keys and use the same 128-character path contract as Firestore. Language identifiers are normalized and validated as canonical BCP 47 tags, with the same five-language and 35-character limits enforced by the backend. Text limits also mirror Firestore: 200 characters for application names and dedication titles/names, 100 for localized type titles, 2,000 for descriptions, and 255 for bundle identifiers. Bundle identifiers use reverse-DNS syntax; sort orders are nonnegative; audit timestamps are chronological; translations and placements are nonempty; and a bounded schedule requires its end to be later than its start.
 
 Required translations depend on an application's supported languages, so they cannot be validated by `Dedication` construction alone. `Application.validate(dedication:)` checks ownership and requires a translation for every supported language. Extra translations are allowed to support staged localization changes.

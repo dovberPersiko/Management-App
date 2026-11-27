@@ -1,0 +1,391 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "admin.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications Admin" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ניהול הקדשות" } }
+      }
+    },
+    "application.bundleIdentifier" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bundle identifier" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מזהה חבילה" } }
+      }
+    },
+    "application.details.dedications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות" } }
+      }
+    },
+    "application.details.information" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application information" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "פרטי היישום" } }
+      }
+    },
+    "application.details.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Editing application settings will be added in a later task." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "עריכת הגדרות היישום תתווסף במשימה עתידית." } }
+      }
+    },
+    "application.details.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application Details" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "פרטי היישום" } }
+      }
+    },
+    "application.languages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Languages" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפות" } }
+      }
+    },
+    "application.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Name" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שם" } }
+      }
+    },
+    "application.new.placeholder.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application creation will be implemented with the management workflow." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יצירת יישום תיושם יחד עם תהליך הניהול." } }
+      }
+    },
+    "application.new.placeholder.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישום חדש" } }
+      }
+    },
+    "application.new.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישום חדש" } }
+      }
+    },
+    "application.status" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Status" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מצב" } }
+      }
+    },
+    "applications.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת יישום" } }
+      }
+    },
+    "applications.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add an application to begin managing its dedications." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוסיפו יישום כדי להתחיל לנהל את ההקדשות שלו." } }
+      }
+    },
+    "applications.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין יישומים" } }
+      }
+    },
+    "applications.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading applications…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "טוען יישומים…" } }
+      }
+    },
+    "applications.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישומים" } }
+      }
+    },
+    "auth.email" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Email" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "דוא״ל" } }
+      }
+    },
+    "auth.error.accountDisabled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This account is disabled. Contact a Firebase project owner." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "החשבון מושבת. פנו לבעלים של פרויקט Firebase." } }
+      }
+    },
+    "auth.error.generic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Authentication failed." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ההתחברות נכשלה." } }
+      }
+    },
+    "auth.error.invalidCredentials" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The email or password is incorrect." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כתובת הדוא״ל או הסיסמה שגויות." } }
+      }
+    },
+    "auth.error.notAuthorized" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This account is not authorized to administer dedications." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "החשבון אינו מורשה לנהל הקדשות." } }
+      }
+    },
+    "auth.error.sessionExpired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your session expired. Sign in again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תוקף ההתחברות פג. התחברו שוב." } }
+      }
+    },
+    "auth.error.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Authentication is temporarily unavailable. Try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שירות ההתחברות אינו זמין זמנית. נסו שוב." } }
+      }
+    },
+    "auth.login.section" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Administrator Login" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כניסת מנהל" } }
+      }
+    },
+    "auth.password" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Password" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סיסמה" } }
+      }
+    },
+    "auth.restoring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restoring session…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "משחזר את ההתחברות…" } }
+      }
+    },
+    "auth.signIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign In" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כניסה" } }
+      }
+    },
+    "auth.signOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign Out" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יציאה" } }
+      }
+    },
+    "dedication.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Dedication" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת הקדשה" } }
+      }
+    },
+    "dedication.editor.placeholder.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication fields and validation will be implemented in a later task." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שדות ההקדשה והאימות ייושמו במשימה עתידית." } }
+      }
+    },
+    "dedication.editor.placeholder.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication Editor" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "עורך הקדשות" } }
+      }
+    },
+    "dedication.editor.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication Editor" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "עורך הקדשות" } }
+      }
+    },
+    "repository.error.forbidden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You do not have permission to view this content." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין לך הרשאה לצפות בתוכן הזה." } }
+      }
+    },
+    "repository.error.generic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The content could not be loaded." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא ניתן לטעון את התוכן." } }
+      }
+    },
+    "repository.error.invalidData" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stored data is invalid. Contact an administrator." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הנתונים השמורים אינם תקינים. פנו למנהל." } }
+      }
+    },
+    "repository.error.unauthorized" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign in to view this content." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יש להתחבר כדי לצפות בתוכן הזה." } }
+      }
+    },
+    "repository.error.unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The service is temporarily unavailable. Try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "השירות אינו זמין זמנית. נסו שוב." } }
+      }
+    },
+    "settings.account" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Account" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "חשבון" } }
+      }
+    },
+    "settings.appearance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מראה" } }
+      }
+    },
+    "settings.email" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Email" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "דוא״ל" } }
+      }
+    },
+    "settings.interface" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Interface" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ממשק" } }
+      }
+    },
+    "settings.language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפה" } }
+      }
+    },
+    "settings.system" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System Default" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ברירת המחדל של המערכת" } }
+      }
+    },
+    "settings.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הגדרות" } }
+      }
+    },
+    "state.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unable to Load" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא ניתן לטעון" } }
+      }
+    },
+    "state.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Try Again" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "נסו שוב" } }
+      }
+    },
+    "status.active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "פעיל" } }
+      }
+    },
+    "status.inactive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Inactive" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא פעיל" } }
+      }
+    },
+    "tab.applications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישומים" } }
+      }
+    },
+    "tab.settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הגדרות" } }
+      }
+    },
+    "tab.types" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Types" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגים" } }
+      }
+    },
+    "types.placeholder.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication type management will be implemented in a later task." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ניהול סוגי הקדשות ייושם במשימה עתידית." } }
+      }
+    },
+    "types.placeholder.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication Types" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגי הקדשות" } }
+      }
+    },
+    "types.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication Types" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגי הקדשות" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

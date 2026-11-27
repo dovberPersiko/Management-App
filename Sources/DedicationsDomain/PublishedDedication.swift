@@ -47,7 +47,11 @@ public struct PublishedDedication: Codable, Identifiable, Equatable, Sendable {
             field: "publishedDedication.typeTitles"
         )
         for title in typeTitles.values {
-            try DomainValidation.requireNonBlank(title, field: "publishedDedication.typeTitle")
+            try DomainValidation.requireBoundedNonBlank(
+                title,
+                maximumLength: DedicationType.maximumLocalizedTitleLength,
+                field: "publishedDedication.typeTitle"
+            )
         }
         guard !translations.isEmpty else {
             throw DomainValidationError.translationsEmpty

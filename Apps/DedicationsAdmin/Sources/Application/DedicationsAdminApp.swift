@@ -4,30 +4,31 @@ import SwiftUI
 
 @main
 struct DedicationsAdminApp: App {
-    @State private var authenticationViewModel: AuthenticationViewModel
+    @State private var compositionRoot: AdminCompositionRoot
 
     init() {
-        let environment: FirebaseBackendEnvironment
-        #if DEBUG
-            if ProcessInfo.processInfo.environment["DEDICATIONS_USE_CONFIGURED_FIREBASE"] == "1" {
-                environment = .configuredProject
-            } else {
-                environment = .emulators()
-            }
-        #else
-            environment = .configuredProject
-        #endif
-        FirebaseBootstrap.configure(environment: environment)
-        _authenticationViewModel = State(
-            initialValue: AuthenticationViewModel(
-                repository: FirebaseAuthenticationRepository()
-            )
+        _compositionRoot = State(
+            initialValue: AdminCompositionRoot(environment: Self.backendEnvironment)
         )
     }
 
     var body: some Scene {
         WindowGroup {
-            AdminRootView(viewModel: authenticationViewModel)
+            AdminRootView(
+                viewModel: compositionRoot.authenticationViewModel,
+                dependencies: compositionRoot.dependencies
+            )
         }
+    }
+
+    private static var backendEnvironment: FirebaseBackendEnvironment {
+        #if DEBUG
+            if ProcessInfo.processInfo.environment["DEDICATIONS_USE_CONFIGURED_FIREBASE"] == "1" {
+                return .configuredProject
+            }
+            return .emulators()
+        #else
+            return .configuredProject
+        #endif
     }
 }

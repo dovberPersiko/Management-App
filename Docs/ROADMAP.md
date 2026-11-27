@@ -24,13 +24,17 @@
 - Add Firebase Apple SDK products only to Data and composition targets.
 - Define Firestore paths, DTOs, mappers, indexes, and error translation.
 - Add Firebase email/password adapter and strict-concurrency error translation. **Complete.**
-- Test Authentication and Firestore rules with the Firebase Emulator Suite. **Complete: 15 emulator tests pass.**
+- Implement application, dedication, dedication-type, and published-content Firebase repositories. **Complete.**
+- Add emulator integration tests for repository CRUD, projections, failures, and cancellation. **Implemented; run `make firebase-repositories-test`.**
+- Test Authentication and Firestore rules with the Firebase Emulator Suite. **Implemented: 16 emulator tests; run `make firebase-rules-test` after rule changes.**
 
 ## Phase 4 — Administration App
 
 - Implement sign-in, restored-session, authorization, error, and logout states. **Complete.**
+- Build the localized SwiftUI shell, composition root, tab structure, typed navigation, reusable state views, previews, Dynamic Type behavior, and right-to-left support. **Complete.**
 - Add application and dedication management workflows using MVVM.
-- Add validation, loading, empty, error, and accessibility states.
+- Connect dedication types and editing placeholders to repository-backed view models.
+- Add validation and complete accessibility states for editing workflows.
 - Add unit tests and focused UI tests for critical flows.
 
 ## Phase 5 — DedicationsKit
