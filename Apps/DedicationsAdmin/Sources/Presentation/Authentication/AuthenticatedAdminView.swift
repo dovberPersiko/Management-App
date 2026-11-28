@@ -16,7 +16,8 @@ struct AuthenticatedAdminView: View {
         self.viewModel = viewModel
         _applicationsViewModel = State(
             initialValue: ApplicationsListViewModel(
-                repository: dependencies.applicationsRepository
+                repository: dependencies.applicationsRepository,
+                errorMessageProvider: ApplicationManagementErrorMessage.message(for:)
             )
         )
     }

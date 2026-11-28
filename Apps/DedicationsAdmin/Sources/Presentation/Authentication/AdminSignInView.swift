@@ -13,11 +13,10 @@ struct AdminSignInView: View {
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .disabled(viewModel.isSubmitting)
 
-                    SecureField("auth.password", text: $viewModel.password)
-                        .textContentType(.password)
-                        .submitLabel(.go)
-                        .onSubmit(signIn)
+                    AdminPasswordField(password: $viewModel.password, onSubmit: signIn)
+                        .disabled(viewModel.isSubmitting)
                 }
 
                 if let errorMessage = viewModel.errorMessage {
@@ -33,19 +32,14 @@ struct AdminSignInView: View {
                         HStack {
                             Spacer()
                             if viewModel.isSubmitting {
-                                ProgressView()
+                                ProgressView("auth.signingIn")
                             } else {
                                 Text("auth.signIn")
                             }
                             Spacer()
                         }
                     }
-                    .disabled(
-                        viewModel.isSubmitting
-                            || viewModel.email.trimmingCharacters(in: .whitespacesAndNewlines)
-                                .isEmpty
-                            || viewModel.password.isEmpty
-                    )
+                    .disabled(!viewModel.canSignIn)
                     .frame(minHeight: AdminDesign.minimumTapTarget)
                 }
             }
@@ -61,6 +55,14 @@ struct AdminSignInView: View {
 }
 
 #if DEBUG
+    #Preview("Login — English") {
+        AdminSignInView(
+            viewModel: AuthenticationViewModel(
+                repository: PreviewAuthenticationRepository()
+            )
+        )
+    }
+
     #Preview("Login — Hebrew RTL") {
         AdminSignInView(
             viewModel: AuthenticationViewModel(
@@ -69,5 +71,7 @@ struct AdminSignInView: View {
         )
         .environment(\.locale, Locale(identifier: "he"))
         .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.dynamicTypeSize, .accessibility3)
+        .preferredColorScheme(.dark)
     }
 #endif

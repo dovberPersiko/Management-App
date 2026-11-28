@@ -26,7 +26,7 @@ service cloud.firestore {
       return value is string
         && value.size() > 0
         && value.size() <= maximumLength
-        && value.matches('.*[^ ].*');
+        && value.matches('(?s).*[^\\s\\p{Z}].*');
     }
 
     function isStableIdentifier(value) {
@@ -61,9 +61,7 @@ service cloud.firestore {
         && hasExactFields(data, ["title", "name"], ["description"])
         && isBoundedString(data.title, 200)
         && isBoundedString(data.name, 200)
-        && data.get("description", "valid-default") is string
-        && data.get("description", "valid-default").size() <= 2000
-        && data.get("description", "valid-default").matches('.*[^ ].*');
+        && isBoundedString(data.get("description", "valid-default"), 2000);
     }
 
     function isTranslationAt(translations, languages, index) {
@@ -124,7 +122,7 @@ service cloud.firestore {
     function isApplication(data) {
       return hasExactFields(
           data,
-          ["name", "bundleIdentifier", "supportedLanguages", "defaultLanguage", "isActive", "createdAt", "updatedAt"],
+          ["name", "bundleIdentifier", "supportedLanguages", "defaultLanguage", "isActive", "activeDedicationCount", "featuredDedicationCount", "createdAt", "updatedAt"],
           []
         )
         && isBoundedString(data.name, 200)
@@ -136,7 +134,11 @@ service cloud.firestore {
         && isLanguageList(data.supportedLanguages)
         && isLanguageTag(data.defaultLanguage)
         && data.defaultLanguage in data.supportedLanguages
-        && data.isActive is bool;
+        && data.isActive is bool
+        && data.activeDedicationCount is int
+        && data.activeDedicationCount >= 0
+        && data.featuredDedicationCount is int
+        && data.featuredDedicationCount >= 0;
     }
 
     function hasValidPlacements(placements) {

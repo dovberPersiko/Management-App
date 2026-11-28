@@ -32,7 +32,8 @@
 
 - Implement sign-in, restored-session, authorization, error, and logout states. **Complete.**
 - Build the localized SwiftUI shell, composition root, tab structure, typed navigation, reusable state views, previews, Dynamic Type behavior, and right-to-left support. **Complete.**
-- Add application and dedication management workflows using MVVM.
+- Add application management workflows using MVVM. **Complete.**
+- Add dedication management workflows using MVVM.
 - Connect dedication types and editing placeholders to repository-backed view models.
 - Add validation and complete accessibility states for editing workflows.
 - Add unit tests and focused UI tests for critical flows.

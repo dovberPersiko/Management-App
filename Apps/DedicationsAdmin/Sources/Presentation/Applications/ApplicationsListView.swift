@@ -1,26 +1,44 @@
+import DedicationsAdminPresentation
 import DedicationsDomain
 import SwiftUI
 
 struct ApplicationsListView: View {
     @State private var viewModel: ApplicationsListViewModel
     @State private var path: [AdminRoute] = []
+    @State private var editorDestination: ApplicationEditorDestination?
 
     init(viewModel: ApplicationsListViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {
+        @Bindable var viewModel = viewModel
+
         NavigationStack(path: $path) {
-            content
-                .navigationTitle("applications.title")
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        NavigationLink(value: AdminRoute.newApplication) {
-                            Label("applications.add", systemImage: "plus")
-                        }
-                    }
+            ApplicationsListContentView(
+                viewModel: viewModel,
+                addApplication: addApplication,
+                editApplication: editApplication,
+                toggleActive: toggleActive
+            )
+            .navigationTitle("applications.title")
+            .searchable(text: $viewModel.searchText, prompt: "applications.search")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("applications.add", systemImage: "plus", action: addApplication)
                 }
-                .navigationDestination(for: AdminRoute.self, destination: destination(for:))
+            }
+            .navigationDestination(for: AdminRoute.self, destination: destination(for:))
+        }
+        .sheet(item: $editorDestination) { destination in
+            NavigationStack {
+                ApplicationEditorView(
+                    viewModel: viewModel.editorViewModel(
+                        application: destination.application
+                    ),
+                    onSaved: applicationSaved
+                )
+            }
         }
         .task {
             guard case .loading = viewModel.state else {
@@ -31,54 +49,51 @@ struct ApplicationsListView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
-        switch viewModel.state {
-        case .loading:
-            AdminLoadingStateView(title: "applications.loading")
-        case .empty:
-            AdminEmptyStateView(
-                title: "applications.empty.title",
-                systemImage: "square.grid.2x2",
-                description: "applications.empty.description",
-                actionTitle: "applications.add"
-            ) {
-                path.append(.newApplication)
-            }
-        case let .content(applications):
-            List(applications) { application in
-                NavigationLink(value: AdminRoute.applicationDetails(application.id)) {
-                    ApplicationRowView(application: application)
-                }
-            }
-            .refreshable {
-                await viewModel.load()
-            }
-        case let .failure(message):
-            AdminErrorStateView(message: message) {
-                Task {
-                    await viewModel.load()
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
     private func destination(for route: AdminRoute) -> some View {
         switch route {
-        case .newApplication:
-            ApplicationDetailsView(application: nil)
         case let .applicationDetails(id):
-            ApplicationDetailsView(application: application(id: id))
+            if let summary = applicationSummary(id: id) {
+                ApplicationDetailsView(
+                    summary: summary,
+                    editApplication: editApplication
+                )
+            } else {
+                AdminErrorStateView(
+                    message: String(localized: "application.error.notFound")
+                ) {
+                    path.removeAll()
+                }
+            }
         case let .dedicationEditor(applicationID):
             DedicationEditorView(applicationID: applicationID)
         }
     }
 
-    private func application(id: ApplicationID) -> Application? {
-        guard case let .content(applications) = viewModel.state else {
+    private func applicationSummary(id: ApplicationID) -> ApplicationSummary? {
+        guard case let .content(summaries) = viewModel.state else {
             return nil
         }
-        return applications.first { $0.id == id }
+        return summaries.first { $0.id == id }
+    }
+
+    private func addApplication() {
+        editorDestination = ApplicationEditorDestination(application: nil)
+    }
+
+    private func editApplication(_ application: Application) {
+        editorDestination = ApplicationEditorDestination(application: application)
+    }
+
+    private func toggleActive(_ id: ApplicationID) {
+        Task {
+            await viewModel.toggleActive(id: id)
+        }
+    }
+
+    private func applicationSaved() {
+        Task {
+            await viewModel.load()
+        }
     }
 }
 
@@ -87,7 +102,7 @@ struct ApplicationsListView: View {
         ApplicationsListView(
             viewModel: ApplicationsListViewModel(
                 repository: PreviewApplicationsRepository(),
-                initialState: .content(PreviewFixtures.applications)
+                initialState: .content(PreviewFixtures.applicationSummaries)
             )
         )
     }
@@ -96,14 +111,14 @@ struct ApplicationsListView: View {
         ApplicationsListView(
             viewModel: ApplicationsListViewModel(
                 repository: PreviewApplicationsRepository(),
-                initialState: .content(PreviewFixtures.applications)
+                initialState: .content(PreviewFixtures.applicationSummaries)
             )
         )
         .environment(\.locale, Locale(identifier: "he"))
         .environment(\.layoutDirection, .rightToLeft)
     }
 
-    #Preview("Applications — Dark, Large Text") {
+    #Preview("Applications — Empty, Dark, Large Text") {
         ApplicationsListView(
             viewModel: ApplicationsListViewModel(
                 repository: PreviewApplicationsRepository(),

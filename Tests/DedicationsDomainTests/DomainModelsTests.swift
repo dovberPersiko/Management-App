@@ -4,6 +4,24 @@ import Testing
 @testable import DedicationsDomain
 
 @Test
+func applicationSummaryRejectsNegativeCounts() throws {
+    let application = try makeApplication()
+
+    #expect(
+        throws: DomainValidationError.negativeCount(
+            field: "application.activeDedicationCount",
+            value: -1
+        )
+    ) {
+        try ApplicationSummary(
+            application: application,
+            activeDedicationCount: -1,
+            featuredDedicationCount: 0
+        )
+    }
+}
+
+@Test
 func languageIdentifiersNormalizeBCP47Tags() throws {
     #expect(try LanguageIdentifier("EN-us").value == "en-US")
     #expect(try LanguageIdentifier("zh-hant-tw").value == "zh-Hant-TW")

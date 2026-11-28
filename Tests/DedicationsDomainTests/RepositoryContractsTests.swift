@@ -112,6 +112,23 @@ func authenticationRepositoryCanBeReplacedWithoutFirebase() async throws {
 }
 
 @Test
+func applicationCreationRejectsDuplicateStableIdentifier() async throws {
+    let application = try makeRepositoryTestApplication()
+    let repository: any ApplicationsRepository = try InMemoryApplicationsRepository()
+
+    try await repository.create(application)
+
+    await #expect(
+        throws: RepositoryError.conflict(
+            resource: .application,
+            id: application.id.value
+        )
+    ) {
+        try await repository.create(application)
+    }
+}
+
+@Test
 func publicRepositoryIsReadOnlyAndReplaceable() async throws {
     let application = try makeRepositoryTestApplication()
     let dedication = try makeRepositoryTestPublishedDedication(applicationId: application.id)

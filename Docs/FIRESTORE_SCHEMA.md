@@ -26,6 +26,8 @@ Application and dedication-type deletion is available only to authorized adminis
 | `supportedLanguages` | string array | yes | Unique normalized BCP 47 tags |
 | `defaultLanguage` | string | yes | Must occur in `supportedLanguages` |
 | `isActive` | boolean | yes | Controls whether a public app projection may exist |
+| `activeDedicationCount` | integer | yes | Nonnegative counter updated atomically with dedication writes |
+| `featuredDedicationCount` | integer | yes | Nonnegative counter updated atomically with dedication writes |
 | `createdAt` | timestamp | yes | Server timestamp on create only |
 | `updatedAt` | timestamp | yes | Server timestamp on every write |
 
@@ -44,7 +46,7 @@ Application and dedication-type deletion is available only to authorized adminis
 | `createdAt` | timestamp | yes | Server timestamp on create only |
 | `updatedAt` | timestamp | yes | Server timestamp on every write |
 
-Each application owns an independent subcollection. No cross-application dedication query is used by clients.
+Each application owns an independent subcollection. The applications list reads the two counters from the parent documents and does not query dedication subcollections.
 
 ### `dedicationTypes/{typeId}`
 

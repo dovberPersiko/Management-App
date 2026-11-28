@@ -12,15 +12,17 @@
 		12F4FE1F4D1FBE1D028CDF7F /* AuthenticatedAdminView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B2CE66EF5B56D3D12E63FF6 /* AuthenticatedAdminView.swift */; };
 		1575EE0A22041DA52AB9A183 /* DedicationsDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */; };
 		17955F78D3FE7B8EEE5E560F /* AdminFeaturePlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A7A45CBAC3323FD27ACA6F /* AdminFeaturePlaceholderView.swift */; };
-		196FC79B2581B68331D58C5B /* ApplicationsListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCF278328DE30F6B9B426944 /* ApplicationsListViewModel.swift */; };
 		25ABA033DC173B60FF5C2C62 /* AdminEmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7404723603C61C5F5210DCA2 /* AdminEmptyStateView.swift */; };
 		30DEA1E11B5879E04291B6EE /* DedicationTypesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F8DB7BB699141148DC6958 /* DedicationTypesView.swift */; };
+		3F8ECC86D0EE6514CB72E09A /* ApplicationLanguagesEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4DA5D9CA68D4F85EF2A222D /* ApplicationLanguagesEditor.swift */; };
 		4995199EF6D650979FF1B31F /* AdminErrorStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB624381DDC2E55DD9749EFD /* AdminErrorStateView.swift */; };
 		4AEBB7C9EAC190C01172C2EA /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D40406E2D2EBD51AB4B55B10 /* Localizable.xcstrings */; };
 		504C0DC3448C697764F670DD /* DedicationsAdminPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 7EC004C56FF28BB816D28836 /* DedicationsAdminPresentation */; };
 		52466AB8460B9577A688FFA4 /* ApplicationsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3574C41FB6412E60F3653F /* ApplicationsListView.swift */; };
+		5DC80F8CAD9828DD222564D2 /* AdminPasswordField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C58BD96316D01030CF5EB5B /* AdminPasswordField.swift */; };
 		6444B996FCB9DBD22CB9896F /* AdminSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C0DE2EDE6DA78E978F9C45 /* AdminSettingsView.swift */; };
 		722E11880C57D2CB2D792012 /* AdminCompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A0C88C65A689FE82AD202C0 /* AdminCompositionRoot.swift */; };
+		72FA2E1BE5D032B93BDB0A06 /* ApplicationEditorDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8783950ABC2097B07073DB /* ApplicationEditorDestination.swift */; };
 		8970D07FBEBE0EB8BB18F724 /* ApplicationRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C407758C99FE86C2B4CB36 /* ApplicationRowView.swift */; };
 		8E2820A703F1B13B8D5106B9 /* AdminLoadingStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C004C8E5EC8A859FFDB70353 /* AdminLoadingStateView.swift */; };
 		901881B84E073B4DD7D59DAA /* AdminRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015E9286F54206F5AB65A396 /* AdminRoute.swift */; };
@@ -29,7 +31,10 @@
 		CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */; };
 		D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 21C89120CDFF8B0B785EA031 /* DedicationsData */; };
 		DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF931F2809F631792D200E9E /* AdminRootView.swift */; };
+		E0B7C1D56EF9EAA40BD4A47A /* ApplicationsListContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E61803176B3DB475936BFB3 /* ApplicationsListContentView.swift */; };
 		EC5521E0F3AA36C36D979D8E /* AdminSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67839F83741025371EBBB7BC /* AdminSignInView.swift */; };
+		ED2881CC270B1C15A750A405 /* ApplicationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F0B82A9C32031EF493B1956 /* ApplicationEditorView.swift */; };
+		F20C0BF9F1D73205F5918EEE /* ApplicationManagementErrorMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 748F0018A306B5A6FDF27B0D /* ApplicationManagementErrorMessage.swift */; };
 		F3A762BE3931A0FE2C44C025 /* PreviewFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A13DC2EE8965343F99EC18 /* PreviewFixtures.swift */; };
 		F88A15B4875F3FEFAE85D6DC /* AdminDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6672EA2D9B6A771F2FBE78B /* AdminDesign.swift */; };
 		FD502640BECF3C2ED327C026 /* PreviewAuthenticationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD45C2147DB3EEEC9FBEDF83 /* PreviewAuthenticationRepository.swift */; };
@@ -39,28 +44,33 @@
 		015E9286F54206F5AB65A396 /* AdminRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRoute.swift; sourceTree = "<group>"; };
 		15A7A45CBAC3323FD27ACA6F /* AdminFeaturePlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminFeaturePlaceholderView.swift; sourceTree = "<group>"; };
 		42C0DE2EDE6DA78E978F9C45 /* AdminSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSettingsView.swift; sourceTree = "<group>"; };
+		4C58BD96316D01030CF5EB5B /* AdminPasswordField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminPasswordField.swift; sourceTree = "<group>"; };
+		4E61803176B3DB475936BFB3 /* ApplicationsListContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationsListContentView.swift; sourceTree = "<group>"; };
 		51C407758C99FE86C2B4CB36 /* ApplicationRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationRowView.swift; sourceTree = "<group>"; };
 		5D11C4DF107C35C6F3532968 /* DedicationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationEditorView.swift; sourceTree = "<group>"; };
 		67839F83741025371EBBB7BC /* AdminSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSignInView.swift; sourceTree = "<group>"; };
 		6A0C88C65A689FE82AD202C0 /* AdminCompositionRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminCompositionRoot.swift; sourceTree = "<group>"; };
 		7404723603C61C5F5210DCA2 /* AdminEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminEmptyStateView.swift; sourceTree = "<group>"; };
+		748F0018A306B5A6FDF27B0D /* ApplicationManagementErrorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationManagementErrorMessage.swift; sourceTree = "<group>"; };
 		89A13DC2EE8965343F99EC18 /* PreviewFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewFixtures.swift; sourceTree = "<group>"; };
 		8B2CE66EF5B56D3D12E63FF6 /* AuthenticatedAdminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticatedAdminView.swift; sourceTree = "<group>"; };
+		8C8783950ABC2097B07073DB /* ApplicationEditorDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationEditorDestination.swift; sourceTree = "<group>"; };
+		8F0B82A9C32031EF493B1956 /* ApplicationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationEditorView.swift; sourceTree = "<group>"; };
 		9F3574C41FB6412E60F3653F /* ApplicationsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationsListView.swift; sourceTree = "<group>"; };
 		A46B671511467367D103CB04 /* AdminAuthenticationErrorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminAuthenticationErrorMessage.swift; sourceTree = "<group>"; };
-		A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DedicationsAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A819757D2C593EA66FDCCC1B /* DedicationsAdmin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DedicationsAdmin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD45C2147DB3EEEC9FBEDF83 /* PreviewAuthenticationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewAuthenticationRepository.swift; sourceTree = "<group>"; };
 		AF02B684CEB9644E632CC6EB /* ManagementApp */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ManagementApp; path = .; sourceTree = SOURCE_ROOT; };
 		B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewApplicationsRepository.swift; sourceTree = "<group>"; };
 		BF931F2809F631792D200E9E /* AdminRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRootView.swift; sourceTree = "<group>"; };
 		C004C8E5EC8A859FFDB70353 /* AdminLoadingStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminLoadingStateView.swift; sourceTree = "<group>"; };
+		C4DA5D9CA68D4F85EF2A222D /* ApplicationLanguagesEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationLanguagesEditor.swift; sourceTree = "<group>"; };
 		C4F8DB7BB699141148DC6958 /* DedicationTypesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationTypesView.swift; sourceTree = "<group>"; };
 		CB624381DDC2E55DD9749EFD /* AdminErrorStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminErrorStateView.swift; sourceTree = "<group>"; };
 		D40406E2D2EBD51AB4B55B10 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationsAdminApp.swift; sourceTree = "<group>"; };
 		DFDFBE8B6317A8E9F290D560 /* ApplicationDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationDetailsView.swift; sourceTree = "<group>"; };
 		E6672EA2D9B6A771F2FBE78B /* AdminDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminDesign.swift; sourceTree = "<group>"; };
-		FCF278328DE30F6B9B426944 /* ApplicationsListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationsListViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -112,6 +122,7 @@
 		89AFC21CAF0838FB5AE334FE /* Authentication */ = {
 			isa = PBXGroup;
 			children = (
+				4C58BD96316D01030CF5EB5B /* AdminPasswordField.swift */,
 				67839F83741025371EBBB7BC /* AdminSignInView.swift */,
 				8B2CE66EF5B56D3D12E63FF6 /* AuthenticatedAdminView.swift */,
 			);
@@ -168,9 +179,12 @@
 			isa = PBXGroup;
 			children = (
 				DFDFBE8B6317A8E9F290D560 /* ApplicationDetailsView.swift */,
+				8C8783950ABC2097B07073DB /* ApplicationEditorDestination.swift */,
+				8F0B82A9C32031EF493B1956 /* ApplicationEditorView.swift */,
+				C4DA5D9CA68D4F85EF2A222D /* ApplicationLanguagesEditor.swift */,
 				51C407758C99FE86C2B4CB36 /* ApplicationRowView.swift */,
+				4E61803176B3DB475936BFB3 /* ApplicationsListContentView.swift */,
 				9F3574C41FB6412E60F3653F /* ApplicationsListView.swift */,
-				FCF278328DE30F6B9B426944 /* ApplicationsListViewModel.swift */,
 			);
 			path = Applications;
 			sourceTree = "<group>";
@@ -180,6 +194,7 @@
 			children = (
 				A46B671511467367D103CB04 /* AdminAuthenticationErrorMessage.swift */,
 				6A0C88C65A689FE82AD202C0 /* AdminCompositionRoot.swift */,
+				748F0018A306B5A6FDF27B0D /* ApplicationManagementErrorMessage.swift */,
 				D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */,
 			);
 			path = Application;
@@ -285,6 +300,8 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
 			};
 			buildConfigurationList = 89AD3293C0D342B0A494B128 /* Build configuration list for PBXProject "DedicationsManagement" */;
 			developmentRegion = en;
@@ -332,14 +349,19 @@
 				4995199EF6D650979FF1B31F /* AdminErrorStateView.swift in Sources */,
 				17955F78D3FE7B8EEE5E560F /* AdminFeaturePlaceholderView.swift in Sources */,
 				8E2820A703F1B13B8D5106B9 /* AdminLoadingStateView.swift in Sources */,
+				5DC80F8CAD9828DD222564D2 /* AdminPasswordField.swift in Sources */,
 				DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */,
 				901881B84E073B4DD7D59DAA /* AdminRoute.swift in Sources */,
 				6444B996FCB9DBD22CB9896F /* AdminSettingsView.swift in Sources */,
 				EC5521E0F3AA36C36D979D8E /* AdminSignInView.swift in Sources */,
 				09CA8255AA860B9DE1BAFBB3 /* ApplicationDetailsView.swift in Sources */,
+				72FA2E1BE5D032B93BDB0A06 /* ApplicationEditorDestination.swift in Sources */,
+				ED2881CC270B1C15A750A405 /* ApplicationEditorView.swift in Sources */,
+				3F8ECC86D0EE6514CB72E09A /* ApplicationLanguagesEditor.swift in Sources */,
+				F20C0BF9F1D73205F5918EEE /* ApplicationManagementErrorMessage.swift in Sources */,
 				8970D07FBEBE0EB8BB18F724 /* ApplicationRowView.swift in Sources */,
+				E0B7C1D56EF9EAA40BD4A47A /* ApplicationsListContentView.swift in Sources */,
 				52466AB8460B9577A688FFA4 /* ApplicationsListView.swift in Sources */,
-				196FC79B2581B68331D58C5B /* ApplicationsListViewModel.swift in Sources */,
 				12F4FE1F4D1FBE1D028CDF7F /* AuthenticatedAdminView.swift in Sources */,
 				A6197C7D7FF7B5FA4F796D80 /* DedicationEditorView.swift in Sources */,
 				30DEA1E11B5879E04291B6EE /* DedicationTypesView.swift in Sources */,
@@ -415,7 +437,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = SGQ7T634BN;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -423,10 +444,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-				);
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.DedicationsAdmin;
 				PRODUCT_NAME = DedicationsAdmin;
 				SDKROOT = iphoneos;
@@ -440,7 +458,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = SGQ7T634BN;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -448,10 +465,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-				);
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.DedicationsAdmin;
 				PRODUCT_NAME = DedicationsAdmin;
 				SDKROOT = iphoneos;

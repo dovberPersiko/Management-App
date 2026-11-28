@@ -38,6 +38,59 @@ struct AuthenticationViewModelTests {
     }
 
     @Test
+    func validatesRequiredEmailBeforeSigningIn() async {
+        let repository = InMemoryAuthenticationRepository(signInError: .unavailable)
+        let viewModel = AuthenticationViewModel(repository: repository)
+        viewModel.password = "password"
+
+        await viewModel.signIn()
+
+        #expect(viewModel.session == nil)
+        #expect(viewModel.errorMessage == "Enter your email address.")
+        #expect(viewModel.password == "password")
+    }
+
+    @Test
+    func validatesEmailFormatBeforeSigningIn() async {
+        let repository = InMemoryAuthenticationRepository(signInError: .unavailable)
+        let viewModel = AuthenticationViewModel(repository: repository)
+        viewModel.email = "not-an-email"
+        viewModel.password = "password"
+
+        await viewModel.signIn()
+
+        #expect(viewModel.session == nil)
+        #expect(viewModel.errorMessage == "Enter a valid email address.")
+        #expect(viewModel.password == "password")
+    }
+
+    @Test
+    func validatesRequiredPasswordBeforeSigningIn() async {
+        let repository = InMemoryAuthenticationRepository(signInError: .unavailable)
+        let viewModel = AuthenticationViewModel(repository: repository)
+        viewModel.email = "admin@example.com"
+
+        await viewModel.signIn()
+
+        #expect(viewModel.session == nil)
+        #expect(viewModel.errorMessage == "Enter your password.")
+    }
+
+    @Test
+    func reportsInvalidCredentialsAndClearsPassword() async {
+        let repository = InMemoryAuthenticationRepository(signInError: .invalidCredentials)
+        let viewModel = AuthenticationViewModel(repository: repository)
+        viewModel.email = "admin@example.com"
+        viewModel.password = "wrong-password"
+
+        await viewModel.signIn()
+
+        #expect(viewModel.session == nil)
+        #expect(viewModel.errorMessage == "The email or password is incorrect.")
+        #expect(viewModel.password.isEmpty)
+    }
+
+    @Test
     func rejectsAuthenticatedNonAdministrator() async {
         let repository = InMemoryAuthenticationRepository(signInError: .notAuthorized)
         let viewModel = AuthenticationViewModel(repository: repository)
@@ -61,6 +114,26 @@ struct AuthenticationViewModelTests {
 
         #expect(viewModel.session == nil)
         #expect(viewModel.errorMessage == "Your session expired. Sign in again.")
+    }
+
+    @Test
+    func restoresSessionInANewViewModelAfterSuccessfulSignIn() async throws {
+        let session = try makeSession()
+        let repository = InMemoryAuthenticationRepository(
+            expectedEmail: "admin@example.com",
+            expectedPassword: "correct-password",
+            signInSession: session
+        )
+        let signingInViewModel = AuthenticationViewModel(repository: repository)
+        signingInViewModel.email = "admin@example.com"
+        signingInViewModel.password = "correct-password"
+        await signingInViewModel.signIn()
+
+        let restoredViewModel = AuthenticationViewModel(repository: repository)
+        await restoredViewModel.restoreSession()
+
+        #expect(restoredViewModel.session == session)
+        #expect(restoredViewModel.errorMessage == nil)
     }
 
     @Test

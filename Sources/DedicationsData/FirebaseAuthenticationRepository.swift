@@ -135,12 +135,21 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
             return try AuthenticationSession(
                 id: user.uid,
                 email: email,
-                displayName: user.displayName
+                displayName: Self.normalizedDisplayName(user.displayName)
             )
         } catch {
             throw AuthenticationError.operationFailed(
                 reason: "The authenticated user profile is invalid.")
         }
+    }
+
+    nonisolated static func normalizedDisplayName(_ displayName: String?) -> String? {
+        guard let displayName,
+            !displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else {
+            return nil
+        }
+        return displayName
     }
 
     private func mapAuthorizationRead(_ error: Error) -> AuthenticationError {

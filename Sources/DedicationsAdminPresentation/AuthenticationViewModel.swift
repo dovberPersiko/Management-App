@@ -19,6 +19,13 @@ public final class AuthenticationViewModel {
     /// User-facing description of the most recent authentication failure.
     public private(set) var errorMessage: String?
 
+    /// Whether the current input can be submitted.
+    public var canSignIn: Bool {
+        !isSubmitting
+            && !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !password.isEmpty
+    }
+
     private let repository: any AuthenticationRepository
     private let errorMessageProvider: @MainActor (Error) -> String
 
@@ -57,6 +64,20 @@ public final class AuthenticationViewModel {
             return
         }
 
+        let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedEmail.isEmpty else {
+            errorMessage = errorMessageProvider(AuthenticationInputError.emailRequired)
+            return
+        }
+        guard Self.isValidEmail(normalizedEmail) else {
+            errorMessage = errorMessageProvider(AuthenticationInputError.invalidEmail)
+            return
+        }
+        guard !password.isEmpty else {
+            errorMessage = errorMessageProvider(AuthenticationInputError.passwordRequired)
+            return
+        }
+
         let submittedPassword = password
         isSubmitting = true
         errorMessage = nil
@@ -67,7 +88,7 @@ public final class AuthenticationViewModel {
 
         do {
             session = try await repository.signIn(
-                email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+                email: normalizedEmail,
                 password: submittedPassword
             )
         } catch {
@@ -97,6 +118,17 @@ public final class AuthenticationViewModel {
     }
 
     private static func defaultMessage(for error: Error) -> String {
+        if let inputError = error as? AuthenticationInputError {
+            switch inputError {
+            case .emailRequired:
+                return "Enter your email address."
+            case .invalidEmail:
+                return "Enter a valid email address."
+            case .passwordRequired:
+                return "Enter your password."
+            }
+        }
+
         switch error as? AuthenticationError {
         case .invalidCredentials:
             return "The email or password is incorrect."
@@ -113,5 +145,19 @@ public final class AuthenticationViewModel {
         case nil:
             return "Authentication failed."
         }
+    }
+
+    private static func isValidEmail(_ email: String) -> Bool {
+        guard !email.contains(where: \Character.isWhitespace) else {
+            return false
+        }
+
+        let parts = email.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty else {
+            return false
+        }
+
+        let domainParts = parts[1].split(separator: ".", omittingEmptySubsequences: false)
+        return domainParts.count >= 2 && domainParts.allSatisfy { !$0.isEmpty }
     }
 }

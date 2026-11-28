@@ -13,18 +13,28 @@ public struct AdministrativeApplicationDocument: Codable, Equatable, Sendable {
     public let defaultLanguage: String
     /// Whether the application may have a public projection.
     public let isActive: Bool
+    /// Precomputed number of active dedications.
+    public let activeDedicationCount: Int
+    /// Precomputed number of featured dedications.
+    public let featuredDedicationCount: Int
     /// Resolved creation server timestamp.
     public let createdAt: Date
     /// Resolved modification server timestamp.
     public let updatedAt: Date
 
     /// Creates an administrative document from a domain application.
-    public init(application: Application) {
+    public init(
+        application: Application,
+        activeDedicationCount: Int = 0,
+        featuredDedicationCount: Int = 0
+    ) {
         self.name = application.name
         self.bundleIdentifier = application.bundleIdentifier
         self.supportedLanguages = application.supportedLanguages.map(\.value)
         self.defaultLanguage = application.defaultLanguage.value
         self.isActive = application.isActive
+        self.activeDedicationCount = activeDedicationCount
+        self.featuredDedicationCount = featuredDedicationCount
         self.createdAt = application.createdAt
         self.updatedAt = application.updatedAt
     }
@@ -40,6 +50,15 @@ public struct AdministrativeApplicationDocument: Codable, Equatable, Sendable {
             isActive: isActive,
             createdAt: createdAt,
             updatedAt: updatedAt
+        )
+    }
+
+    /// Converts the document and its path-derived ID into a list summary.
+    public func summaryValue(id: ApplicationID) throws -> ApplicationSummary {
+        try ApplicationSummary(
+            application: domainValue(id: id),
+            activeDedicationCount: activeDedicationCount,
+            featuredDedicationCount: featuredDedicationCount
         )
     }
 }

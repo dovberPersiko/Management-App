@@ -1,6 +1,6 @@
 # Dedications Management System
 
-Foundation for centrally managing text-only dedications across multiple published iOS apps. The repository contains validated domain models, an email/password administrator login flow, server-enforced Firestore authorization, Firebase repository adapters, a native administration shell, and a reusable Swift package. Editing workflows remain placeholders.
+Foundation for centrally managing text-only dedications across multiple published iOS apps. The repository contains validated domain models, administrator authentication, application management, server-enforced Firestore authorization, Firebase repository adapters, a native administration app, and a reusable Swift package. Dedication and type editing workflows remain placeholders.
 
 ## Components
 
@@ -49,7 +49,7 @@ Run `make firebase-rules-install` once to install the pinned local Firebase CLI 
 
 Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
 
-The administration shell includes authenticated and unauthenticated roots, tab navigation, application list/detail navigation, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a configured development project.
+The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, denormalized dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a configured development project.
 
 ## Configuration
 

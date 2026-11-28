@@ -10,15 +10,17 @@ public final class FirebaseApplicationsRepository: ApplicationsRepository, @unch
         self.firestore = firestore
     }
 
+    /// Fetches all applications and their denormalized dedication counts in one query.
+    public func applicationSummaries() async throws -> [ApplicationSummary] {
+        try await FirestoreRepositorySupport.perform {
+            let snapshot = try await applicationsQuery().getDocuments(source: .server)
+            return try snapshot.documents.map(applicationSummary(from:))
+        }
+    }
+
     /// Fetches all administrative applications from the server.
     public func applications() async throws -> [Application] {
-        try await FirestoreRepositorySupport.perform {
-            let snapshot = try await firestore.collection("apps")
-                .order(by: "name")
-                .order(by: FieldPath.documentID())
-                .getDocuments(source: .server)
-            return try snapshot.documents.map(application(from:))
-        }
+        try await applicationSummaries().map(\.application)
     }
 
     /// Fetches one administrative application from the server.
@@ -29,6 +31,48 @@ public final class FirebaseApplicationsRepository: ApplicationsRepository, @unch
                 throw RepositoryError.notFound(resource: .application, id: id.value)
             }
             return try application(from: snapshot)
+        }
+    }
+
+    /// Creates an application transactionally without overwriting an existing identifier.
+    public func create(_ application: Application) async throws {
+        try await FirestoreRepositorySupport.perform {
+            let reference = applicationReference(application.id)
+            let result = try await firestore.runTransaction { transaction, errorPointer in
+                do {
+                    let snapshot = try transaction.getDocument(reference)
+                    guard !snapshot.exists else {
+                        return false
+                    }
+
+                    transaction.setData(
+                        FirestoreDocumentData.administrativeApplication(
+                            application,
+                            createdAt: FieldValue.serverTimestamp(),
+                            activeDedicationCount: 0,
+                            featuredDedicationCount: 0
+                        ),
+                        forDocument: reference
+                    )
+                    if application.isActive {
+                        transaction.setData(
+                            FirestoreDocumentData.publishedApplication(application),
+                            forDocument: self.publishedApplicationReference(application.id)
+                        )
+                    }
+                    return true
+                } catch {
+                    errorPointer?.pointee = error as NSError
+                    return nil
+                }
+            }
+
+            guard result as? Bool == true else {
+                throw RepositoryError.conflict(
+                    resource: .application,
+                    id: application.id.value
+                )
+            }
         }
     }
 
@@ -60,13 +104,22 @@ public final class FirebaseApplicationsRepository: ApplicationsRepository, @unch
                 }
             }
             let batch = firestore.batch()
-            batch.setData(
-                FirestoreDocumentData.administrativeApplication(
-                    application,
-                    createdAt: createdAt
-                ),
-                forDocument: reference
-            )
+            if snapshot.exists {
+                batch.updateData(
+                    FirestoreDocumentData.administrativeApplicationUpdate(application),
+                    forDocument: reference
+                )
+            } else {
+                batch.setData(
+                    FirestoreDocumentData.administrativeApplication(
+                        application,
+                        createdAt: createdAt,
+                        activeDedicationCount: 0,
+                        featuredDedicationCount: 0
+                    ),
+                    forDocument: reference
+                )
+            }
 
             let publicReference = publishedApplicationReference(application.id)
             if application.isActive {
@@ -108,6 +161,12 @@ public final class FirebaseApplicationsRepository: ApplicationsRepository, @unch
         firestore.collection("apps").document(id.value)
     }
 
+    private func applicationsQuery() -> Query {
+        firestore.collection("apps")
+            .order(by: "name")
+            .order(by: FieldPath.documentID())
+    }
+
     private func publishedApplicationReference(_ id: ApplicationID) -> DocumentReference {
         firestore.collection("publishedApps").document(id.value)
     }
@@ -119,5 +178,14 @@ public final class FirebaseApplicationsRepository: ApplicationsRepository, @unch
             from: snapshot
         )
         return try document.domainValue(id: id)
+    }
+
+    private func applicationSummary(from snapshot: DocumentSnapshot) throws -> ApplicationSummary {
+        let id = try ApplicationID(snapshot.documentID)
+        let document = try FirestoreRepositorySupport.decode(
+            AdministrativeApplicationDocument.self,
+            from: snapshot
+        )
+        return try document.summaryValue(id: id)
     }
 }

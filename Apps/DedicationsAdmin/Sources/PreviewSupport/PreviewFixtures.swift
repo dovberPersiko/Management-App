@@ -35,5 +35,28 @@ import Foundation
                 return []
             }
         }()
+
+        static let applicationSummaries: [ApplicationSummary] = {
+            guard applications.count == 2 else {
+                return []
+            }
+            do {
+                return try [
+                    ApplicationSummary(
+                        application: applications[0],
+                        activeDedicationCount: 12,
+                        featuredDedicationCount: 3
+                    ),
+                    ApplicationSummary(
+                        application: applications[1],
+                        activeDedicationCount: 4,
+                        featuredDedicationCount: 1
+                    ),
+                ]
+            } catch {
+                assertionFailure("Invalid preview summary: \(error)")
+                return []
+            }
+        }()
     }
 #endif

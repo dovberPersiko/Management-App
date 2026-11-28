@@ -8,10 +8,22 @@ import Testing
 func administrativeDocumentsRoundTripThroughDomainAndCodable() throws {
     let application = try makeDataTestApplication()
     let dedication = try makeDataTestDedication(applicationId: application.id)
-    let applicationDocument = AdministrativeApplicationDocument(application: application)
+    let applicationDocument = AdministrativeApplicationDocument(
+        application: application,
+        activeDedicationCount: 4,
+        featuredDedicationCount: 2
+    )
     let dedicationDocument = AdministrativeDedicationDocument(dedication: dedication)
 
     #expect(try applicationDocument.domainValue(id: application.id) == application)
+    #expect(
+        try applicationDocument.summaryValue(id: application.id)
+            == ApplicationSummary(
+                application: application,
+                activeDedicationCount: 4,
+                featuredDedicationCount: 2
+            )
+    )
     #expect(
         try dedicationDocument.domainValue(
             id: dedication.id,
@@ -20,6 +32,22 @@ func administrativeDocumentsRoundTripThroughDomainAndCodable() throws {
     )
     #expect(try roundTrip(applicationDocument) == applicationDocument)
     #expect(try roundTrip(dedicationDocument) == dedicationDocument)
+}
+
+@Test
+func applicationUpdatesDoNotOverwriteDenormalizedCounts() throws {
+    let application = try makeDataTestApplication()
+    let update = FirestoreDocumentData.administrativeApplicationUpdate(application)
+
+    #expect(
+        Set(update.keys) == [
+            "bundleIdentifier", "defaultLanguage", "isActive", "name",
+            "supportedLanguages", "updatedAt",
+        ]
+    )
+    #expect(update["activeDedicationCount"] == nil)
+    #expect(update["featuredDedicationCount"] == nil)
+    #expect(update["createdAt"] == nil)
 }
 
 @Test

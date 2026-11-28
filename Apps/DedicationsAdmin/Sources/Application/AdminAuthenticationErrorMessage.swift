@@ -1,9 +1,21 @@
+import DedicationsAdminPresentation
 import DedicationsDomain
 import Foundation
 
 enum AdminAuthenticationErrorMessage {
     static func message(for error: Error) -> String {
-        switch error as? AuthenticationError {
+        if let inputError = error as? AuthenticationInputError {
+            switch inputError {
+            case .emailRequired:
+                return String(localized: "auth.error.emailRequired")
+            case .invalidEmail:
+                return String(localized: "auth.error.invalidEmail")
+            case .passwordRequired:
+                return String(localized: "auth.error.passwordRequired")
+            }
+        }
+
+        return switch error as? AuthenticationError {
         case .invalidCredentials:
             String(localized: "auth.error.invalidCredentials")
         case .accountDisabled:

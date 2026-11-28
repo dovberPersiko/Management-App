@@ -9,6 +9,8 @@
         "supportedLanguages": ["en", "he"],
         "defaultLanguage": "en",
         "isActive": true,
+        "activeDedicationCount": 2,
+        "featuredDedicationCount": 2,
         "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
         "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
       }

@@ -28,6 +28,8 @@ public enum DomainValidationError: Error, Equatable, Sendable {
     case placementsEmpty
     /// A sort order is negative.
     case negativeSortOrder(Int)
+    /// A precomputed count is negative.
+    case negativeCount(field: String, value: Int)
     /// A dedication has no translations.
     case translationsEmpty
     /// A dedication type has no localized titles.

@@ -43,7 +43,7 @@ SwiftUI views own `@MainActor`, `@Observable` view models. Dependencies enter th
 
 `AdminDependencies` groups administrative repositories for presentation. `DedicationsKitDependencies` groups the public repository and cache. Both store `Sendable` protocol existentials and are created explicitly by their composition roots.
 
-The app root switches between session restoration, login, and authenticated shells. The authenticated shell uses native `TabView` and feature-owned `NavigationStack` paths. Typed `AdminRoute` values keep application details and dedication-editor navigation explicit. Shared loading, empty, error, and placeholder views provide consistent state presentation without introducing a custom component framework. English and Hebrew live in a string catalog; layouts rely on semantic leading/trailing alignment so system right-to-left behavior remains authoritative.
+The app root switches between session restoration, login, and authenticated shells. The authenticated shell uses native `TabView` and feature-owned `NavigationStack` paths. Typed `AdminRoute` values keep application details and dedication-editor navigation explicit. Application creation and editing use a sheet with immutable IDs after creation; list rows consume denormalized dedication counts from the application query instead of reading each dedication subcollection. Shared loading, empty, error, and placeholder views provide consistent state presentation without introducing a custom component framework. English and Hebrew live in a string catalog; layouts rely on semantic leading/trailing alignment so system right-to-left behavior remains authoritative.
 
 ### Firebase isolated in Data
 

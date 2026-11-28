@@ -66,6 +66,10 @@ public final class FirebaseDedicationsRepository: DedicationsRepository, @unchec
                 dedication.id, applicationId: dedication.applicationId)
             let snapshot = try await reference.getDocument(source: .server)
             let createdAt = try FirestoreRepositorySupport.creationTimestamp(from: snapshot)
+            let previousDedication =
+                try snapshot.exists
+                ? self.dedication(from: snapshot, applicationId: dedication.applicationId)
+                : nil
             let shouldStagePublicProjection = dedication.isActive
             guard !shouldStagePublicProjection || dedicationType.isActive else {
                 throw RepositoryError.conflict(
@@ -75,6 +79,26 @@ public final class FirebaseDedicationsRepository: DedicationsRepository, @unchec
             }
 
             let batch = firestore.batch()
+            let activeCountDelta = Self.countDelta(
+                previousValue: previousDedication?.isActive,
+                newValue: dedication.isActive
+            )
+            let featuredCountDelta = Self.countDelta(
+                previousValue: previousDedication?.isFeatured,
+                newValue: dedication.isFeatured
+            )
+            if activeCountDelta != 0 || featuredCountDelta != 0 {
+                batch.updateData(
+                    [
+                        "activeDedicationCount": FieldValue.increment(Int64(activeCountDelta)),
+                        "featuredDedicationCount": FieldValue.increment(
+                            Int64(featuredCountDelta)
+                        ),
+                        "updatedAt": FieldValue.serverTimestamp(),
+                    ],
+                    forDocument: applicationReference(dedication.applicationId)
+                )
+            }
             batch.setData(
                 FirestoreDocumentData.administrativeDedication(
                     dedication,
@@ -127,8 +151,23 @@ public final class FirebaseDedicationsRepository: DedicationsRepository, @unchec
             guard snapshot.exists else {
                 throw RepositoryError.notFound(resource: .dedication, id: id.value)
             }
+            let dedication = try dedication(from: snapshot, applicationId: applicationId)
 
             let batch = firestore.batch()
+            if dedication.isActive || dedication.isFeatured {
+                batch.updateData(
+                    [
+                        "activeDedicationCount": FieldValue.increment(
+                            Int64(dedication.isActive ? -1 : 0)
+                        ),
+                        "featuredDedicationCount": FieldValue.increment(
+                            Int64(dedication.isFeatured ? -1 : 0)
+                        ),
+                        "updatedAt": FieldValue.serverTimestamp(),
+                    ],
+                    forDocument: applicationReference(applicationId)
+                )
+            }
             batch.deleteDocument(reference)
             batch.deleteDocument(publishedDedicationReference(id, applicationId: applicationId))
             if application.isActive {
@@ -201,5 +240,9 @@ public final class FirebaseDedicationsRepository: DedicationsRepository, @unchec
             from: snapshot
         )
         return try document.domainValue(id: id)
+    }
+
+    private static func countDelta(previousValue: Bool?, newValue: Bool) -> Int {
+        (newValue ? 1 : 0) - (previousValue == true ? 1 : 0)
     }
 }

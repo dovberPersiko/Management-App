@@ -41,6 +41,7 @@ struct FirebaseRepositoriesIntegrationTests {
             password: Self.password
         )
         #expect(session.email == Self.adminEmail)
+        #expect(try await FirebaseAuthenticationRepository().currentSession() == session)
 
         let applications = FirebaseApplicationsRepository()
         let types = FirebaseDedicationTypesRepository()
@@ -51,10 +52,21 @@ struct FirebaseRepositoriesIntegrationTests {
         let dedication = try makeDedication(applicationID: application.id, sortOrder: 2)
 
         try await types.save(dedicationType)
-        try await applications.save(application)
+        try await applications.create(application)
+        await #expect(
+            throws: RepositoryError.conflict(
+                resource: .application,
+                id: application.id.value
+            )
+        ) {
+            try await applications.create(application)
+        }
         try await dedications.save(dedication)
 
         #expect(try await applications.applications().map(\.id) == [application.id])
+        let summary = try #require(try await applications.applicationSummaries().first)
+        #expect(summary.activeDedicationCount == 1)
+        #expect(summary.featuredDedicationCount == 1)
         #expect(try await types.dedicationTypes().map(\.id) == [dedicationType.id])
         #expect(
             try await dedications.dedications(applicationId: application.id).map(\.id)
@@ -101,6 +113,9 @@ struct FirebaseRepositoriesIntegrationTests {
             id: dedication.id,
             applicationId: application.id
         )
+        let emptySummary = try #require(try await applications.applicationSummaries().first)
+        #expect(emptySummary.activeDedicationCount == 0)
+        #expect(emptySummary.featuredDedicationCount == 0)
         #expect(try await published.publishedDedications(applicationId: application.id).isEmpty)
         try await applications.deleteApplication(id: application.id)
         try await types.deleteDedicationType(id: dedicationType.id)
@@ -143,6 +158,13 @@ struct FirebaseRepositoriesIntegrationTests {
                 password: "wrong-password"
             )
         }
+        await #expect(throws: AuthenticationError.notAuthorized) {
+            try await authentication.signIn(
+                email: "ordinary-user@example.com",
+                password: Self.password
+            )
+        }
+        #expect(Auth.auth().currentUser == nil)
 
         let administrator = try await authorizeAdministrator()
         _ = try await administrator.signIn(

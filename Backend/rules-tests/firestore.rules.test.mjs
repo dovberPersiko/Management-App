@@ -155,6 +155,14 @@ test("invalid application and dedication structures are rejected", async () => {
 
   await assertFails(database.doc("apps/missing-field").set(missingDefaultLanguage));
   await assertFails(
+    database.doc("apps/blank-name").set(
+      applicationData({
+        name: " \t\n\u00a0",
+        isActive: false,
+      }),
+    ),
+  );
+  await assertFails(
     database.doc("apps/wrong-type").set(applicationData({ isActive: "yes" })),
   );
   await assertFails(
@@ -233,6 +241,17 @@ test("invalid application and dedication structures are rejected", async () => {
         isActive: false,
         translations: {
           en: translationData({ imageURL: "https://example.com/image.png" }),
+          he: translationData({ title: "לזכות", name: "ישראל" }),
+        },
+      }),
+    ),
+  );
+  await assertFails(
+    database.doc("apps/sample-app/dedications/blank-translation").set(
+      dedicationData({
+        isActive: false,
+        translations: {
+          en: translationData({ description: "\t\n" }),
           he: translationData({ title: "לזכות", name: "ישראל" }),
         },
       }),
@@ -486,6 +505,8 @@ function applicationData(overrides = {}) {
     supportedLanguages: ["en", "he"],
     defaultLanguage: "en",
     isActive: true,
+    activeDedicationCount: 0,
+    featuredDedicationCount: 0,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     ...overrides,

@@ -85,11 +85,221 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "מצב" } }
       }
     },
+    "application.active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "פעיל" } }
+      }
+    },
+    "application.defaultLanguage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default language" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפת ברירת מחדל" } }
+      }
+    },
+    "application.editor.availability" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Availability" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "זמינות" } }
+      }
+    },
+    "application.editor.edit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "עריכת יישום" } }
+      }
+    },
+    "application.editor.identity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Identity" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "זהות" } }
+      }
+    },
+    "application.editor.languages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Supported languages" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפות נתמכות" } }
+      }
+    },
+    "application.editor.new.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישום חדש" } }
+      }
+    },
+    "application.error.bundleRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a bundle identifier." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו מזהה חבילה." } }
+      }
+    },
+    "application.error.defaultLanguageRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Select a default language." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בחרו שפת ברירת מחדל." } }
+      }
+    },
+    "application.error.defaultLanguageUnsupported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The default language must be supported." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפת ברירת המחדל חייבת להיות נתמכת." } }
+      }
+    },
+    "application.error.duplicateID" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An application with this ID already exists." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כבר קיים יישום עם מזהה זה." } }
+      }
+    },
+    "application.error.duplicateLanguage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "That language is already supported." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "השפה כבר נתמכת." } }
+      }
+    },
+    "application.error.idRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a unique application ID." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו מזהה יישום ייחודי." } }
+      }
+    },
+    "application.error.invalidBundle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a valid reverse-DNS bundle identifier." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו מזהה חבילה תקין בסגנון DNS הפוך." } }
+      }
+    },
+    "application.error.invalidFields" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check the application fields and try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בדקו את שדות היישום ונסו שוב." } }
+      }
+    },
+    "application.error.invalidID" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use only letters, numbers, hyphens, underscores, or periods in the ID." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "במזהה ניתן להשתמש רק באותיות לטיניות, מספרים, מקפים, קווים תחתונים או נקודות." } }
+      }
+    },
+    "application.error.invalidLanguage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a valid language tag, such as en or he." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו תג שפה תקין, למשל en או he." } }
+      }
+    },
+    "application.error.languageRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add at least one supported language." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוסיפו לפחות שפה נתמכת אחת." } }
+      }
+    },
+    "application.error.nameRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter an application name." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו שם יישום." } }
+      }
+    },
+    "application.error.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This application no longer exists." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "היישום אינו קיים עוד." } }
+      }
+    },
+    "application.error.tooManyLanguages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An application can support at most five languages." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישום יכול לתמוך בעד חמש שפות." } }
+      }
+    },
+    "application.id" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application ID" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מזהה יישום" } }
+      }
+    },
+    "application.id.immutable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The application ID cannot be changed after creation." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא ניתן לשנות את מזהה היישום לאחר היצירה." } }
+      }
+    },
+    "application.language.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add language" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת שפה" } }
+      }
+    },
+    "application.language.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove language" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסרת שפה" } }
+      }
+    },
+    "application.language.tag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language tag (for example, en)" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תג שפה (למשל he)" } }
+      }
+    },
+    "applications.activate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Activate" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הפעלה" } }
+      }
+    },
     "applications.add" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Application" } },
         "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת יישום" } }
+      }
+    },
+    "applications.count.active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות פעילות" } }
+      }
+    },
+    "applications.count.featured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Featured" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מומלצות" } }
+      }
+    },
+    "applications.deactivate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Deactivate" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "השבתה" } }
       }
     },
     "applications.empty.description" : {
@@ -113,11 +323,39 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "טוען יישומים…" } }
       }
     },
+    "applications.search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "חיפוש יישומים" } }
+      }
+    },
     "applications.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Applications" } },
         "he" : { "stringUnit" : { "state" : "translated", "value" : "יישומים" } }
+      }
+    },
+    "common.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ביטול" } }
+      }
+    },
+    "common.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "עריכה" } }
+      }
+    },
+    "common.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שמירה" } }
       }
     },
     "auth.email" : {
@@ -141,6 +379,20 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "ההתחברות נכשלה." } }
       }
     },
+    "auth.error.emailRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter your email address." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו כתובת דוא״ל." } }
+      }
+    },
+    "auth.error.invalidEmail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a valid email address." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו כתובת דוא״ל תקינה." } }
+      }
+    },
     "auth.error.invalidCredentials" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -153,6 +405,13 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "This account is not authorized to administer dedications." } },
         "he" : { "stringUnit" : { "state" : "translated", "value" : "החשבון אינו מורשה לנהל הקדשות." } }
+      }
+    },
+    "auth.error.passwordRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter your password." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו סיסמה." } }
       }
     },
     "auth.error.sessionExpired" : {
@@ -183,6 +442,20 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "סיסמה" } }
       }
     },
+    "auth.password.hide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hide password" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסתרת סיסמה" } }
+      }
+    },
+    "auth.password.show" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show password" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הצגת סיסמה" } }
+      }
+    },
     "auth.restoring" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -195,6 +468,13 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign In" } },
         "he" : { "stringUnit" : { "state" : "translated", "value" : "כניסה" } }
+      }
+    },
+    "auth.signingIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Signing in…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מתחבר…" } }
       }
     },
     "auth.signOut" : {

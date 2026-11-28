@@ -27,6 +27,10 @@ public enum FirebaseBootstrap {
         }
 
         Auth.auth().useEmulator(withHost: host, port: authPort)
-        Firestore.firestore().useEmulator(withHost: host, port: firestorePort)
+        let firestore = Firestore.firestore()
+        firestore.useEmulator(withHost: host, port: firestorePort)
+        let settings = firestore.settings
+        settings.isSSLEnabled = false
+        firestore.settings = settings
     }
 }

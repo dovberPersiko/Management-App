@@ -4,7 +4,9 @@ import DedicationsDomain
 enum FirestoreDocumentData {
     static func administrativeApplication(
         _ application: Application,
-        createdAt: Any
+        createdAt: Any,
+        activeDedicationCount: Int,
+        featuredDedicationCount: Int
     ) -> [String: Any] {
         [
             "name": application.name,
@@ -12,7 +14,22 @@ enum FirestoreDocumentData {
             "supportedLanguages": application.supportedLanguages.map(\.value),
             "defaultLanguage": application.defaultLanguage.value,
             "isActive": application.isActive,
+            "activeDedicationCount": activeDedicationCount,
+            "featuredDedicationCount": featuredDedicationCount,
             "createdAt": createdAt,
+            "updatedAt": FieldValue.serverTimestamp(),
+        ]
+    }
+
+    static func administrativeApplicationUpdate(
+        _ application: Application
+    ) -> [String: Any] {
+        [
+            "name": application.name,
+            "bundleIdentifier": application.bundleIdentifier,
+            "supportedLanguages": application.supportedLanguages.map(\.value),
+            "defaultLanguage": application.defaultLanguage.value,
+            "isActive": application.isActive,
             "updatedAt": FieldValue.serverTimestamp(),
         ]
     }
