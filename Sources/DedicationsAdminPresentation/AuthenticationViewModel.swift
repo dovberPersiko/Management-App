@@ -26,18 +26,18 @@ public final class AuthenticationViewModel {
             && !password.isEmpty
     }
 
-    private let repository: any AuthenticationRepository
+    private let repository: any AuthenticationStateObserving
     private let errorMessageProvider: @MainActor (Error) -> String
 
     /// Creates a view model with an injected authentication repository.
-    public init(repository: any AuthenticationRepository) {
+    public init(repository: any AuthenticationStateObserving) {
         self.repository = repository
         errorMessageProvider = Self.defaultMessage(for:)
     }
 
     /// Creates a view model with injected authentication and localized error presentation.
     public init(
-        repository: any AuthenticationRepository,
+        repository: any AuthenticationStateObserving,
         errorMessageProvider: @escaping @MainActor (Error) -> String
     ) {
         self.repository = repository
@@ -55,6 +55,22 @@ public final class AuthenticationViewModel {
         } catch {
             session = nil
             errorMessage = errorMessageProvider(error)
+        }
+    }
+
+    /// Follows sign-in changes until the surrounding task is cancelled, so that the app returns
+    /// to the sign-in screen when the session ends without a sign-out.
+    public func observeAuthenticationState() async {
+        for await state in await repository.authenticationStates() {
+            switch state {
+            case let .signedIn(newSession):
+                session = newSession
+            case let .signedOut(reason):
+                session = nil
+                if let reason {
+                    errorMessage = errorMessageProvider(reason)
+                }
+            }
         }
     }
 

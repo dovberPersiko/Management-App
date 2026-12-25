@@ -1,4 +1,5 @@
 import DedicationsDomain
+import DedicationsRepositoryContracts
 @preconcurrency import FirebaseAuth
 @preconcurrency import FirebaseCore
 @preconcurrency import FirebaseFirestore
@@ -34,7 +35,7 @@ func integrationTestsRefuseOtherProjects() {
 )
 @MainActor
 struct FirebaseRepositoriesIntegrationTests {
-    private static let projectID = FirebaseBackendEnvironment.emulatorProjectID
+    nonisolated private static let projectID = FirebaseBackendEnvironment.emulatorProjectID
     private static let adminEmail = "repository-admin@example.com"
     private static let password = "local-test-password"
     private static let firebaseConfiguration: Void = FirebaseBootstrap.configure(
@@ -227,6 +228,59 @@ struct FirebaseRepositoriesIntegrationTests {
         }
     }
 
+    @Test(arguments: AuthenticationContract.allCases)
+    func authenticationMeetsContract(_ scenario: AuthenticationContract) async throws {
+        try await scenario.verify { email, password in
+            let credential = try await Auth.auth().createUser(withEmail: email, password: password)
+            try await Self.writeAdministrator(uid: credential.user.uid)
+            try Auth.auth().signOut()
+            return await FirebaseAuthenticationRepository()
+        }
+    }
+
+    @Test
+    func disabledAccountIsRefused() async throws {
+        let credential = try await Auth.auth().createUser(
+            withEmail: Self.adminEmail,
+            password: Self.password
+        )
+        try await Self.writeAdministrator(uid: credential.user.uid)
+        try Auth.auth().signOut()
+        try await Self.request(
+            "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/\(Self.projectID)/accounts:update",
+            method: "POST",
+            body: JSONSerialization.data(
+                withJSONObject: ["localId": credential.user.uid, "disableUser": true]
+            )
+        )
+
+        let authentication = FirebaseAuthenticationRepository()
+        await #expect(throws: AuthenticationError.accountDisabled) {
+            try await authentication.signIn(email: Self.adminEmail, password: Self.password)
+        }
+        #expect(Auth.auth().currentUser == nil)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func removingTheGrantEndsAnOpenSession() async throws {
+        let authentication = try await authorizeAdministrator()
+        var states = authentication.authenticationStates().makeAsyncIterator()
+        #expect(await states.next() == .signedOut(reason: nil))
+        let session = try await authentication.signIn(
+            email: Self.adminEmail,
+            password: Self.password
+        )
+        #expect(await states.next() == .signedIn(session))
+
+        try await Self.writeAdministrator(uid: session.id, isActive: false)
+
+        #expect(await states.next() == .signedOut(reason: .notAuthorized))
+        #expect(Auth.auth().currentUser == nil)
+        await #expect(throws: RepositoryError.self) {
+            try await FirebaseApplicationsRepository().applications()
+        }
+    }
+
     private func authorizeAdministrator() async throws -> FirebaseAuthenticationRepository {
         let credential = try await Auth.auth().createUser(
             withEmail: Self.adminEmail,
@@ -290,12 +344,14 @@ struct FirebaseRepositoriesIntegrationTests {
         )
     }
 
-    private static func writeAdministrator(uid: String) async throws {
+    nonisolated private static func writeAdministrator(uid: String, isActive: Bool = true)
+        async throws
+    {
         let timestamp = ISO8601DateFormatter().string(from: Date())
         let body: [String: Any] = [
             "fields": [
                 "role": ["stringValue": "administrator"],
-                "isActive": ["booleanValue": true],
+                "isActive": ["booleanValue": isActive],
                 "createdAt": ["timestampValue": timestamp],
                 "updatedAt": ["timestampValue": timestamp],
             ]
@@ -321,7 +377,7 @@ struct FirebaseRepositoriesIntegrationTests {
         try await request(url, method: "DELETE", body: nil)
     }
 
-    private static func request(
+    nonisolated private static func request(
         _ url: String,
         method: String,
         body: Data?

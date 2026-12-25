@@ -27,5 +27,8 @@ struct AdminRootView: View {
         .task {
             await viewModel.restoreSession()
         }
+        .task {
+            await viewModel.observeAuthenticationState()
+        }
     }
 }

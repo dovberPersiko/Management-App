@@ -9,14 +9,14 @@ public struct AdminDependencies: Sendable {
     /// Administrative dedication-type storage.
     public let dedicationTypesRepository: any DedicationTypesRepository
     /// Administrator authentication.
-    public let authenticationRepository: any AuthenticationRepository
+    public let authenticationRepository: any AuthenticationStateObserving
 
     /// Creates a dependency container from replaceable repository implementations.
     public init(
         applicationsRepository: any ApplicationsRepository,
         dedicationsRepository: any DedicationsRepository,
         dedicationTypesRepository: any DedicationTypesRepository,
-        authenticationRepository: any AuthenticationRepository
+        authenticationRepository: any AuthenticationStateObserving
     ) {
         self.applicationsRepository = applicationsRepository
         self.dedicationsRepository = dedicationsRepository

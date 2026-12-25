@@ -36,6 +36,7 @@ let package = Package(
             dependencies: [
                 "DedicationsData",
                 .product(name: "DedicationsDomain", package: "DedicationsManagement"),
+                .product(name: "DedicationsRepositoryContracts", package: "DedicationsManagement"),
                 .product(name: "FirebaseAuth", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseFirestore", package: "firebase-ios-sdk"),

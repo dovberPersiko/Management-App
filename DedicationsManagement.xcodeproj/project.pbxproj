@@ -24,16 +24,17 @@
 		6444B996FCB9DBD22CB9896F /* AdminSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42C0DE2EDE6DA78E978F9C45 /* AdminSettingsView.swift */; };
 		722E11880C57D2CB2D792012 /* AdminCompositionRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A0C88C65A689FE82AD202C0 /* AdminCompositionRoot.swift */; };
 		7239ABEBAD80C590C1FFBE0C /* LaunchScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F67A9CB4711B38B9EF79E3B /* LaunchScreenshotTests.swift */; };
-		727E40CDED0B5FEDAF9490DD /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 9803E7134BF6A7079F8F6F8E /* FirebaseAuth */; };
+		727E40CDED0B5FEDAF9490DD /* DedicationsRepositoryContracts in Frameworks */ = {isa = PBXBuildFile; productRef = 8FA930F215C9039568205F72 /* DedicationsRepositoryContracts */; };
 		72FA2E1BE5D032B93BDB0A06 /* ApplicationEditorDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8783950ABC2097B07073DB /* ApplicationEditorDestination.swift */; };
-		75D54B20ADD0BAB92AB25A48 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = E067C0C535CA90D4D389D4C3 /* FirebaseCore */; };
+		75D54B20ADD0BAB92AB25A48 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 9803E7134BF6A7079F8F6F8E /* FirebaseAuth */; };
 		8970D07FBEBE0EB8BB18F724 /* ApplicationRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C407758C99FE86C2B4CB36 /* ApplicationRowView.swift */; };
 		8E2820A703F1B13B8D5106B9 /* AdminLoadingStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C004C8E5EC8A859FFDB70353 /* AdminLoadingStateView.swift */; };
 		901881B84E073B4DD7D59DAA /* AdminRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015E9286F54206F5AB65A396 /* AdminRoute.swift */; };
 		92C9888DBDF4759EBE29D4BD /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 4C6B583FEF215B3E4D262105 /* DedicationsData */; };
 		9B008787BAC7BDC945DC9C45 /* FirebaseRepositoriesIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DFCF5315B21A76CABC476CB /* FirebaseRepositoriesIntegrationTests.swift */; };
 		A6197C7D7FF7B5FA4F796D80 /* DedicationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D11C4DF107C35C6F3532968 /* DedicationEditorView.swift */; };
-		B2D240C0C450D181A7F53749 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A6A9987267E95B6EB8E5C61D /* FirebaseFirestore */; };
+		B2D240C0C450D181A7F53749 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = E067C0C535CA90D4D389D4C3 /* FirebaseCore */; };
+		B98ED56C804F0D7B7866684B /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A6A9987267E95B6EB8E5C61D /* FirebaseFirestore */; };
 		C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */; };
 		CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */; };
 		D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 21C89120CDFF8B0B785EA031 /* DedicationsData */; };
@@ -124,9 +125,10 @@
 			files = (
 				92C9888DBDF4759EBE29D4BD /* DedicationsData in Frameworks */,
 				DE65F9BFA545D15D2446E100 /* DedicationsDomain in Frameworks */,
-				727E40CDED0B5FEDAF9490DD /* FirebaseAuth in Frameworks */,
-				75D54B20ADD0BAB92AB25A48 /* FirebaseCore in Frameworks */,
-				B2D240C0C450D181A7F53749 /* FirebaseFirestore in Frameworks */,
+				727E40CDED0B5FEDAF9490DD /* DedicationsRepositoryContracts in Frameworks */,
+				75D54B20ADD0BAB92AB25A48 /* FirebaseAuth in Frameworks */,
+				B2D240C0C450D181A7F53749 /* FirebaseCore in Frameworks */,
+				B98ED56C804F0D7B7866684B /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -388,6 +390,7 @@
 			packageProductDependencies = (
 				4C6B583FEF215B3E4D262105 /* DedicationsData */,
 				C6AAE3D83D0B660099FDA2EF /* DedicationsDomain */,
+				8FA930F215C9039568205F72 /* DedicationsRepositoryContracts */,
 				9803E7134BF6A7079F8F6F8E /* FirebaseAuth */,
 				E067C0C535CA90D4D389D4C3 /* FirebaseCore */,
 				A6A9987267E95B6EB8E5C61D /* FirebaseFirestore */,
@@ -1111,6 +1114,10 @@
 		7EC004C56FF28BB816D28836 /* DedicationsAdminPresentation */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DedicationsAdminPresentation;
+		};
+		8FA930F215C9039568205F72 /* DedicationsRepositoryContracts */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DedicationsRepositoryContracts;
 		};
 		9803E7134BF6A7079F8F6F8E /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;

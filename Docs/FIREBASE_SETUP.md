@@ -115,6 +115,22 @@ Set it up once, after the staging project exists:
 
 The project ID must contain `staging`, or the workflow stops. Start a deployment from the repository's **Actions** tab, under **Deploy to staging**.
 
+## Administrators
+
+Clients cannot create or change an administrator record. A project owner does it with `Backend/admin/manage-admins.mjs`, which uses the owner's `gcloud` sign-in and no key file.
+
+1. In the Firebase console, create the account under **Authentication > Users**.
+2. Sign in with `gcloud auth login`.
+3. Grant access, repeating the project ID to confirm the target:
+
+```sh
+node Backend/admin/manage-admins.mjs grant --project <project-id> --confirm <project-id> --email <email>
+```
+
+`revoke` takes the same options. It takes effect on the administrator's next request and returns an open admin app to the sign-in screen. Add `--disable` to also stop the account from signing in. `list` shows every grant.
+
+With the emulators running, use `--project demo-dedications-local --emulator` instead of `--confirm`.
+
 ## Register Apple Applications
 
 Register every bundle identifier separately in both Firebase projects:

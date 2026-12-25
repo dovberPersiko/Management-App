@@ -5,9 +5,15 @@ import Foundation
 
 /// Firebase-backed authentication with Firestore administrator authorization.
 @MainActor
-public final class FirebaseAuthenticationRepository: AuthenticationRepository {
+public final class FirebaseAuthenticationRepository: AuthenticationStateObserving {
     private let auth: Auth
     private let firestore: Firestore
+    private var state = AuthenticationState.signedOut(reason: nil)
+    private var observers: [UUID: AsyncStream<AuthenticationState>.Continuation] = [:]
+    private var grantListener: (any ListenerRegistration)?
+    private var userListener: (any NSObjectProtocol)?
+    /// Advances whenever the watch stops, so that a late callback from an earlier watch is ignored.
+    private var watchGeneration = 0
 
     /// Creates a repository after `FirebaseBootstrap.configure(environment:)` has run.
     public init() {
@@ -20,13 +26,17 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         try Task.checkCancellation()
         try await waitForAuthStateDelivery()
         guard let user = auth.currentUser else {
+            endSession(reason: nil)
             return nil
         }
 
         do {
-            return try await authorizedSession(for: user)
+            let session = try await authorizedSession(for: user)
+            beginSession(session)
+            return session
         } catch let error as AuthenticationError {
             if error == .notAuthorized || error == .sessionExpired || error == .accountDisabled {
+                endSession(reason: error)
                 try? auth.signOut()
             }
             throw error
@@ -45,6 +55,15 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
             throw AuthenticationError.invalidCredentials
         }
 
+        // Changing users must not look like the watched user disappearing.
+        stopWatching()
+        var didSignIn = false
+        defer {
+            if !didSignIn {
+                publish(.signedOut(reason: nil))
+            }
+        }
+
         let user: User
         do {
             user = try await auth.signIn(withEmail: normalizedEmail, password: password).user
@@ -56,7 +75,10 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         }
 
         do {
-            return try await authorizedSession(for: user)
+            let session = try await authorizedSession(for: user)
+            didSignIn = true
+            beginSession(session)
+            return session
         } catch let error as AuthenticationError {
             try? auth.signOut()
             throw error
@@ -72,11 +94,119 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
     /// Ends the persisted Firebase session.
     public func signOut() async throws {
         try Task.checkCancellation()
+        stopWatching()
         do {
             try auth.signOut()
         } catch {
+            if case let .signedIn(session) = state {
+                watch(session.id)
+            }
             throw map(error)
         }
+        publish(.signedOut(reason: nil))
+    }
+
+    /// Emits the state now and after each change. An open session ends by itself when the
+    /// administrator grant is removed or Firebase drops the user, for example after the account
+    /// is disabled and its token expires.
+    public func authenticationStates() -> AsyncStream<AuthenticationState> {
+        let (stream, continuation) = AsyncStream<AuthenticationState>
+            .makeStream(bufferingPolicy: .bufferingNewest(1))
+        let token = UUID()
+        observers[token] = continuation
+        continuation.onTermination = { [weak self] _ in
+            Task { @MainActor in self?.observers[token] = nil }
+        }
+        continuation.yield(state)
+        return stream
+    }
+
+    private func publish(_ newState: AuthenticationState) {
+        guard newState != state else {
+            return
+        }
+        state = newState
+        for observer in observers.values {
+            observer.yield(newState)
+        }
+    }
+
+    private func beginSession(_ session: AuthenticationSession) {
+        publish(.signedIn(session))
+        watch(session.id)
+    }
+
+    private func endSession(reason: AuthenticationError?) {
+        stopWatching()
+        guard case .signedIn = state else {
+            return
+        }
+        publish(.signedOut(reason: reason))
+    }
+
+    /// Follows the administrator's grant and the signed-in user for as long as the session lasts.
+    private func watch(_ userID: String) {
+        stopWatching()
+        let generation = watchGeneration
+        grantListener =
+            firestore
+            .collection("admins")
+            .document(userID)
+            .addSnapshotListener { [weak self] snapshot, error in
+                guard let reason = Self.revocationReason(snapshot: snapshot, error: error) else {
+                    return
+                }
+                Task { @MainActor in self?.revoke(reason: reason, generation: generation) }
+            }
+        userListener = auth.addStateDidChangeListener { [weak self] _, user in
+            guard user?.uid != userID else {
+                return
+            }
+            Task { @MainActor in self?.revoke(reason: .sessionExpired, generation: generation) }
+        }
+    }
+
+    private func stopWatching() {
+        watchGeneration += 1
+        grantListener?.remove()
+        grantListener = nil
+        if let userListener {
+            auth.removeStateDidChangeListener(userListener)
+        }
+        userListener = nil
+    }
+
+    private func revoke(reason: AuthenticationError, generation: Int) {
+        guard generation == watchGeneration else {
+            return
+        }
+        endSession(reason: reason)
+        try? auth.signOut()
+    }
+
+    /// Why a change to the grant ends the session, or `nil` when it does not.
+    nonisolated private static func revocationReason(
+        snapshot: DocumentSnapshot?,
+        error: (any Error)?
+    ) -> AuthenticationError? {
+        if let error {
+            // The rules stop allowing this read as soon as the grant is removed. Other failures,
+            // such as being offline, say nothing about the grant.
+            return switch FirestoreErrorCode.Code(rawValue: (error as NSError).code) {
+            case .permissionDenied: .notAuthorized
+            case .unauthenticated: .sessionExpired
+            default: nil
+            }
+        }
+        // A cached copy can be older than the server's.
+        guard let snapshot, !snapshot.metadata.isFromCache else {
+            return nil
+        }
+        return isAdministratorGrant(snapshot.data()) ? nil : .notAuthorized
+    }
+
+    nonisolated private static func isAdministratorGrant(_ data: [String: Any]?) -> Bool {
+        data?["role"] as? String == "administrator" && data?["isActive"] as? Bool == true
     }
 
     /// Waits until Auth has delivered the state changes it has already queued. The first call
@@ -125,11 +255,7 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
             throw mapAuthorizationRead(error)
         }
 
-        guard
-            let data = snapshot.data(),
-            data["role"] as? String == "administrator",
-            data["isActive"] as? Bool == true
-        else {
+        guard Self.isAdministratorGrant(snapshot.data()) else {
             throw AuthenticationError.notAuthorized
         }
 

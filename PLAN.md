@@ -209,13 +209,13 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** three important findings, all fixed: shared dedications were not specified, removing a language with text was allowed against TASK-13, and renumbering touched the whole list against TASK-13.1. Also fixed: redundant document reads in the prototype, an overstated claim about the expression limit, and how client transactions work without queries.
 
 #### TASK-07 Authentication
-- **Status:** Partial. **Depends on:** 06.
+- **Status:** In progress: the Swift emulator tests run on GitHub Actions and have not passed yet. **Depends on:** 06.
 - **Exists:** login, logout, session restoration and the administrator check.
 - **Work:** observe sign-in state and administrator revocation while the app is open; add a script to grant and revoke administrators.
 - **Accepted when:**
   - [ ] Emulator tests cover login, logout, restoration, disabled accounts and non-administrators.
   - [ ] Revoking an administrator blocks the next request and returns an open app to the login screen.
-  - [ ] No client can create or change an administrator record.
+  - [x] No client can create or change an administrator record. (rules tests)
 
 #### TASK-08 Security rules
 - **Status:** Partial. **Depends on:** 06, 07.
