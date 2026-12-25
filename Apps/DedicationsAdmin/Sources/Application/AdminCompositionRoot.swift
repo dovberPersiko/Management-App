@@ -14,7 +14,7 @@ struct AdminCompositionRoot {
         let records = FirebaseDedicationRecordsRepository()
         #if DEBUG
             dependencies =
-                UITestScenario.isSignedIn
+                UITestScenario.isEnabled
                 ? UITestScenario.sampleDependencies(records: records)
                 : Self.firebaseDependencies(records: records)
         #else

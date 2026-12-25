@@ -19,6 +19,24 @@ struct AuthenticationViewModelTests {
     }
 
     @Test
+    func restoringWithoutAConnectionCanBeRetried() async throws {
+        let session = try makeSession()
+        let repository = FlakyAuthenticationRepository(session: session)
+        let viewModel = AuthenticationViewModel(repository: repository)
+
+        await viewModel.restoreSession()
+
+        #expect(viewModel.isRestoreOffline)
+        #expect(viewModel.session == nil)
+        #expect(viewModel.errorMessage == nil)
+
+        await viewModel.restoreSession()
+
+        #expect(!viewModel.isRestoreOffline)
+        #expect(viewModel.session == session)
+    }
+
+    @Test
     func signsInAuthorizedAdministratorAndClearsPassword() async throws {
         let session = try makeSession()
         let repository = InMemoryAuthenticationRepository(

@@ -252,12 +252,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two small ones fixed: pull to refresh on the dashboard did not wait for the load, and screenshot names used translated titles.
 
 #### TASK-11 Login screen
-- **Status:** Partial. **Depends on:** 07, 10.
+- **Status:** In progress: written, waits for the iOS UI tests. **Depends on:** 07, 10.
 - **Work:** verify the existing screen, handle revocation, and add UI tests.
+- **Added:** an offline state with a retry when a signed-in administrator opens the app without a connection. Before, the sign-in screen appeared.
 - **Accepted when:**
   - [ ] UI tests cover success, wrong password, invalid input, unauthorized account and logout.
   - [ ] A returning administrator is not asked to sign in again.
   - [ ] VoiceOver labels exist for every control and error.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Three medium ones fixed: the VoiceOver check could run before the error appeared, restoring a session was not tested against Firebase, and VoiceOver did not read a new error out.
 
 #### TASK-12 Applications management
 - **Status:** Partial. **Depends on:** 10, 11.

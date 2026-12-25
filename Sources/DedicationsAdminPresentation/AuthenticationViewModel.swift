@@ -14,6 +14,9 @@ public final class AuthenticationViewModel {
     public private(set) var session: AuthenticationSession?
     /// Whether persisted Firebase state is being restored.
     public private(set) var isRestoring = true
+    /// Whether a persisted session could not be revalidated because the server is unreachable.
+    /// The administrator stays signed in on the device and can retry.
+    public private(set) var isRestoreOffline = false
     /// Whether a login or logout request is running.
     public private(set) var isSubmitting = false
     /// User-facing description of the most recent authentication failure.
@@ -48,12 +51,16 @@ public final class AuthenticationViewModel {
     public func restoreSession() async {
         isRestoring = true
         errorMessage = nil
+        isRestoreOffline = false
         defer { isRestoring = false }
 
         do {
             session = try await repository.currentSession()
         } catch is CancellationError {
             return
+        } catch AuthenticationError.unavailable {
+            session = nil
+            isRestoreOffline = true
         } catch {
             session = nil
             errorMessage = errorMessageProvider(error)
