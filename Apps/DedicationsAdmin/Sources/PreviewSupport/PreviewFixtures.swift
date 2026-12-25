@@ -1,3 +1,4 @@
+import DedicationsAdminPresentation
 import DedicationsDomain
 import Foundation
 
@@ -51,6 +52,47 @@ import Foundation
                 return []
             }
         }()
+
+        static let records: [DedicationRecord] = {
+            do {
+                let english = try LanguageIdentifier("en")
+                let hebrew = try LanguageIdentifier("he")
+                let date = Date(timeIntervalSince1970: 1_700_000_000)
+                return try ["Sarah Cohen", "David Levi", "Rivka Mizrahi"].enumerated().map {
+                    index, name in
+                    try DedicationRecord(
+                        newDraft: DedicationContent(
+                            typeId: DedicationTypeID("memorial"),
+                            translations: [
+                                english: DedicationTranslation(
+                                    title: "In memory of", name: name),
+                                hebrew: DedicationTranslation(
+                                    title: "לעילוי נשמת", name: name),
+                            ],
+                            isFeatured: index == 0,
+                            placements: [.dedicationsScreen],
+                            schedule: .permanent
+                        ),
+                        id: DedicationID("sample-\(index + 1)"),
+                        applicationId: ApplicationID("daily-wisdom"),
+                        sortOrder: index * DisplayOrder.spacing,
+                        createdAt: date
+                    )
+                }
+            } catch {
+                assertionFailure("Invalid preview record: \(error)")
+                return []
+            }
+        }()
+
+        @MainActor
+        static func dedicationsViewModel() -> DedicationsViewModel {
+            DedicationsViewModel(
+                records: PreviewDedicationRecordsRepository(),
+                applications: PreviewApplicationsRepository(),
+                types: PreviewDedicationTypesRepository()
+            )
+        }
 
         static let applicationSummaries: [ApplicationSummary] = {
             guard applications.count == 2 else {

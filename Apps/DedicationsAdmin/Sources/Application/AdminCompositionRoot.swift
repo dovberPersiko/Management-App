@@ -11,14 +11,12 @@ struct AdminCompositionRoot {
     init(environment: FirebaseBackendEnvironment) {
         FirebaseBootstrap.configure(environment: environment)
 
-        let records = FirebaseDedicationRecordsRepository()
         #if DEBUG
             dependencies =
                 UITestScenario.isEnabled
-                ? UITestScenario.sampleDependencies(records: records)
-                : Self.firebaseDependencies(records: records)
+                ? UITestScenario.sampleDependencies() : Self.firebaseDependencies()
         #else
-            dependencies = Self.firebaseDependencies(records: records)
+            dependencies = Self.firebaseDependencies()
         #endif
         authenticationViewModel = AuthenticationViewModel(
             repository: dependencies.authenticationRepository,
@@ -26,12 +24,10 @@ struct AdminCompositionRoot {
         )
     }
 
-    private static func firebaseDependencies(
-        records: any DedicationRecordsRepository
-    ) -> AdminDependencies {
+    private static func firebaseDependencies() -> AdminDependencies {
         AdminDependencies(
             applicationsRepository: FirebaseApplicationsRepository(),
-            dedicationsRepository: records,
+            dedicationsRepository: FirebaseDedicationRecordsRepository(),
             dedicationTypesRepository: FirebaseDedicationTypesRepository(),
             authenticationRepository: FirebaseAuthenticationRepository()
         )

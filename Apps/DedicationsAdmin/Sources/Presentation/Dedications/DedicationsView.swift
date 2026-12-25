@@ -1,18 +1,75 @@
+import DedicationsAdminPresentation
+import DedicationsDomain
 import SwiftUI
 
 struct DedicationsView: View {
+    let viewModel: DedicationsViewModel
+
+    @State private var recordToCopy: DedicationRecord?
+
     var body: some View {
+        @Bindable var viewModel = viewModel
+
         NavigationStack {
-            AdminFeaturePlaceholderView(
-                title: "dedications.placeholder.title",
-                systemImage: "text.document",
-                description: "dedications.placeholder.description"
-            )
-            .navigationTitle("dedications.title")
+            DedicationsContentView(viewModel: viewModel, copy: startCopying)
+                .navigationTitle("dedications.title")
+                .searchable(text: $viewModel.searchText, prompt: "dedications.search")
+                .toolbar {
+                    if viewModel.state == .content {
+                        ToolbarItem(placement: .topBarLeading) {
+                            DedicationApplicationMenu(viewModel: viewModel)
+                        }
+                        ToolbarItemGroup(placement: .primaryAction) {
+                            EditButton()
+                                .disabled(viewModel.isFiltering)
+                            DedicationFilterMenu(viewModel: viewModel)
+                            if let id = viewModel.selectedApplicationID {
+                                NavigationLink(value: AdminRoute.dedicationEditor(id)) {
+                                    Label("dedication.add", systemImage: "plus")
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationDestination(for: AdminRoute.self, destination: destination(for:))
         }
+        .sheet(item: $recordToCopy) { record in
+            NavigationStack {
+                DedicationCopyView(viewModel: viewModel, record: record)
+            }
+        }
+        .task {
+            await viewModel.load()
+        }
+    }
+
+    @ViewBuilder
+    private func destination(for route: AdminRoute) -> some View {
+        switch route {
+        case let .dedicationEditor(applicationID):
+            DedicationEditorView(applicationID: applicationID)
+        case .dedicationTrash:
+            DedicationTrashView(viewModel: viewModel)
+        case .applicationDetails:
+            EmptyView()
+        }
+    }
+
+    private func startCopying(_ record: DedicationRecord) {
+        recordToCopy = record
     }
 }
 
-#Preview("Dedications") {
-    DedicationsView()
-}
+#if DEBUG
+    #Preview("Dedications") {
+        DedicationsView(viewModel: PreviewFixtures.dedicationsViewModel())
+    }
+
+    #Preview("Dedications — Hebrew, Dark, Large Text") {
+        DedicationsView(viewModel: PreviewFixtures.dedicationsViewModel())
+            .environment(\.locale, Locale(identifier: "he"))
+            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.dynamicTypeSize, .accessibility3)
+            .preferredColorScheme(.dark)
+    }
+#endif

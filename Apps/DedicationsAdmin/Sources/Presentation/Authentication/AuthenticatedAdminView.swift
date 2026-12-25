@@ -8,6 +8,7 @@ struct AuthenticatedAdminView: View {
     @State private var applicationsViewModel: ApplicationsListViewModel
     @State private var dashboardViewModel: DashboardViewModel
     @State private var typesViewModel: DedicationTypesViewModel
+    @State private var dedicationsViewModel: DedicationsViewModel
 
     init(
         session: AuthenticationSession,
@@ -27,6 +28,14 @@ struct AuthenticatedAdminView: View {
             initialValue: DedicationTypesViewModel(
                 repository: dependencies.dedicationTypesRepository,
                 errorMessageProvider: DedicationTypeErrorMessage.message(for:)
+            )
+        )
+        _dedicationsViewModel = State(
+            initialValue: DedicationsViewModel(
+                records: dependencies.dedicationsRepository,
+                applications: dependencies.applicationsRepository,
+                types: dependencies.dedicationTypesRepository,
+                errorMessageProvider: DedicationErrorMessage.message(for:)
             )
         )
         _dashboardViewModel = State(
@@ -49,7 +58,7 @@ struct AuthenticatedAdminView: View {
             }
 
             Tab("tab.dedications", systemImage: "text.document") {
-                DedicationsView()
+                DedicationsView(viewModel: dedicationsViewModel)
             }
 
             Tab("tab.types", systemImage: "tag") {

@@ -70,6 +70,8 @@ struct ApplicationsListView: View {
             }
         case let .dedicationEditor(applicationID):
             DedicationEditorView(applicationID: applicationID)
+        case .dedicationTrash:
+            EmptyView()
         }
     }
 
