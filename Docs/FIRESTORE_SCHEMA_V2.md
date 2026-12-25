@@ -1,6 +1,6 @@
 # Firestore Schema V2
 
-The target design. The checked-in rules still enforce [V1](FIRESTORE_SCHEMA.md); TASK-08 writes the V2 rules and TASK-09 the client. No live project holds V1 data, so there is no migration.
+The target design. The rules are written, but the project still loads [V1](FIRESTORE_SCHEMA.md) until TASK-09 moves the client. No live project holds V1 data, so there is no migration.
 
 ## Principles
 
@@ -186,7 +186,7 @@ The queries are: applications by `name`, the records of one application by `sort
 
 ## Measurements
 
-[Security Rules allow](https://firebase.google.com/docs/firestore/quotas) 1,000 expressions per request, 10 document reads per written document, and 20 per transaction. A [prototype of the dedication rules](../Backend/rules-tests/schema-v2-prototype/dedications.rules) measured each transaction in the emulator with five languages and texts of maximum length. Run `make firebase-measure-schema` to repeat it. `measure.test.mjs` keeps every transaction passing as part of the rules tests.
+[Security Rules allow](https://firebase.google.com/docs/firestore/quotas) 1,000 expressions per request, 10 document reads per written document, and 20 per transaction. Each dedication transaction of the [V2 rules](../Backend/firestore.v2.rules) is measured in the emulator with five languages and texts of maximum length. Run `make firebase-measure-schema` to repeat it. `measure.test.mjs` keeps every transaction passing as part of the rules tests.
 
 | Transaction | Expressions left (of 1,000) | Document reads left (of 10) |
 | --- | --- | --- |
@@ -211,6 +211,8 @@ What the measurements decided:
 
 The emulator is not the production service. Check the tightest transaction and a renumbering batch on the staging project before TASK-08 is marked done.
 
-## Not prototyped
+## Status of the rules
 
-Application, type and catalog writes are small and follow the V1 patterns; TASK-08 covers them. Shared dedications (TASK-23) need their own measurement: they have no single application to check language tags against.
+`Backend/firestore.v2.rules` implements the private and public collections above and is tested with the emulator. `firebase.json` still loads the V1 rules, because the Firebase data layer writes V1 until TASK-09 moves it, and switches the file in the same change.
+
+Shared dedications are not in the rules yet. TASK-23 adds them with their own measurement: they have no single application to check language tags against.

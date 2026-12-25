@@ -1,14 +1,17 @@
 // Prints how much room each transaction has left under the Security Rules limits:
 //   make firebase-measure-schema
-import { environment, prototypeRules } from "./environment.mjs";
+import { environment, schemaRules } from "./environment.mjs";
 import { administratorId, rebalance, scenarios, seed } from "./scenarios.mjs";
 
 // The emulator counts the comparison below, with the && that joins it, as five expressions.
 const expressionsPerTerm = 5;
-const rules = await prototypeRules();
+const rules = await schemaRules();
 
-function withPadding(body) {
-  return rules.replace(/function padding\(\) \{\s*return true;\s*\}/, body);
+function withPadding(definition) {
+  if (!rules.includes("/* padding */")) throw new Error("The rules have no padding marker.");
+  return rules
+    .replaceAll("/* padding */", "&& padding()")
+    .replace("match /databases/{database}/documents {", (start) => `${start}\n${definition}`);
 }
 
 function expressionPadding(terms) {

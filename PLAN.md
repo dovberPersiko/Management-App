@@ -148,7 +148,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Fixed during this task:** the admin app had no launch screen, so it ran in a 320x480 window. `XCUIDevice.appearance` had no effect under `xcodebuild`, so UI tests now set the appearance through a Debug-only launch argument.
 - **Open:** `repositoriesMapAuthorizationAndConflictFailures` failed once (commit `e590cac`): one of its three administrator writes was refused as `forbidden`. It passed on the next run. Each write now has its own expectation so a repeat identifies it. The cause is not known.
 - **Seen again (25 December 2026):** on commit `a5b16e5` the integration test's emulator request got a non-success response. A temporary job that repeated the three tests failed in 3 of the first 14 runs: twice with a refused administrator write right after a user change, once on the emulator request. This points to the test setup, which is not yet proven.
-- **Cause found (25 December 2026):** after a refused write the document existed and the same save succeeded three seconds later. The likely cause is a write sent again when Firestore restarted its streams after sign-in. Sign-in now waits for that notification (PR #5). A 30-run repeat is checking it.
+- **Cause found (25 December 2026):** after a refused write the document existed and the same save succeeded three seconds later. The likely cause is a write sent again when Firestore restarted its streams after sign-in. Making sign-in wait for that notification (PR #5) did not stop it: 3 of 26 repeated runs still failed at the first write after sign-in. TASK-09 replaces these writes with transactions and repeats the tests.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two medium findings, both fixed: the unedited placeholder in `.firebaserc` let a staging file that named the production project through, and CI never built the `Staging` configuration. Accepted low findings: actions are pinned to version tags rather than commit hashes, and the dark mode UI test forces the appearance instead of using the system setting.
 
 #### TASK-02 Architecture design
@@ -219,13 +219,15 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** three important findings, all fixed: a preview repository no longer compiled, a new integration test would not compile, and `grant` would have trusted an account a stranger registered first. Also fixed: a failed sign-in over an open session, and the administrator list stopping at 100.
 
 #### TASK-08 Security rules
-- **Status:** Partial. **Depends on:** 06, 07.
+- **Status:** In progress: waits for the staging project. **Depends on:** 06, 07.
 - **Work:** implement V2 rules and close every gap in section 2.
 - **Accepted when:**
-  - [ ] Each gap in section 2 has a test that is denied.
-  - [ ] Every collection is tested as anonymous, non-administrator, administrator and revoked administrator.
-  - [ ] Draft, archived and deleted content cannot be read publicly.
+  - [x] Each gap in section 2 has a test that is denied.
+  - [x] Every collection is tested as anonymous, non-administrator, administrator and revoked administrator.
+  - [x] Draft, archived and deleted content cannot be read publicly.
   - [ ] The rules also pass on staging, where limits are enforced for real.
+- **Not active yet:** `firebase.json` loads the V1 rules until TASK-09 moves the data layer to V2 and switches the file.
+- **Review (Opus 5.6, 25 December 2026):** no way around authorization or the counters was found. Many validation checks had no test that failed without them. Table-driven tests were added, and removing the conditions one at a time was used to find the gaps. Counter values must now be integers and an archive date must be the server's time.
 
 #### TASK-09 Firebase data layer
 - **Status:** Partial. **Depends on:** 08.

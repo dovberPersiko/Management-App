@@ -1,6 +1,6 @@
 # Firestore Schema
 
-This is schema V1, which the checked-in rules enforce today. [Schema V2](FIRESTORE_SCHEMA_V2.md) replaces it in TASK-08 and TASK-09, and this document is removed then.
+This is schema V1, which `firebase.json` still loads. [Schema V2](FIRESTORE_SCHEMA_V2.md) replaces it when TASK-09 moves the client, and this document is removed then.
 
 ## Principles
 
