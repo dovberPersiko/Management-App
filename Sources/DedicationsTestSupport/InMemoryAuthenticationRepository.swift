@@ -1,7 +1,8 @@
 import DedicationsDomain
+import Foundation
 
 /// Actor-backed authentication repository with configurable test credentials.
-public actor InMemoryAuthenticationRepository: AuthenticationRepository {
+public actor InMemoryAuthenticationRepository: AuthenticationStateObserving {
     private let expectedEmail: String?
     private let expectedPassword: String?
     private let signInSession: AuthenticationSession?
@@ -9,6 +10,7 @@ public actor InMemoryAuthenticationRepository: AuthenticationRepository {
     private let signInError: AuthenticationError?
     private let signOutError: AuthenticationError?
     private var session: AuthenticationSession?
+    private var observers = ObserverRegistry<Bool, AuthenticationState>()
 
     /// Creates an authentication repository with optional accepted credentials.
     public init(
@@ -50,6 +52,7 @@ public actor InMemoryAuthenticationRepository: AuthenticationRepository {
             throw AuthenticationError.invalidCredentials
         }
         session = signInSession
+        observers.send(.signedIn(signInSession), to: true)
         return signInSession
     }
 
@@ -59,5 +62,27 @@ public actor InMemoryAuthenticationRepository: AuthenticationRepository {
             throw signOutError
         }
         session = nil
+        observers.send(.signedOut(reason: nil), to: true)
+    }
+
+    /// Ends the session the way a removed administrator grant does.
+    public func revokeAccess() {
+        session = nil
+        observers.send(.signedOut(reason: .notAuthorized), to: true)
+    }
+
+    /// Emits the state now and after each change.
+    public func authenticationStates() -> AsyncStream<AuthenticationState> {
+        let (stream, continuation) = AsyncStream<AuthenticationState>
+            .makeStream(bufferingPolicy: .bufferingNewest(1))
+        let token = UUID()
+        observers.add(token, key: true) { continuation.yield($0) }
+        continuation.onTermination = { _ in Task { await self.removeObserver(token) } }
+        continuation.yield(session.map { .signedIn($0) } ?? .signedOut(reason: nil))
+        return stream
+    }
+
+    private func removeObserver(_ token: UUID) {
+        observers.remove(token)
     }
 }

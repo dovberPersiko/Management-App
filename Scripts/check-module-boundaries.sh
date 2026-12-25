@@ -16,6 +16,7 @@ allowed_imports() {
     Sources/DedicationsKit) echo "Foundation SwiftUI DedicationsDomain" ;;
     Sources/DedicationsAdminPresentation) echo "Foundation Observation DedicationsDomain" ;;
     Sources/DedicationsTestSupport) echo "Foundation DedicationsDomain" ;;
+    Sources/DedicationsRepositoryContracts) echo "Foundation Testing DedicationsDomain" ;;
     Apps/DedicationsAdmin/Sources/Application)
         echo "Foundation SwiftUI DedicationsAdminPresentation DedicationsData DedicationsDomain"
         ;;

@@ -25,6 +25,7 @@ Cloud Firestore is the remote source of truth. Consumer apps are identified inde
 | Composition | `Apps/DedicationsAdmin/Sources/Application` | Builds concrete dependencies, localizes error messages | Foundation, SwiftUI, AdminPresentation, Data, Domain |
 | Consumer SDK | `Sources/DedicationsKit` | Public facade, and later caching, rules and reusable views | Foundation, SwiftUI, Domain |
 | Test support | `Sources/DedicationsTestSupport` | In-memory repositories and cache | Foundation, Domain |
+| Repository contracts | `Sources/DedicationsRepositoryContracts` | The behavior every repository must have. Used by test targets only | Foundation, Testing, Domain |
 | Infrastructure | `Backend/`, `Scripts/`, `.github/`, `Config/` | Security rules, indexes, emulators, build and CI scripts | Not imported by Swift code |
 
 Dependencies point inward. Domain imports no Firebase and no UI framework. Views never import Data, so a screen cannot reach Firebase directly.
@@ -41,6 +42,17 @@ Repository protocols live in Domain, are `Sendable`, use `async throws`, and exp
 - `AuthenticationRepository`: sign-in, session restoration and sign-out.
 - `PublishedDedicationsRepository`: read-only `PublishedDedication` projections. It never invents administrative timestamps or activation state that public documents do not hold.
 - `DedicationsCache`: local copy of the public projection. It cannot change the remote source.
+
+`DedicationRecordsRepository` is the V2 contract for dedications. It replaces `DedicationsRepository` when the Firebase adapter is rewritten in TASK-09.
+- Callers ask for a change (publish, archive, restore and so on) instead of writing a record. The implementation applies the `DedicationRecord` method to the stored record in one atomic step.
+- A write carries a `DedicationRecordReference` with the revision the caller read. An older revision is refused as a conflict. Reordering does not advance the revision.
+- `move` places a record after another one. `DisplayOrder` calculates the positions for every implementation.
+- `copy` keeps only the languages the target application supports and always creates a draft.
+- `recordChanges` emits the current list and then each new one.
+
+`ApplicationsObserving`, `DedicationTypesObserving` and `AuthenticationStateObserving` extend the older contracts with live updates, so that the Firebase adapters can adopt them in TASK-07 and TASK-09.
+
+Each contract in `DedicationsRepositoryContracts` is an enum of scenarios that takes a repository factory. The in-memory implementations run them now, and the Firebase ones must run the same scenarios.
 
 Firebase implementations are in Data. Actor-backed implementations in Test Support keep unit tests offline and show that Firebase is replaceable.
 

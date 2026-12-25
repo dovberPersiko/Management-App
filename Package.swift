@@ -18,6 +18,11 @@ let package = Package(
             targets: ["DedicationsAdminPresentation"]
         ),
         .library(name: "DedicationsTestSupport", targets: ["DedicationsTestSupport"]),
+        // For test targets only: it imports Swift Testing.
+        .library(
+            name: "DedicationsRepositoryContracts",
+            targets: ["DedicationsRepositoryContracts"]
+        ),
     ],
     targets: [
         .target(name: "DedicationsDomain"),
@@ -33,9 +38,17 @@ let package = Package(
             name: "DedicationsTestSupport",
             dependencies: ["DedicationsDomain"]
         ),
+        .target(
+            name: "DedicationsRepositoryContracts",
+            dependencies: ["DedicationsDomain"]
+        ),
         .testTarget(
             name: "DedicationsDomainTests",
-            dependencies: ["DedicationsDomain", "DedicationsTestSupport"]
+            dependencies: [
+                "DedicationsDomain",
+                "DedicationsRepositoryContracts",
+                "DedicationsTestSupport",
+            ]
         ),
         .testTarget(
             name: "DedicationsKitTests",

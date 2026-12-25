@@ -1,8 +1,10 @@
 import DedicationsDomain
+import Foundation
 
 /// Actor-backed applications repository for tests, previews, and local development.
-public actor InMemoryApplicationsRepository: ApplicationsRepository {
+public actor InMemoryApplicationsRepository: ApplicationsObserving {
     private var storage: [ApplicationID: ApplicationSummary]
+    private var observers = ObserverRegistry<Bool, [ApplicationSummary]>()
 
     /// Creates a repository seeded with applications.
     public init(applications: [Application] = []) throws {
@@ -39,7 +41,7 @@ public actor InMemoryApplicationsRepository: ApplicationsRepository {
 
     /// Returns application summaries in stable identifier order.
     public func applicationSummaries() async throws -> [ApplicationSummary] {
-        storage.values.sorted { $0.id.value < $1.id.value }
+        orderedSummaries()
     }
 
     /// Returns seeded and subsequently saved applications in stable identifier order.
@@ -65,6 +67,7 @@ public actor InMemoryApplicationsRepository: ApplicationsRepository {
             activeDedicationCount: 0,
             featuredDedicationCount: 0
         )
+        observers.send(orderedSummaries(), to: true)
     }
 
     /// Creates or replaces an in-memory application.
@@ -75,6 +78,7 @@ public actor InMemoryApplicationsRepository: ApplicationsRepository {
             activeDedicationCount: previous?.activeDedicationCount ?? 0,
             featuredDedicationCount: previous?.featuredDedicationCount ?? 0
         )
+        observers.send(orderedSummaries(), to: true)
     }
 
     /// Deletes an in-memory application or throws when it does not exist.
@@ -82,5 +86,27 @@ public actor InMemoryApplicationsRepository: ApplicationsRepository {
         guard storage.removeValue(forKey: id) != nil else {
             throw RepositoryError.notFound(resource: .application, id: id.value)
         }
+        observers.send(orderedSummaries(), to: true)
+    }
+
+    /// Emits the summaries now and after each change.
+    public func applicationSummaryChanges()
+        -> AsyncThrowingStream<[ApplicationSummary], any Error>
+    {
+        let (stream, continuation) = AsyncThrowingStream<[ApplicationSummary], any Error>
+            .makeStream(bufferingPolicy: .bufferingNewest(1))
+        let token = UUID()
+        observers.add(token, key: true) { continuation.yield($0) }
+        continuation.onTermination = { _ in Task { await self.removeObserver(token) } }
+        continuation.yield(orderedSummaries())
+        return stream
+    }
+
+    private func orderedSummaries() -> [ApplicationSummary] {
+        storage.values.sorted { $0.id.value < $1.id.value }
+    }
+
+    private func removeObserver(_ token: UUID) {
+        observers.remove(token)
     }
 }
