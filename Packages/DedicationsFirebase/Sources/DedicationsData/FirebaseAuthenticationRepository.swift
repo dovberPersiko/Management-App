@@ -18,7 +18,7 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
     /// Restores Firebase's persisted user and revalidates administrator access on the server.
     public func currentSession() async throws -> AuthenticationSession? {
         try Task.checkCancellation()
-        try await waitUntilAuthIsInitialized()
+        try await waitForAuthStateDelivery()
         guard let user = auth.currentUser else {
             return nil
         }
@@ -79,14 +79,21 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         }
     }
 
-    private func waitUntilAuthIsInitialized() async throws {
+    /// Waits until Auth has delivered the state changes it has already queued. The first call
+    /// after launch also waits for the persisted user to be restored.
+    private func waitForAuthStateDelivery() async throws {
         await withCheckedContinuation { continuation in
             var handle: NSObjectProtocol?
+            // Auth can call a new listener twice when the user changes before its first call.
+            var isResumed = false
             handle = auth.addStateDidChangeListener { [weak auth] _, _ in
                 if let handle {
                     auth?.removeStateDidChangeListener(handle)
                 }
-                continuation.resume()
+                if !isResumed {
+                    isResumed = true
+                    continuation.resume()
+                }
             }
         }
         try Task.checkCancellation()
@@ -125,6 +132,11 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
         else {
             throw AuthenticationError.notAuthorized
         }
+
+        // Firestore restarts its streams when it hears about a sign-in or a token refresh, and
+        // then sends unacknowledged writes again. The rules refuse a repeated create, so a write
+        // made before that notification arrives can fail although the server applied it.
+        try await waitForAuthStateDelivery()
 
         guard let email = user.email, !email.isEmpty else {
             throw AuthenticationError.operationFailed(

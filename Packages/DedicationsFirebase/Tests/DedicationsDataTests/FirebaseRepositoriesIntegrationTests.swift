@@ -286,7 +286,16 @@ struct FirebaseRepositoriesIntegrationTests {
         )
     }
 
+    /// Clears emulator data. The emulator answers 499 when clearing meets a client stream that
+    /// is just closing, and clearing again is harmless, so it gets a few attempts.
     private static func delete(_ url: String) async throws {
+        for _ in 1..<3 {
+            do {
+                return try await request(url, method: "DELETE", body: nil)
+            } catch let error as EmulatorRequestError where error.status == 499 {
+                try await Task.sleep(for: .milliseconds(500))
+            }
+        }
         try await request(url, method: "DELETE", body: nil)
     }
 
