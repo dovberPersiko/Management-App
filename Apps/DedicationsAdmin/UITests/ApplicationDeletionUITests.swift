@@ -10,9 +10,7 @@ final class ApplicationDeletionUITests: XCTestCase {
     func testAnApplicationWithDedicationsCannotBeDeletedAndSaysWhy() {
         let app = openApplication(named: "Daily Wisdom")
 
-        let delete = app.buttons["Delete Application"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 30))
-        XCTAssertFalse(delete.isEnabled)
+        XCTAssertFalse(app.buttons["Delete Application"].isEnabled)
         let explanation = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS %@", "cannot be deleted"))
         XCTAssertTrue(explanation.firstMatch.exists)
@@ -49,6 +47,13 @@ final class ApplicationDeletionUITests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 30), "No row for \(name)")
         row.tap()
+        // The delete button is the last row, which a list creates only once it is near the screen.
+        let delete = app.buttons["Delete Application"]
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 30), "No details for \(name)")
+        for _ in 0..<3 where !delete.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(delete.exists)
         return app
     }
 }

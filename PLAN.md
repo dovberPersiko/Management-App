@@ -268,6 +268,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] Two administrators cannot create the same application ID or bundle identifier.
   - [ ] An application with any dedication, including a soft-deleted one, cannot be deleted, and the screen explains why.
   - [ ] Deactivating an app hides its public content immediately on the server.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium fixed: the delete UI test did not scroll to the button. Low, open: of two creates that collide, the loser may be told it lacks permission instead of that the identifier is taken.
 
 #### TASK-13 Application settings
 - **Status:** Partial. **Depends on:** 12.
