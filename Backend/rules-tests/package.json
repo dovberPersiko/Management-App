@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=1 rules.test.mjs validation.test.mjs measure.test.mjs ../admin/manage-admins.test.mjs",
+    "test": "node --test --test-concurrency=1 rules.test.mjs validation.test.mjs measure.test.mjs ../admin/manage-admins.test.mjs ../admin/backup-firestore.test.mjs",
     "measure": "node measure.mjs"
   },
   "devDependencies": {

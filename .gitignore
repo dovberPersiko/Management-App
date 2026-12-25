@@ -19,3 +19,7 @@ Backend/emulator-data/
 .env
 .env.*
 !.env.example
+
+# Backups hold private data
+backups/
+*.backup.json
