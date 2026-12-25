@@ -43,7 +43,9 @@ enum ApplicationManagementErrorMessage {
                 return String(localized: "application.error.tooManyLanguages")
             case .emptyValue, .valueTooLong, .invalidAuditDates, .invalidSchedule,
                 .placementsEmpty, .negativeSortOrder, .negativeCount, .translationsEmpty,
-                .localizedTitlesEmpty, .missingTranslations, .applicationMismatch:
+                .localizedTitlesEmpty, .missingTranslations, .applicationMismatch,
+                .forbiddenStatusTransition, .publishedVersionMissing, .dedicationDeleted,
+                .dedicationNotDeleted, .invalidFeaturedLimit:
                 return String(localized: "application.error.invalidFields")
             }
         }

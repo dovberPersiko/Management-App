@@ -273,7 +273,7 @@ func applicationRejectsBackdatedUpdates() throws {
 }
 
 @Test
-func applicationValidationDetectsMissingRequiredTranslations() throws {
+func onlyTheDefaultLanguageIsRequiredAndMissingLanguagesAreReported() throws {
     let english = try LanguageIdentifier("en-US")
     let hebrew = try LanguageIdentifier("he-IL")
     let application = try makeApplication(
@@ -283,6 +283,20 @@ func applicationValidationDetectsMissingRequiredTranslations() throws {
     let dedication = try makeDedication(
         translations: [english: try makeTranslation()]
     )
+
+    try application.validate(dedication: dedication)
+    #expect(application.missingLanguages(in: dedication.translations) == [hebrew])
+}
+
+@Test
+func dedicationWithoutDefaultLanguageTextIsRejected() throws {
+    let english = try LanguageIdentifier("en-US")
+    let hebrew = try LanguageIdentifier("he-IL")
+    let application = try makeApplication(
+        supportedLanguages: [english, hebrew],
+        defaultLanguage: hebrew
+    )
+    let dedication = try makeDedication(translations: [english: try makeTranslation()])
 
     #expect(throws: DomainValidationError.missingTranslations([hebrew])) {
         try application.validate(dedication: dedication)

@@ -42,11 +42,13 @@ enum DomainValidation {
         field: String
     ) throws {
         try requireNonBlank(value, field: field)
-        guard value.count <= maximumLength else {
+        // Security Rules count UTF-16 code units, so a Hebrew letter with vowel points counts
+        // as several. Counting characters here would accept text the backend refuses.
+        guard value.utf16.count <= maximumLength else {
             throw DomainValidationError.valueTooLong(
                 field: field,
                 maximum: maximumLength,
-                actual: value.count
+                actual: value.utf16.count
             )
         }
     }

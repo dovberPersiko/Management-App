@@ -159,14 +159,16 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] Each major decision is recorded with its trade-off.
 
 #### TASK-03 Domain models
-- **Status:** Partial. **Depends on:** 02.
+- **Status:** In progress. **Depends on:** 02.
 - **Exists:** Application, Dedication, DedicationType, translations, placement and validation.
 - **Work:** add publication status, schedule, draft and published versions, soft deletion, administrator, and presentation settings; apply decision D4.
 - **Accepted when:**
   - [ ] Every model in your list exists and compiles without Firebase or UI imports.
-  - [ ] Tests cover valid, invalid and boundary values for every rule.
-  - [ ] Allowed and forbidden status transitions are tested.
-  - [ ] A dedication with only default-language text is valid, and its missing languages are reported.
+  - [x] Tests cover valid, invalid and boundary values for every rule.
+  - [x] Allowed and forbidden status transitions are tested.
+  - [x] A dedication with only default-language text is valid, and its missing languages are reported.
+- **Evidence (25 December 2026, cloud container):** 75 Swift tests pass on Linux with Swift 6.2.3. Line coverage of `DedicationsDomain` misses 24 lines. The first criterion waits for the macOS build.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium finding, fixed: text limits counted characters, while Security Rules count UTF-16 units, so pointed Hebrew text could pass the app and be refused by the backend.
 
 #### TASK-04 Repository contracts
 - **Status:** Partial. **Depends on:** 03.

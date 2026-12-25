@@ -107,6 +107,21 @@ Schedules, ordering, placement and language fallback are domain concerns. Stored
 
 ## Domain Validation
 
-Identifiers are typed ASCII keys with the same 128-character path contract as Firestore. Language identifiers are canonical BCP 47 tags, with the backend's limits of five languages and 35 characters. Text limits mirror Firestore: 200 characters for application names and dedication titles and names, 100 for localized type titles, 2,000 for descriptions and 255 for bundle identifiers. Bundle identifiers use reverse-DNS syntax, sort orders are nonnegative, audit timestamps are chronological, translations and placements are nonempty, and a bounded schedule ends after it starts.
+Identifiers are typed ASCII keys with the same 128-character path contract as Firestore. Language identifiers are canonical BCP 47 tags, with the backend's limits of five languages and 35 characters. Text limits mirror Firestore, counting UTF-16 units as Security Rules do, so vowel points count toward the limit: 200 units for application names and dedication titles and names, 100 for localized type titles, 2,000 for descriptions and 255 for bundle identifiers. Bundle identifiers use reverse-DNS syntax, sort orders are nonnegative, audit timestamps are chronological, translations and placements are nonempty, and a bounded schedule ends after it starts.
 
-`Application.validate(dedication:)` checks ownership and, today, requires a translation for every supported language. **Planned:** TASK-03 applies D4 and requires only the default language.
+Publishing requires text in the application's default language only (D4). `missingLanguages(in:)` lists the supported languages without text. **Planned:** the current security rules still require every supported language until TASK-08.
+
+### Models
+
+| Specification name | Type |
+| --- | --- |
+| Application, DedicationType, DedicationPlacement | Same names |
+| Dedication | `DedicationRecord` (draft, published version, status, order, soft deletion) holding `DedicationContent` versions |
+| LocalizedContent | `DedicationTranslation` |
+| SupportedLanguage | `LanguageIdentifier` |
+| PublicationStatus, PublicationSchedule, Administrator | Same names |
+| Presentation settings | `PresentationSettings`, attached to `Application` when it is stored (TASK-13) |
+
+`Dedication` is the schema V1 shape that the current data layer still uses. It is removed when the data layer moves to schema V2 (TASK-09).
+
+A record changes only through its methods. The stored statuses are draft, published, unpublished and archived; a schedule, start inclusive and end exclusive, decides whether published content is upcoming, current or expired. A soft-deleted record cannot change until it is restored, and a restored published record comes back unpublished.

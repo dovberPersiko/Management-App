@@ -38,4 +38,14 @@ public enum DomainValidationError: Error, Equatable, Sendable {
     case missingTranslations([LanguageIdentifier])
     /// A dedication belongs to a different application.
     case applicationMismatch(expected: ApplicationID, actual: ApplicationID)
+    /// A dedication cannot move between these publication states.
+    case forbiddenStatusTransition(from: PublicationStatus, to: PublicationStatus)
+    /// A published or unpublished record has no published version.
+    case publishedVersionMissing(PublicationStatus)
+    /// A soft-deleted dedication cannot be changed before it is restored.
+    case dedicationDeleted
+    /// Only a soft-deleted dedication can be restored.
+    case dedicationNotDeleted
+    /// A featured limit is outside the supported range.
+    case invalidFeaturedLimit(Int)
 }
