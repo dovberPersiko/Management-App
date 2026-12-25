@@ -19,7 +19,13 @@ public enum ApplicationsContract: String, CaseIterable, Sendable {
         switch self {
         case .createsAndRefusesReuse:
             try await repository.create(application)
-            #expect(try await repository.application(id: application.id) == application)
+            // A backend may set the audit dates itself, so they are not compared.
+            let created = try await repository.application(id: application.id)
+            #expect(created.name == application.name)
+            #expect(created.bundleIdentifier == application.bundleIdentifier)
+            #expect(created.supportedLanguages == application.supportedLanguages)
+            #expect(created.defaultLanguage == application.defaultLanguage)
+            #expect(created.isActive == application.isActive)
             await #expect(throws: RepositoryError.self) {
                 try await repository.create(application)
             }

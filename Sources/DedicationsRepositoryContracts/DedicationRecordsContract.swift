@@ -4,7 +4,8 @@ import Testing
 /// The behavior every `DedicationRecordsRepository` must have.
 ///
 /// Run all cases against an implementation. The factory receives the applications to create and
-/// returns a repository that knows them.
+/// returns a repository that knows them. A backend that checks dedication types must also have
+/// the type `typeId`.
 public enum DedicationRecordsContract: String, CaseIterable, Sendable {
     case createsDraftsAtTheEnd
     case refusesReusedIdentifier
@@ -20,6 +21,9 @@ public enum DedicationRecordsContract: String, CaseIterable, Sendable {
     case copiesOnlySupportedLanguages
     case scopesRecordsToTheirApplication
     case emitsChanges
+
+    /// The dedication type that every record in these scenarios uses.
+    public static var typeId: String { ContractFixtures.typeId }
 
     /// Creates the repository under test.
     public typealias MakeRepository =
@@ -163,6 +167,14 @@ public enum DedicationRecordsContract: String, CaseIterable, Sendable {
                 try await repository.move(
                     first, after: DedicationID("missing"), applicationId: app)
             }
+            let current = try await repository.record(id: second, applicationId: app)
+            _ = try await repository.delete(current.reference)
+            await expectNotFound(.dedication) {
+                try await repository.move(second, after: nil, applicationId: app)
+            }
+            await expectNotFound(.dedication) {
+                try await repository.move(first, after: second, applicationId: app)
+            }
 
         case .copiesOnlySupportedLanguages:
             let source = try await repository.create(
@@ -178,6 +190,14 @@ public enum DedicationRecordsContract: String, CaseIterable, Sendable {
                 ContractFixtures.content(["en"]), id: third, applicationId: app)
             await #expect(throws: DomainValidationError.translationsEmpty) {
                 try await repository.copy(third, from: app, to: other.id, newId: third)
+            }
+            await expectConflict {
+                try await repository.copy(first, from: app, to: other.id, newId: second)
+            }
+            let current = try await repository.record(id: first, applicationId: app)
+            _ = try await repository.delete(current.reference)
+            await #expect(throws: DomainValidationError.dedicationDeleted) {
+                try await repository.copy(first, from: app, to: other.id, newId: third)
             }
 
         case .scopesRecordsToTheirApplication:

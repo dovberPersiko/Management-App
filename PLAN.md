@@ -130,54 +130,58 @@ Four changes from your numbering:
 
 ## 7. Tasks
 
-Status values: **Not started**, **Partial** (code exists but criteria are unmet or unverified), **In progress**, **Done**. No task is Done, because none has been verified against these criteria.
+Status values: **Not started**, **Partial** (code exists but criteria are unmet or unverified), **In progress**, **Done**. A Done task has its criteria verified. Its pull request may still be waiting for a merge.
 
 ### Phase 1: Foundation
 
 #### TASK-01 Project setup
-- **Status:** In progress: two criteria are still open. **Depends on:** plan approval.
+- **Status:** In progress: one criterion is still open. **Depends on:** plan approval.
 - **Exists:** repository structure, Makefile, emulator configuration, Git configuration.
 - **Work:** commit `PLAN.md`; add Linux and macOS CI; rename "development" to "staging" and complete the local, staging and production separation; add a UI test target; replace the roadmap with this plan.
 - **Accepted when:**
   - [x] A pull request runs formatting, Swift tests, rules tests and an admin app build without your Mac. (PR #1, commit `2dc6dd4`)
   - [ ] All existing tests pass, or each failure is recorded and fixed. (one intermittent failure is recorded and not yet fixed)
   - [x] I can read build logs and Simulator screenshots from the cloud container. (logs download directly; each new screenshot storage host has to be allowed first)
-  - [ ] Each environment has its own configuration, and a Debug build cannot select production. (waits for the first CI build of the `Staging` configuration)
+  - [x] Each environment has its own configuration, and a Debug build cannot select production. (`Staging` builds in CI since commit `a5b16e5`; the build script test covers production selection)
   - [x] A secret scan finds no credentials in the repository. (gitleaks 8.30.1, full history, 25 December 2026)
 - **Evidence (25 December 2026, GitHub Actions, commit `2dc6dd4`):** secret scan, security rules and build script tests, Swift tests on Linux, formatting, 67 Swift package tests, 3 Firebase repository tests on a Simulator, the Release build and 3 UI tests all passed.
 - **Fixed during this task:** the admin app had no launch screen, so it ran in a 320x480 window. `XCUIDevice.appearance` had no effect under `xcodebuild`, so UI tests now set the appearance through a Debug-only launch argument.
 - **Open:** `repositoriesMapAuthorizationAndConflictFailures` failed once (commit `e590cac`): one of its three administrator writes was refused as `forbidden`. It passed on the next run. Each write now has its own expectation so a repeat identifies it. The cause is not known.
+- **Seen again (25 December 2026):** on commit `a5b16e5` the integration test's emulator request got a non-success response. A temporary job that repeated the three tests failed in 3 of the first 14 runs: twice with a refused administrator write right after a user change, once on the emulator request. This points to the test setup, which is not yet proven.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two medium findings, both fixed: the unedited placeholder in `.firebaserc` let a staging file that named the production project through, and CI never built the `Staging` configuration. Accepted low findings: actions are pinned to version tags rather than commit hashes, and the dark mode UI test forces the appearance instead of using the system setting.
 
 #### TASK-02 Architecture design
-- **Status:** In progress. **Depends on:** 01. Started while TASK-01 has two open criteria, as Dov allowed for long-running checks.
+- **Status:** Done (PR #2). **Depends on:** 01. Started while TASK-01 had open criteria, as Dov allowed for long-running checks.
 - **Exists:** architecture document and compiler-enforced module boundaries.
 - **Work:** record decisions D1 to D6, error handling, concurrency, navigation and the Kit's transport.
 - **Accepted when:**
-  - [ ] Every layer in your specification has a documented responsibility and list of allowed dependencies.
-  - [ ] An automated check fails if Domain or DedicationsKit imports Firebase.
-  - [ ] Each major decision is recorded with its trade-off.
+  - [x] Every layer in your specification has a documented responsibility and list of allowed dependencies.
+  - [x] An automated check fails if Domain or DedicationsKit imports Firebase.
+  - [x] Each major decision is recorded with its trade-off.
 
 #### TASK-03 Domain models
-- **Status:** In progress. **Depends on:** 02.
+- **Status:** Done (PR #3). **Depends on:** 02.
 - **Exists:** Application, Dedication, DedicationType, translations, placement and validation.
 - **Work:** add publication status, schedule, draft and published versions, soft deletion, administrator, and presentation settings; apply decision D4.
 - **Accepted when:**
-  - [ ] Every model in your list exists and compiles without Firebase or UI imports.
+  - [x] Every model in your list exists and compiles without Firebase or UI imports.
   - [x] Tests cover valid, invalid and boundary values for every rule.
   - [x] Allowed and forbidden status transitions are tested.
   - [x] A dedication with only default-language text is valid, and its missing languages are reported.
-- **Evidence (25 December 2026, cloud container):** 75 Swift tests pass on Linux with Swift 6.2.3. Line coverage of `DedicationsDomain` misses 24 lines. The first criterion waits for the macOS build.
+- **Evidence (25 December 2026, cloud container):** 75 Swift tests pass on Linux with Swift 6.2.3. Line coverage of `DedicationsDomain` misses 24 lines. The macOS build and tests passed on commit `6abc9e4`.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium finding, fixed: text limits counted characters, while Security Rules count UTF-16 units, so pointed Hebrew text could pass the app and be refused by the backend.
 
 #### TASK-04 Repository contracts
-- **Status:** Partial. **Depends on:** 03.
-- **Exists:** five protocols and in-memory versions.
+- **Status:** Done (PR #4). **Depends on:** 03.
+- **Exists:** repository protocols, live-update protocols, in-memory versions and a shared scenario suite.
 - **Work:** add publish, unpublish, archive, restore, reorder, copy, permanent deletion, change observation and authentication state.
 - **Accepted when:**
-  - [ ] No contract exposes a Firebase type.
-  - [ ] One shared test suite defines the expected behavior, and the in-memory versions pass it.
-  - [ ] The public repository has no write methods.
+  - [x] No contract exposes a Firebase type.
+  - [x] One shared test suite defines the expected behavior, and the in-memory versions pass it.
+  - [x] The public repository has no write methods.
+- **Evidence (25 December 2026, cloud container):** 87 Swift tests pass on Linux, including every scenario in `DedicationsRepositoryContracts`. The module boundary check allows `DedicationsDomain` to import only Foundation. `PublishedDedicationsRepository` declares one read method.
+- **Left for later tasks:** the Firebase adapters adopt the new contracts and run the same scenarios (TASK-07 and 09). Refusing to delete an application that still has dedications is TASK-12.
+- **Review (Opus 5.6, 25 December 2026):** no critical findings. Two high findings, both fixed: one scenario compared audit dates that a server replaces, and the records scenarios used a dedication type that a backend was not told to create. Medium findings on untested rules and on public order after a move are fixed.
 
 ### Phase 2: Firebase
 

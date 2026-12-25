@@ -51,6 +51,9 @@ public protocol DedicationRecordsRepository: Sendable {
 
     /// Moves a record directly after `anchor`, or to the start when `anchor` is `nil`.
     /// Soft-deleted records take no part in ordering.
+    ///
+    /// A move needs no reference and does not advance revisions. The public position of every
+    /// published record that moves changes in the same step, without publishing its draft.
     func move(
         _ id: DedicationID,
         after anchor: DedicationID?,

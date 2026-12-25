@@ -37,7 +37,7 @@ public enum PublishedDedicationsContract: String, CaseIterable, Sendable {
         try PublishedDedication(
             id: DedicationID(ContractFixtures.uniqueIdentifier("public")),
             applicationId: applicationId,
-            typeId: DedicationTypeID("memorial"),
+            typeId: DedicationTypeID(ContractFixtures.typeId),
             typeTitles: [LanguageIdentifier("he"): "לעילוי נשמת"],
             translations: ContractFixtures.translations(["he"]),
             isFeatured: false,

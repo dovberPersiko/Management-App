@@ -5,6 +5,8 @@ import Testing
 /// Test data for the contract scenarios. Identifiers are unique per call, so that scenarios can
 /// run against one shared backend such as an emulator.
 enum ContractFixtures {
+    static let typeId = "memorial"
+
     static func uniqueIdentifier(_ prefix: String) -> String {
         "\(prefix)-\(UUID().uuidString.lowercased().prefix(8))"
     }
@@ -43,7 +45,7 @@ enum ContractFixtures {
         name: String = "Example Person"
     ) throws -> DedicationContent {
         try DedicationContent(
-            typeId: DedicationTypeID("memorial"),
+            typeId: DedicationTypeID(typeId),
             translations: translations(languages, name: name),
             isFeatured: false,
             placements: [.splash],
