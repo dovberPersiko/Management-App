@@ -43,15 +43,32 @@ struct FirestoreRESTSourceTests {
 
     @Test
     func aMissingApplicationIsNotAnError() async throws {
-        let source = try makeSource { _ in (404, "{}") }
+        let source = try makeSource { _ in
+            (404, #"{"error": {"code": 404, "status": "NOT_FOUND"}}"#)
+        }
 
         #expect(try await source.application(ApplicationID("app")) == nil)
         #expect(try await source.catalogRevision() == "")
     }
 
+    @Test
+    func aDedicationInANewerFormatIsLeftOutAndTheOthersStay() async throws {
+        let newer = """
+            {"name": "x/newer", "fields": {"schemaVersion": {"integerValue": "3"},
+             "place": {"geoPointValue": {"latitude": 1, "longitude": 2}}}}
+            """
+        let body = #"{"documents": [\#(newer), \#(dedication("known", placements: ["splash"]))]}"#
+        let source = try makeSource { _ in (200, body) }
+
+        #expect(
+            try await source.dedications(of: ApplicationID("app")).map(\.id.value) == ["known"])
+    }
+
     @Test(
         arguments: [
             (403, RepositoryError.forbidden), (429, .unavailable), (503, .unavailable),
+            // Not Firestore's answer, so it does not mean that the application is gone.
+            (404, .unavailable),
         ]
     )
     func mapsHTTPFailures(status: Int, expected: RepositoryError) async throws {

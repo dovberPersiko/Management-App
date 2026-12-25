@@ -66,7 +66,7 @@ struct DedicationsClientTests {
             .appending(path: "kit-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try Data("{".utf8).write(to: directory.appending(path: "app.json"))
+        try Data("{".utf8).write(to: directory.appending(path: "app.v1.json"))
         let world = try await World(cache: FileDedicationsCache(directory: directory))
 
         #expect(await world.client.content() == nil)
@@ -128,6 +128,13 @@ struct DedicationsClientTests {
 
         try await world.client.refresh(force: true)
         #expect(await world.source.reads["application"] == 2)
+
+        let eager = DedicationsClient(
+            applicationID: try ApplicationID("app"), source: world.source,
+            cache: MemoryDedicationsCache(), minimumRefreshInterval: .zero)
+        try await eager.refresh()
+        try await eager.refresh()
+        #expect(await world.source.reads["application"] == 4)
     }
 
     @Test

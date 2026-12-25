@@ -8,7 +8,6 @@ public actor DedicationsClient {
     private let source: any PublishedContentSource
     private let cache: any DedicationsCache
     private let minimumRefreshInterval: Duration
-    private let now: @Sendable () -> ContinuousClock.Instant
 
     private var current: PublishedContent?
     private var didReadCache = false
@@ -31,14 +30,12 @@ public actor DedicationsClient {
         applicationID: ApplicationID,
         source: any PublishedContentSource,
         cache: any DedicationsCache,
-        minimumRefreshInterval: Duration = .seconds(900),
-        now: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock().now }
+        minimumRefreshInterval: Duration = .seconds(900)
     ) {
         self.applicationID = applicationID
         self.source = source
         self.cache = cache
         self.minimumRefreshInterval = minimumRefreshInterval
-        self.now = now
     }
 
     /// The content as last fetched, without using the network. `nil` before the first
@@ -64,7 +61,7 @@ public actor DedicationsClient {
         if let refreshTask {
             return try await refreshTask.value
         }
-        if !force, let lastRefresh, lastRefresh.duration(to: now()) < minimumRefreshInterval {
+        if !force, let lastRefresh, lastRefresh.duration(to: .now) < minimumRefreshInterval {
             return current
         }
         let task = Task { try await fetch() }
@@ -128,7 +125,7 @@ public actor DedicationsClient {
     }
 
     private func adopt(_ content: PublishedContent?) {
-        lastRefresh = now()
+        lastRefresh = .now
         guard content != current else {
             return
         }

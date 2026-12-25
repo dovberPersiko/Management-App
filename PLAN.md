@@ -365,6 +365,8 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [x] Simultaneous refresh calls make one network request.
   - [x] Deactivating an app or unpublishing a dedication clears it from the cache after the next successful refresh.
 - **Evidence:** `DedicationsClientTests` and `FirestoreRESTSourceTests`; `make kit-integration-test` reads the seeded emulator under the real rules without signing in.
+- **Review (Opus 5.6, 25 December 2026), with TASK-17:** no critical findings. Fixed one high (one dedication in a newer format stopped all updates in released apps) and two medium (any "not found" answer cleared the cache, not only Firestore's; an updated app kept a cache without the dedications its older Kit had left out).
+- **Open:** that the live service, like the emulator, answers requests without signing in is checked on the staging project.
 #### TASK-19 Dedications engine
 - **Status:** Not started. **Depends on:** 18.
 - **Accepted when:**

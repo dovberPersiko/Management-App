@@ -39,6 +39,7 @@ public struct FirestoreRESTSource: PublishedContentSource {
         self.transport = transport
     }
 
+    /// Reads `publishedApps/{id}`.
     public func application(_ id: ApplicationID) async throws -> PublishedApplication? {
         guard let document = try await document("publishedApps/\(id.value)") else {
             return nil
@@ -55,6 +56,7 @@ public struct FirestoreRESTSource: PublishedContentSource {
         }
     }
 
+    /// Reads `publishedCatalog/current`.
     public func catalogRevision() async throws -> String {
         guard let document = try await document("publishedCatalog/current") else {
             return ""
@@ -66,9 +68,13 @@ public struct FirestoreRESTSource: PublishedContentSource {
         }
     }
 
+    /// Lists `publishedDedicationTypes`, leaving out types in a newer format.
     public func types() async throws -> [PublishedType] {
-        try await list("publishedDedicationTypes").map { document in
+        try await list("publishedDedicationTypes").compactMap { document in
             try reading(document.name) {
+                guard try !isNewer(document) else {
+                    return nil
+                }
                 let fields = try document.decode(PublicDocumentFields.DedicationType.self)
                 try requireSupported(fields.schemaVersion)
                 return PublishedType(
@@ -80,9 +86,14 @@ public struct FirestoreRESTSource: PublishedContentSource {
         }
     }
 
+    /// Lists `publishedApps/{id}/dedications`, leaving out those only a newer Kit can show, so
+    /// that the others keep updating.
     public func dedications(of id: ApplicationID) async throws -> [PublishedDedication] {
         try await list("publishedApps/\(id.value)/dedications").compactMap { document in
             try reading(document.name) {
+                guard try !isNewer(document) else {
+                    return nil
+                }
                 let fields = try document.decode(PublicDocumentFields.Dedication.self)
                 try requireSupported(fields.schemaVersion)
                 // Placements added later are unknown here. A dedication that has no other is
@@ -114,6 +125,14 @@ public struct FirestoreRESTSource: PublishedContentSource {
     private struct Page: Decodable {
         let documents: [FirestoreRESTDocument]?
         let nextPageToken: String?
+    }
+
+    private struct Failure: Decodable {
+        struct Body: Decodable {
+            let status: String
+        }
+
+        let error: Body
     }
 
     /// One document, or `nil` when it does not exist.
@@ -170,7 +189,14 @@ public struct FirestoreRESTSource: PublishedContentSource {
         }
         switch status {
         case 200: return data
-        case 404: return nil
+        case 404:
+            // Only Firestore's own answer means "does not exist", because that clears the cache.
+            guard let failure = try? JSONDecoder().decode(Failure.self, from: data),
+                failure.error.status == "NOT_FOUND"
+            else {
+                throw RepositoryError.unavailable
+            }
+            return nil
         case 401, 403: throw RepositoryError.forbidden
         case 429, 500...599: throw RepositoryError.unavailable
         default: throw RepositoryError.operationFailed(reason: "HTTP status \(status)")
@@ -183,6 +209,11 @@ public struct FirestoreRESTSource: PublishedContentSource {
         } catch {
             throw RepositoryError.invalidData(reason: "\(name): \(error)")
         }
+    }
+
+    private func isNewer(_ document: FirestoreRESTDocument) throws -> Bool {
+        try document.decode(PublicDocumentFields.Version.self).schemaVersion
+            > PublicDocumentFields.schemaVersion
     }
 
     private func requireSupported(_ version: Int) throws {

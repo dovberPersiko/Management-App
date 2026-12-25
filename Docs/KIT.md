@@ -34,7 +34,8 @@ now, and ready-made views, come in later tasks.
 
 | What the Kit finds | What happens |
 | --- | --- |
-| A newer public schema version, or an unreadable document | The refresh fails with `invalidData`, and the cache stays |
+| A dedication or a type in a newer schema version | It is left out, and the others keep updating |
+| An application or catalog in a newer schema version, or any unreadable document | The refresh fails with `invalidData`, and the cache stays |
 | A placement it does not know | The placement is ignored. A dedication with no other is skipped |
 | A type that is not in the catalog | The dedication is kept without a type title |
 

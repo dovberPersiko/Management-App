@@ -6,6 +6,11 @@ enum PublicDocumentFields {
     /// The only version of the public documents this Kit reads.
     static let schemaVersion = 2
 
+    /// What every version of a document has.
+    struct Version: Decodable {
+        let schemaVersion: Int
+    }
+
     struct Application: Decodable {
         let schemaVersion: Int
         let supportedLanguages: [LanguageIdentifier]

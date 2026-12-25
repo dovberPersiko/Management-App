@@ -3,6 +3,10 @@ import Foundation
 
 /// Keeps content in one JSON file for each application, so that it is there at the next launch.
 public actor FileDedicationsCache: DedicationsCache {
+    /// Part of the file name. Raise it when the Kit learns to read content that it used to leave
+    /// out, so that an updated app downloads everything again.
+    private static let version = 1
+
     private let directory: URL
 
     /// Creates a cache in `directory`, which is made when first needed.
@@ -55,6 +59,6 @@ public actor FileDedicationsCache: DedicationsCache {
     }
 
     private func file(for applicationId: ApplicationID) -> URL {
-        directory.appending(path: "\(applicationId.value).json")
+        directory.appending(path: "\(applicationId.value).v\(Self.version).json")
     }
 }

@@ -1,6 +1,6 @@
 /// One value as Firestore's REST API writes it, such as `{"stringValue": "he"}`. Encoding it
 /// gives the plain JSON value, which ordinary `Decodable` types read.
-indirect enum FirestoreValue: Decodable, Encodable, Sendable {
+enum FirestoreValue: Codable, Sendable {
     case null
     case boolean(Bool)
     case integer(Int)
@@ -10,7 +10,7 @@ indirect enum FirestoreValue: Decodable, Encodable, Sendable {
     case map([String: FirestoreValue])
 
     private enum Kind: String, CodingKey {
-        case nullValue, booleanValue, integerValue, doubleValue, timestampValue, stringValue
+        case booleanValue, integerValue, doubleValue, timestampValue, stringValue
         case arrayValue, mapValue
     }
 
@@ -34,18 +34,16 @@ indirect enum FirestoreValue: Decodable, Encodable, Sendable {
             self = .double(value)
         } else if let value = try container.decodeIfPresent(String.self, forKey: .stringValue) {
             self = .string(value)
-        } else if let value = try container.decodeIfPresent(String.self, forKey: .timestampValue)
-        {
+        } else if let value = try container.decodeIfPresent(String.self, forKey: .timestampValue) {
             self = .string(value)
         } else if let body = try container.decodeIfPresent(ArrayBody.self, forKey: .arrayValue) {
             self = .array(body.values ?? [])
         } else if let body = try container.decodeIfPresent(MapBody.self, forKey: .mapValue) {
             self = .map(body.fields ?? [:])
-        } else if container.contains(.nullValue) {
-            self = .null
         } else {
-            throw DecodingError.dataCorrupted(
-                .init(codingPath: decoder.codingPath, debugDescription: "Unknown value type"))
+            // Null, or a kind the public documents do not use. A field that needs a value then
+            // fails to decode, and one that is ignored does no harm.
+            self = .null
         }
     }
 
