@@ -5,7 +5,7 @@ struct ApplicationLanguagesEditor: View {
     @Bindable var viewModel: ApplicationEditorViewModel
 
     var body: some View {
-        Section("application.editor.languages") {
+        Section {
             ForEach(viewModel.supportedLanguages, id: \.self) { language in
                 HStack {
                     Text(language)
@@ -48,6 +48,13 @@ struct ApplicationLanguagesEditor: View {
                         Text(language).tag(language)
                     }
                 }
+                .disabled(viewModel.isDefaultLanguageLocked || viewModel.isSaving)
+            }
+        } header: {
+            Text("application.editor.languages")
+        } footer: {
+            if viewModel.isDefaultLanguageLocked {
+                Text("application.error.defaultLanguageLocked")
             }
         }
     }

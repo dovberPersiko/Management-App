@@ -36,6 +36,17 @@ import DedicationsDomain
                     id: application.id.value
                 )
             }
+            guard
+                !values.contains(where: {
+                    $0.application.bundleIdentifier.lowercased()
+                        == application.bundleIdentifier.lowercased()
+                })
+            else {
+                throw RepositoryError.conflict(
+                    resource: .bundleIdentifier,
+                    id: application.bundleIdentifier
+                )
+            }
             values.append(
                 try ApplicationSummary(
                     application: application,

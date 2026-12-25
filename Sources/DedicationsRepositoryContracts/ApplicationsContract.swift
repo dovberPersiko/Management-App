@@ -4,6 +4,7 @@ import Testing
 /// The behavior every `ApplicationsObserving` repository must have.
 public enum ApplicationsContract: String, CaseIterable, Sendable {
     case createsAndRefusesReuse
+    case refusesATakenBundleIdentifier
     case replacesOnSave
     case deletesAndReportsMissing
     case emitsChanges
@@ -28,6 +29,30 @@ public enum ApplicationsContract: String, CaseIterable, Sendable {
             #expect(created.isActive == application.isActive)
             await #expect(throws: RepositoryError.self) {
                 try await repository.create(application)
+            }
+
+        case .refusesATakenBundleIdentifier:
+            try await repository.create(application)
+            let other = try ContractFixtures.application(languages: ["he"])
+            let taken = try Application(
+                id: other.id,
+                name: other.name,
+                bundleIdentifier: application.bundleIdentifier.uppercased(),
+                supportedLanguages: other.supportedLanguages,
+                defaultLanguage: other.defaultLanguage,
+                isActive: true,
+                createdAt: other.createdAt,
+                updatedAt: other.updatedAt
+            )
+            let conflict = RepositoryError.conflict(
+                resource: .bundleIdentifier, id: taken.bundleIdentifier)
+            await #expect(throws: conflict) {
+                try await repository.create(taken)
+            }
+            // Changing to a taken identifier is refused too.
+            try await repository.create(other)
+            await #expect(throws: conflict) {
+                try await repository.save(taken)
             }
 
         case .replacesOnSave:

@@ -1,6 +1,62 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "application.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מחיקת יישום" } }
+      }
+    },
+    "application.delete.blocked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An application with dedications cannot be deleted, including removed ones. You can deactivate it instead." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא ניתן למחוק יישום שיש בו הקדשות, גם כאלה שהוסרו. אפשר להשבית אותו במקום." } }
+      }
+    },
+    "application.delete.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מחיקה" } }
+      }
+    },
+    "application.delete.confirmMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This cannot be undone." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא ניתן לבטל את המחיקה." } }
+      }
+    },
+    "application.delete.confirmTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete this application?" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "למחוק את היישום?" } }
+      }
+    },
+    "application.error.defaultLanguageLocked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The default language cannot change while the application has dedications." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא ניתן לשנות את שפת ברירת המחדל כל עוד יש ביישום הקדשות." } }
+      }
+    },
+    "application.error.duplicateBundle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Another application already uses this bundle identifier." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישום אחר כבר משתמש במזהה החבילה הזה." } }
+      }
+    },
+    "application.error.hasDedications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This application has dedications, so it cannot be deleted." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ליישום יש הקדשות, ולכן לא ניתן למחוק אותו." } }
+      }
+    },
     "dashboard.activeApplications" : {
       "extractionState" : "manual",
       "localizations" : {

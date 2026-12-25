@@ -9,7 +9,8 @@ public protocol ApplicationsRepository: Sendable {
     /// Returns one application or throws `RepositoryError.notFound`.
     func application(id: ApplicationID) async throws -> Application
 
-    /// Creates an application or throws `RepositoryError.conflict` when its ID already exists.
+    /// Creates an application or throws `RepositoryError.conflict` when its ID or bundle
+    /// identifier is already used.
     func create(_ application: Application) async throws
 
     /// Creates or replaces an application with the same stable identifier.

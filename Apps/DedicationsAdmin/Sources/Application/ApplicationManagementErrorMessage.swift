@@ -25,6 +25,15 @@ enum ApplicationManagementErrorMessage {
             }
         }
 
+        if let actionError = error as? ApplicationActionError {
+            switch actionError {
+            case .hasDedications:
+                return String(localized: "application.error.hasDedications")
+            case .defaultLanguageLocked:
+                return String(localized: "application.error.defaultLanguageLocked")
+            }
+        }
+
         if let validationError = error as? DomainValidationError {
             switch validationError {
             case .invalidIdentifier:
@@ -51,6 +60,8 @@ enum ApplicationManagementErrorMessage {
         }
 
         switch error as? RepositoryError {
+        case .conflict(.bundleIdentifier, _):
+            return String(localized: "application.error.duplicateBundle")
         case .conflict:
             return String(localized: "application.error.duplicateID")
         case .unauthorized:

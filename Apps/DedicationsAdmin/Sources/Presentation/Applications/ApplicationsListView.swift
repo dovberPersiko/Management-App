@@ -55,8 +55,12 @@ struct ApplicationsListView: View {
             if let summary = applicationSummary(id: id) {
                 ApplicationDetailsView(
                     summary: summary,
-                    editApplication: editApplication
+                    errorMessage: viewModel.actionErrorMessage,
+                    isDeleting: viewModel.isDeleting,
+                    editApplication: editApplication,
+                    deleteApplication: { deleteApplication(id) }
                 )
+                .onAppear(perform: viewModel.clearActionError)
             } else {
                 AdminErrorStateView(
                     message: String(localized: "application.error.notFound")
@@ -87,6 +91,14 @@ struct ApplicationsListView: View {
     private func toggleActive(_ id: ApplicationID) {
         Task {
             await viewModel.toggleActive(id: id)
+        }
+    }
+
+    private func deleteApplication(_ id: ApplicationID) {
+        Task {
+            if await viewModel.delete(id: id) {
+                path.removeAll()
+            }
         }
     }
 

@@ -73,6 +73,81 @@ struct ApplicationsManagementViewModelTests {
     }
 
     @Test
+    func deletingRemovesTheApplicationFromTheList() async throws {
+        let application = try makeApplication()
+        let summary = try ApplicationSummary(application: application, dedicationCount: 0)
+        let repository = try InMemoryApplicationsRepository(summaries: [summary])
+        let viewModel = ApplicationsListViewModel(repository: repository)
+        await viewModel.load()
+
+        let isDeleted = await viewModel.delete(id: application.id)
+
+        #expect(isDeleted)
+        #expect(viewModel.state == .empty)
+        #expect(try await repository.applications().isEmpty)
+    }
+
+    @Test
+    func deletingAnApplicationThatGainedADedicationIsExplained() async throws {
+        let summary = try ApplicationSummary(application: makeApplication(), dedicationCount: 0)
+        let viewModel = ApplicationsListViewModel(
+            repository: RefusingApplicationsRepository(summary: summary))
+        await viewModel.load()
+
+        let isDeleted = await viewModel.delete(id: summary.id)
+
+        #expect(!isDeleted)
+        #expect(viewModel.state == .content([summary]))
+        #expect(
+            viewModel.actionErrorMessage
+                == "This application has dedications, so it cannot be deleted.")
+    }
+
+    @Test
+    func reloadingWithoutAConnectionKeepsTheList() async throws {
+        let summary = try ApplicationSummary(application: makeApplication(), dedicationCount: 0)
+        let viewModel = ApplicationsListViewModel(
+            repository: FlakyApplicationsRepository(failure: .unavailable, summaries: [summary]),
+            initialState: .content([summary]))
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .content([summary]))
+        #expect(viewModel.actionErrorMessage != nil)
+    }
+
+    @Test
+    func editorKeepsTheDefaultLanguageOfAnApplicationWithDedications() async throws {
+        let application = try makeApplication()
+        let summary = try ApplicationSummary(application: application, dedicationCount: 2)
+        let viewModel = ApplicationsListViewModel(
+            repository: try InMemoryApplicationsRepository(summaries: [summary]),
+            initialState: .content([summary]))
+        let editor = viewModel.editorViewModel(application: application)
+
+        editor.removeLanguage(application.defaultLanguage.value)
+
+        #expect(editor.isDefaultLanguageLocked)
+        #expect(editor.supportedLanguages.contains(application.defaultLanguage.value))
+        #expect(editor.errorMessage != nil)
+    }
+
+    @Test
+    func editorNamesATakenBundleIdentifier() async throws {
+        let repository = try InMemoryApplicationsRepository(applications: [makeApplication()])
+        let editor = ApplicationEditorViewModel(application: nil, repository: repository)
+        editor.applicationID = "another-app"
+        editor.name = "Another"
+        editor.bundleIdentifier = try makeApplication().bundleIdentifier
+        editor.languageInput = "en"
+
+        let isSaved = await editor.save()
+
+        #expect(!isSaved)
+        #expect(editor.errorMessage == "Another application already uses this bundle identifier.")
+    }
+
+    @Test
     func editorCreatesApplicationWithSupportedDefaultLanguage() async throws {
         let repository = try InMemoryApplicationsRepository()
         let viewModel = ApplicationEditorViewModel(application: nil, repository: repository)

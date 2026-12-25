@@ -44,6 +44,7 @@
 		B2D240C0C450D181A7F53749 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = E067C0C535CA90D4D389D4C3 /* FirebaseCore */; };
 		B98ED56C804F0D7B7866684B /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A6A9987267E95B6EB8E5C61D /* FirebaseFirestore */; };
 		C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */; };
+		C61DE24793BCE785F6536BF9 /* ApplicationDeletionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 652AF892A09DCBD062244F6D /* ApplicationDeletionUITests.swift */; };
 		CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */; };
 		D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 21C89120CDFF8B0B785EA031 /* DedicationsData */; };
 		D8747EC6C6E9FDD01CD2ED32 /* UITestAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = D50A2508CF11C49F900FD3D1 /* UITestAppearance.swift */; };
@@ -91,6 +92,7 @@
 		51C407758C99FE86C2B4CB36 /* ApplicationRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationRowView.swift; sourceTree = "<group>"; };
 		5D11C4DF107C35C6F3532968 /* DedicationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationEditorView.swift; sourceTree = "<group>"; };
 		5E59974DB7B604D9A618FF68 /* FirebaseTestHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseTestHostApp.swift; sourceTree = "<group>"; };
+		652AF892A09DCBD062244F6D /* ApplicationDeletionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationDeletionUITests.swift; sourceTree = "<group>"; };
 		67839F83741025371EBBB7BC /* AdminSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSignInView.swift; sourceTree = "<group>"; };
 		6A0C88C65A689FE82AD202C0 /* AdminCompositionRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminCompositionRoot.swift; sourceTree = "<group>"; };
 		6AB2CC2A8BD22B8AE7CAB5A3 /* management-app */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "management-app"; path = .; sourceTree = SOURCE_ROOT; };
@@ -197,6 +199,7 @@
 		48E56C1BBFE1174C40561AC4 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				652AF892A09DCBD062244F6D /* ApplicationDeletionUITests.swift */,
 				1F67A9CB4711B38B9EF79E3B /* LaunchScreenshotTests.swift */,
 				B8BE20A9AD330C859237B726 /* SectionScreenshotTests.swift */,
 				91207E5F037F66DA34BEF858 /* SignInUITests.swift */,
@@ -588,6 +591,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C61DE24793BCE785F6536BF9 /* ApplicationDeletionUITests.swift in Sources */,
 				7239ABEBAD80C590C1FFBE0C /* LaunchScreenshotTests.swift in Sources */,
 				265F96B6091E364236B26F47 /* SectionScreenshotTests.swift in Sources */,
 				E9C3ABF8C7BA84DBF94DB751 /* SignInUITests.swift in Sources */,

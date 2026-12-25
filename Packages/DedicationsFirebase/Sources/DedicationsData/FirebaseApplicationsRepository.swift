@@ -108,7 +108,8 @@ public final class FirebaseApplicationsRepository: ApplicationsObserving, @unche
                 let movesReservation = previousBundle != application.bundleIdentifier.lowercased()
                 let reservation = firestore.bundleReservation(application.bundleIdentifier)
                 if movesReservation, try transaction.getDocument(reservation).exists {
-                    throw conflict
+                    throw RepositoryError.conflict(
+                        resource: .bundleIdentifier, id: application.bundleIdentifier)
                 }
 
                 var data = FirestoreDocumentData.application(application)
