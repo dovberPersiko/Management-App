@@ -1,5 +1,6 @@
 // Every check of the V2 rules has a refused write here, next to a write that differs only in the
 // checked value and succeeds.
+import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { serverTimestamp } from "firebase/firestore";
@@ -697,5 +698,56 @@ describe("each part of a change", () => {
     await assertFails(remove({ publicCopy: false }));
     await assertFails(remove({ catalog: false }));
     await assertSucceeds(remove({}));
+  });
+});
+
+// The JavaScript client sends every whole number as an integer, so a fractional type needs REST.
+describe("a counter", () => {
+  const projectId = process.env.GCLOUD_PROJECT ?? "demo-dedications-local";
+  const root = `projects/${projectId}/databases/(default)/documents`;
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+
+  // The emulator accepts unsigned tokens.
+  function token() {
+    const now = Math.floor(Date.now() / 1000);
+    const claims = {
+      sub: administratorId,
+      user_id: administratorId,
+      aud: projectId,
+      iss: `https://securetoken.google.com/${projectId}`,
+      iat: now,
+      exp: now + 600,
+    };
+    return `${encode({ alg: "none", typ: "JWT" })}.${encode(claims)}.`;
+  }
+
+  // Permanently deletes the soft-deleted record, sending both new counts with the given types.
+  async function remove({ appCount = "integerValue", typeCount = "integerValue" }) {
+    const update = (path, fields) => ({
+      update: { name: `${root}/${path}`, fields },
+      updateMask: { fieldPaths: Object.keys(fields) },
+    });
+    const reference = { appId: { stringValue: appId }, dedicationId: { stringValue: deleted } };
+    const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/${root}:commit`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        writes: [
+          { delete: `${root}/apps/${appId}/dedications/${deleted}` },
+          update(`apps/${appId}`, { dedicationCount: { [appCount]: 2 }, lastDedication: { stringValue: deleted } }),
+          update("dedicationTypes/memorial", {
+            referenceCount: { [typeCount]: 9 },
+            lastReference: { mapValue: { fields: reference } },
+          }),
+        ],
+      }),
+    });
+    return response.status;
+  }
+
+  test("is an integer", async () => {
+    assert.equal(await remove({ appCount: "doubleValue" }), 403);
+    assert.equal(await remove({ typeCount: "doubleValue" }), 403);
+    assert.equal(await remove({}), 200);
   });
 });
