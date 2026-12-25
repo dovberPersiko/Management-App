@@ -262,12 +262,12 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Three medium ones fixed: the VoiceOver check could run before the error appeared, restoring a session was not tested against Firebase, and VoiceOver did not read a new error out.
 
 #### TASK-12 Applications management
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 10, 11.
+- **Status:** Done (PR #13). **Depends on:** 10, 11.
 - **Work:** add guarded deletion, unique bundle identifiers and dedication counts.
 - **Accepted when:**
-  - [ ] Two administrators cannot create the same application ID or bundle identifier.
-  - [ ] An application with any dedication, including a soft-deleted one, cannot be deleted, and the screen explains why.
-  - [ ] Deactivating an app hides its public content immediately on the server.
+  - [x] Two administrators cannot create the same application ID or bundle identifier.
+  - [x] An application with any dedication, including a soft-deleted one, cannot be deleted, and the screen explains why.
+  - [x] Deactivating an app hides its public content immediately on the server.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium fixed: the delete UI test did not scroll to the button. Low, open: of two creates that collide, the loser may be told it lacks permission instead of that the identifier is taken.
 
 #### TASK-13 Application settings
@@ -280,7 +280,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. Low, fixed: the message did not say that removed dedications count. Low, open for TASK-14: the app's sample mode for UI tests has no sample dedication records yet.
 
 #### TASK-13.1 Data integrity hardening
-- **Status:** Not started. **Depends on:** 08, 09, 12, 13.
+- **Status:** In progress: written, waits for the iOS integration tests. **Depends on:** 08, 09, 12, 13.
 - **Work:** finish and stress-test counters, soft deletion, guarded permanent deletion, reordering and copying.
 - **Accepted when:**
   - [ ] Concurrency tests for create, delete, retype and reorder end with exact counters and matching public records.
@@ -288,6 +288,10 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
   - [ ] An interrupted operation leaves either the old state or the new state, never a mixture.
   - [ ] A copied dedication contains no text absent from its source.
+- **Note:** rebalancing moves at most eight records, the moved one included. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
+- **Found by the tests:** when two writes update the same counters at the same moment, the rules can refuse the slower one as not permitted before Firestore sees the collision, and Firestore does not retry a refusal. The app now reads and tries again, up to six times. Reproduced in the emulator with the web client: without it four of five simultaneous writes were refused, with it none.
+- **Open:** twice, a write made right after signing in reported a conflict or a refusal although nothing else had written. Seen in the emulator tests only. The likely cause is that Firestore sends it again after the sign-in reaches it. The tests now keep Firestore's log, so that the next time shows what happened.
+- **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. The later retry of refused transactions was reviewed too, with none either.
 
 ### Phase 4: Dedication management
 

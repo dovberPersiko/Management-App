@@ -11,7 +11,7 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
     @unchecked Sendable
 {
     /// The most records that one transaction renumbers, within the limit on document reads.
-    static let renumberingBatchSize = 8
+    static let renumberingBatchSize = DisplayOrder.repairLimit
 
     private let firestore: Firestore
     private let listeners = FirestoreListeners()
@@ -398,21 +398,26 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
             in: ordered.map { (id: $0.id, position: $0.sortOrder) }
         )
         let previous = Dictionary(uniqueKeysWithValues: ordered.map { ($0.id, $0.sortOrder) })
-        var target = ordered.map(\.id).filter { $0 != id }
-        let index = anchor.flatMap { target.firstIndex(of: $0) }.map { $0 + 1 } ?? 0
-        // A move to the middle of a gap is right only while the gap's two sides stay put.
-        let neighbors = [index - 1, index].filter(target.indices.contains).map { target[$0] }
+
         if changes.count <= Self.renumberingBatchSize {
+            var target = ordered.map(\.id).filter { $0 != id }
+            target.insert(id, at: anchor.flatMap { target.firstIndex(of: $0) }.map { $0 + 1 } ?? 0)
+            // The new positions are right only while the records around them stay put.
+            let neighbors = Set(changes.keys).union([id])
+                .compactMap { target.firstIndex(of: $0) }
+                .flatMap { [$0 - 1, $0 + 1] }
+                .filter(target.indices.contains)
+                .map { target[$0] }
             try await write(
                 changes, between: neighbors, expecting: previous, applicationId: applicationId)
             return
         }
 
-        // The whole list is renumbered above its highest position, from the last record to the
-        // first, so that every step keeps the order.
-        target.insert(id, at: index)
+        // There is no room near the new place. The list is first renumbered in its current order
+        // above its highest position, from the last record to the first, so that every step shows
+        // the old order. The move then has room and happens in one transaction.
         let start = DisplayOrder.positionAtEnd(of: ordered.map(\.sortOrder))
-        var remaining = Array(target.enumerated())
+        var remaining = Array(ordered.map(\.id).enumerated())
         while !remaining.isEmpty {
             let batch = remaining.suffix(Self.renumberingBatchSize)
             remaining.removeLast(batch.count)
@@ -426,6 +431,7 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
                 applicationId: applicationId
             )
         }
+        try await reorder(id, after: anchor, applicationId: applicationId)
     }
 
     /// Writes new positions, unless one of the records, or of the neighbors it goes between,

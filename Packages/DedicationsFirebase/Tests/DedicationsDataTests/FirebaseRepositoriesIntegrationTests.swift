@@ -38,9 +38,12 @@ struct FirebaseRepositoriesIntegrationTests {
     nonisolated private static let projectID = FirebaseBackendEnvironment.emulatorProjectID
     private static let adminEmail = "repository-admin@example.com"
     private static let password = "local-test-password"
-    private static let firebaseConfiguration: Void = FirebaseBootstrap.configure(
-        environment: .emulators()
-    )
+    private static let firebaseConfiguration: Void = {
+        // A write made right after signing in has twice reported a conflict with itself. The
+        // log then shows whether Firestore ran it again.
+        Firestore.enableLogging(true)
+        FirebaseBootstrap.configure(environment: .emulators())
+    }()
 
     init() async throws {
         _ = Self.firebaseConfiguration
@@ -208,8 +211,8 @@ struct FirebaseRepositoriesIntegrationTests {
         }
     }
 
-    /// Moving the last record to the front leaves no gap, so the whole list is renumbered in
-    /// more than one transaction.
+    /// Positions without any gap leave no room nearby, so the whole list is renumbered in more
+    /// than one transaction before the move.
     @Test
     func renumberingALongListKeepsItsOrder() async throws {
         _ = try await signInAdministrator()
@@ -226,6 +229,13 @@ struct FirebaseRepositoriesIntegrationTests {
             ids.append(record.id)
         }
 
+        let path = "apps/\(application.id.value)/dedications"
+        for (position, id) in ids.enumerated() {
+            for collection in [path, "publishedApps/\(application.id.value)/dedications"] {
+                try await Self.writeSortOrder(position, at: "\(collection)/\(id.value)")
+            }
+        }
+
         try await records.move(ids[11], after: nil, applicationId: application.id)
 
         let expected = [ids[11]] + ids.dropLast()
@@ -234,6 +244,89 @@ struct FirebaseRepositoriesIntegrationTests {
         #expect(
             try await FirebasePublishedDedicationsRepository()
                 .publishedDedications(applicationId: application.id).map(\.id) == expected)
+    }
+
+    /// All of them update the same counters, so all but one are refused at first.
+    @Test
+    func simultaneousCreatesAllSucceed() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await applications.create(application)
+        let content = try makeContent()
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for number in 1...5 {
+                group.addTask {
+                    _ = try await records.create(
+                        content, id: DedicationID("record-\(number)"),
+                        applicationId: application.id)
+                }
+            }
+            try await group.waitForAll()
+        }
+
+        #expect(try await applications.applicationSummaries().first?.dedicationCount == 5)
+        #expect(try await Self.referenceCount(of: "memorial") == 5)
+    }
+
+    @Test
+    func simultaneousMixedChangesEndConsistent() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let types = FirebaseDedicationTypesRepository()
+        let application = try makeApplication(isActive: true)
+        try await types.save(makeDedicationType(title: "Memorial"))
+        try await types.save(makeDedicationType(id: "healing", title: "Healing"))
+        try await applications.create(application)
+        var created: [DedicationRecord] = []
+        for number in 1...5 {
+            var record = try await records.create(
+                makeContent(), id: DedicationID("record-\(number)"),
+                applicationId: application.id)
+            if number <= 4 {
+                record = try await records.publish(record.reference)
+            }
+            created.append(record)
+        }
+        let initial = created
+        let retyped = try makeContent(typeId: "healing")
+        let added = try makeContent()
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                _ = try await records.create(
+                    added, id: DedicationID("record-6"), applicationId: application.id)
+            }
+            group.addTask {
+                let deleted = try await records.delete(initial[0].reference)
+                try await records.deletePermanently(deleted.reference)
+            }
+            group.addTask {
+                let updated = try await records.updateDraft(retyped, of: initial[1].reference)
+                _ = try await records.publish(updated.reference)
+            }
+            group.addTask {
+                try await records.move(
+                    initial[3].id, after: nil, applicationId: application.id)
+            }
+            try await group.waitForAll()
+        }
+
+        #expect(try await applications.applicationSummaries().first?.dedicationCount == 5)
+        #expect(try await Self.referenceCount(of: "memorial") == 4)
+        #expect(try await Self.referenceCount(of: "healing") == 1)
+        let stored = try await records.records(applicationId: application.id)
+        #expect(stored.first?.id == initial[3].id)
+        let visible = stored.filter { $0.status == .published && $0.deletedAt == nil }
+        let published = try await FirebasePublishedDedicationsRepository()
+            .publishedDedications(applicationId: application.id)
+        #expect(published.map(\.id) == visible.map(\.id))
+        #expect(
+            published.map(\.translations) == visible.map { $0.published?.translations ?? [:] })
     }
 
     @Test
@@ -608,6 +701,16 @@ struct FirebaseRepositoriesIntegrationTests {
             .document(typeId)
             .getDocument(source: .server)
         return snapshot.data()?["referenceCount"] as? Int
+    }
+
+    /// Writes a position past the security rules, to set up what the app cannot.
+    nonisolated private static func writeSortOrder(_ position: Int, at path: String) async throws {
+        let body: [String: Any] = ["fields": ["sortOrder": ["integerValue": "\(position)"]]]
+        try await request(
+            "http://127.0.0.1:8080/v1/projects/\(projectID)/databases/(default)/documents/\(path)?updateMask.fieldPaths=sortOrder",
+            method: "PATCH",
+            body: JSONSerialization.data(withJSONObject: body)
+        )
     }
 
     nonisolated private static func writeAdministrator(uid: String, isActive: Bool = true)
