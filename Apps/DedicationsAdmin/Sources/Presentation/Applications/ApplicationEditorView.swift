@@ -21,6 +21,7 @@ struct ApplicationEditorView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .disabled(viewModel.isEditing || viewModel.isSaving)
+                    .accessibilityIdentifier("application-id")
 
                 if viewModel.isEditing {
                     Text("application.id.immutable")
@@ -30,6 +31,7 @@ struct ApplicationEditorView: View {
 
                 TextField("application.name", text: $viewModel.name)
                     .disabled(viewModel.isSaving)
+                    .accessibilityIdentifier("application-name")
 
                 TextField(
                     "application.bundleIdentifier",
@@ -38,6 +40,7 @@ struct ApplicationEditorView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .disabled(viewModel.isSaving)
+                .accessibilityIdentifier("application-bundle")
             }
 
             ApplicationLanguagesEditor(viewModel: viewModel)

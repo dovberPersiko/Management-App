@@ -32,6 +32,7 @@ struct ApplicationLanguagesEditor: View {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .onSubmit(addLanguage)
+                    .accessibilityIdentifier("application-language")
 
                 Button("application.language.add", systemImage: "plus", action: addLanguage)
                     .labelStyle(.iconOnly)

@@ -49,6 +49,7 @@
 		75D54B20ADD0BAB92AB25A48 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 9803E7134BF6A7079F8F6F8E /* FirebaseAuth */; };
 		7729D183F41EF5EAE2E88D08 /* AdminOfflineStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45E63EE620F89F4C99053225 /* AdminOfflineStateView.swift */; };
 		78858FEA7C81176F6A5AB718 /* DedicationEditorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF651CD79E17D65E0EE80990 /* DedicationEditorUITests.swift */; };
+		7A1FD2A03A2B5B56AE9BC520 /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EE8F1DB7827C7B130A65CC7 /* AccessibilityUITests.swift */; };
 		7E103D8EB18854AB2A2918FB /* KitSampleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 506BCB5E0610B2FEA7CE2DE3 /* KitSampleUITests.swift */; };
 		832C8215C91594C426943B52 /* DedicationScheduleSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7AD13A7997E8D0F9BC4E6B /* DedicationScheduleSection.swift */; };
 		83472EAA3952F7E6B2FFE781 /* DedicationsDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 38B44578F4B1DC1E46A6DB54 /* DedicationsDomain */; };
@@ -80,6 +81,7 @@
 		C61DE24793BCE785F6536BF9 /* ApplicationDeletionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 652AF892A09DCBD062244F6D /* ApplicationDeletionUITests.swift */; };
 		CAB4BA750546AED09A86872D /* DedicationActionsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 270B0BB1BB1A893148CA9E75 /* DedicationActionsSection.swift */; };
 		CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */; };
+		D26DF83FB6FEE712D549E898 /* ApplicationEditorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463495E760D867F9ACC8AFF6 /* ApplicationEditorUITests.swift */; };
 		D36A784E88F8C024BEB9EF6A /* DedicationsKit in Frameworks */ = {isa = PBXBuildFile; productRef = CE42B6E34BCC0AEC09BA7D46 /* DedicationsKit */; };
 		D8747EC6C6E9FDD01CD2ED32 /* UITestAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = D50A2508CF11C49F900FD3D1 /* UITestAppearance.swift */; };
 		DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF931F2809F631792D200E9E /* AdminRootView.swift */; };
@@ -143,6 +145,7 @@
 		39E4C9031615144A10F6308E /* SampleOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleOptions.swift; sourceTree = "<group>"; };
 		42C0DE2EDE6DA78E978F9C45 /* AdminSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSettingsView.swift; sourceTree = "<group>"; };
 		45E63EE620F89F4C99053225 /* AdminOfflineStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminOfflineStateView.swift; sourceTree = "<group>"; };
+		463495E760D867F9ACC8AFF6 /* ApplicationEditorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationEditorUITests.swift; sourceTree = "<group>"; };
 		47BC15299EE2E39DEEB7E8B6 /* FirebaseTestHost.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FirebaseTestHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		499CFC2A3D6529031359CE6D /* KitSampleUIKit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KitSampleUIKit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B59F72ECC8DF2606D7DA22D /* SampleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleScreen.swift; sourceTree = "<group>"; };
@@ -166,6 +169,7 @@
 		6BF3B73A4702973C28312608 /* DedicationTypeErrorMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationTypeErrorMessage.swift; sourceTree = "<group>"; };
 		6D2C24231B35AD56E9BA5745 /* KitSampleUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KitSampleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6E698BB63C6986DCD2ADC435 /* DedicationsFirebase */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DedicationsFirebase; path = Packages/DedicationsFirebase; sourceTree = SOURCE_ROOT; };
+		6EE8F1DB7827C7B130A65CC7 /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
 		7004E636F39D5F5DF0C0E7CA /* DedicationApplicationMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationApplicationMenu.swift; sourceTree = "<group>"; };
 		72C99027836D5E722D5DC444 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		7404723603C61C5F5210DCA2 /* AdminEmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminEmptyStateView.swift; sourceTree = "<group>"; };
@@ -303,7 +307,9 @@
 		48E56C1BBFE1174C40561AC4 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				6EE8F1DB7827C7B130A65CC7 /* AccessibilityUITests.swift */,
 				652AF892A09DCBD062244F6D /* ApplicationDeletionUITests.swift */,
+				463495E760D867F9ACC8AFF6 /* ApplicationEditorUITests.swift */,
 				DF651CD79E17D65E0EE80990 /* DedicationEditorUITests.swift */,
 				7A9A4E3A2CCDAD1EC836311C /* DedicationsListUITests.swift */,
 				5A562CA3F702E359B1E6A088 /* DedicationTypesUITests.swift */,
@@ -864,7 +870,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A1FD2A03A2B5B56AE9BC520 /* AccessibilityUITests.swift in Sources */,
 				C61DE24793BCE785F6536BF9 /* ApplicationDeletionUITests.swift in Sources */,
+				D26DF83FB6FEE712D549E898 /* ApplicationEditorUITests.swift in Sources */,
 				78858FEA7C81176F6A5AB718 /* DedicationEditorUITests.swift in Sources */,
 				B235FBC254C2C5518965E6EF /* DedicationTypesUITests.swift in Sources */,
 				B34EA8D75479CF6EE4DA84E6 /* DedicationsListUITests.swift in Sources */,
