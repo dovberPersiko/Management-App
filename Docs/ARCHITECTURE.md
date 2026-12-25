@@ -9,7 +9,7 @@ This document defines the layers, the dependencies each may have, and the decisi
 ```text
 Administrator -> DedicationsAdmin --Firebase SDK--> Authentication, Cloud Firestore
                                                          |
-Consumer iOS app -> DedicationsKit --HTTPS (planned)-----+  public content only
+Consumer iOS app -> DedicationsKit --HTTPS (REST)--------+  public content only
 ```
 
 Cloud Firestore is the remote source of truth. Consumer apps are identified independently and can read only the public projections.
@@ -23,7 +23,7 @@ Cloud Firestore is the remote source of truth. Consumer apps are identified inde
 | Presentation (logic) | `Sources/DedicationsAdminPresentation` | View models and the admin dependency container | Foundation, Observation, Domain |
 | Presentation (views) | `Apps/DedicationsAdmin/Sources/Presentation`, `PreviewSupport` | SwiftUI screens, navigation and previews | Foundation, SwiftUI, CoreGraphics, AdminPresentation, Domain |
 | Composition | `Apps/DedicationsAdmin/Sources/Application` | Builds concrete dependencies, localizes error messages | Foundation, SwiftUI, AdminPresentation, Data, Domain |
-| Consumer SDK | `Sources/DedicationsKit` | Public facade, and later caching, rules and reusable views | Foundation, SwiftUI, Domain |
+| Consumer SDK | `Sources/DedicationsKit` | Public facade, REST client and caching, and later display rules and reusable views | Foundation (and FoundationNetworking on Linux), SwiftUI, Domain |
 | Test support | `Sources/DedicationsTestSupport` | In-memory repositories and cache | Foundation, Domain |
 | Repository contracts | `Sources/DedicationsRepositoryContracts` | The behavior every repository must have. Used by test targets only | Foundation, Testing, Domain |
 | Infrastructure | `Backend/`, `Scripts/`, `.github/`, `Config/` | Security rules, indexes, emulators, build and CI scripts | Not imported by Swift code |
@@ -65,7 +65,7 @@ Firebase implementations are in Data. Actor-backed implementations in Test Suppo
 
 Dependencies are passed through initializers. There is no service locator and no DI framework.
 
-`AdminCompositionRoot` configures Firebase once, creates the concrete repositories, and hands them to `AdminDependencies`. `DedicationsKitDependencies` does the same for a consumer app with a public repository and a cache. Views and view models never construct a repository. The cost is that composition roots grow with the system.
+`AdminCompositionRoot` configures Firebase once, creates the concrete repositories, and hands them to `AdminDependencies`. `DedicationsClient` does the same for a consumer app with a content source and a cache. Views and view models never construct a repository. The cost is that composition roots grow with the system.
 
 ## Navigation
 

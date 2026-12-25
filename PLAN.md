@@ -349,22 +349,24 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 5: DedicationsKit
 
 #### TASK-17 Swift package setup
-- **Status:** Partial (module exists). **Depends on:** 22.
+- **Status:** In progress: API and checks written; sample apps follow TASK-20. **Depends on:** 22.
 - **Work:** define the public API and configuration; support iOS 17 and newer, which matches the lowest version I found in your apps; add semantic versioning.
 - **Accepted when:**
   - [ ] A sample SwiftUI app and a sample UIKit app integrate it using only the public API.
-  - [ ] Adding the Kit does not add Firebase to a client app. If it does, the Kit moves to its own repository.
+  - [x] Adding the Kit does not add Firebase to a client app. If it does, the Kit moves to its own repository.
   - [ ] CI detects breaking changes to the public API.
-
+- **Note:** the public API and use are in [Docs/KIT.md](Docs/KIT.md). The root package has no dependencies, so the Kit adds no Firebase. The API check compares each pull request with its base branch.
 #### TASK-18 Fetching and caching
-- **Status:** Not started. **Depends on:** 17.
+- **Status:** In progress: criteria verified on Linux; the iOS build follows in CI. **Depends on:** 17.
 - **Accepted when:**
-  - [ ] Cached content appears at launch with no connection.
-  - [ ] A failed or invalid refresh never removes valid content.
-  - [ ] An unchanged revision downloads no dedications.
-  - [ ] Simultaneous refresh calls make one network request.
-  - [ ] Deactivating an app or unpublishing a dedication clears it from the cache after the next successful refresh.
-
+  - [x] Cached content appears at launch with no connection.
+  - [x] A failed or invalid refresh never removes valid content.
+  - [x] An unchanged revision downloads no dedications.
+  - [x] Simultaneous refresh calls make one network request.
+  - [x] Deactivating an app or unpublishing a dedication clears it from the cache after the next successful refresh.
+- **Evidence:** `DedicationsClientTests` and `FirestoreRESTSourceTests`; `make kit-integration-test` reads the seeded emulator under the real rules without signing in.
+- **Review (Opus 5.6, 25 December 2026), with TASK-17:** no critical findings. Fixed one high (one dedication in a newer format stopped all updates in released apps) and two medium (any "not found" answer cleared the cache, not only Firestore's; an updated app kept a cache without the dedications its older Kit had left out).
+- **Open:** that the live service, like the emulator, answers requests without signing in is checked on the staging project.
 #### TASK-19 Dedications engine
 - **Status:** Not started. **Depends on:** 18.
 - **Accepted when:**

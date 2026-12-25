@@ -13,7 +13,7 @@ allowed_imports() {
     Packages/DedicationsFirebase/Sources/DedicationsData)
         echo "Foundation DedicationsDomain FirebaseAuth FirebaseCore FirebaseFirestore"
         ;;
-    Sources/DedicationsKit) echo "Foundation SwiftUI DedicationsDomain" ;;
+    Sources/DedicationsKit) echo "Foundation FoundationNetworking SwiftUI DedicationsDomain" ;;
     Sources/DedicationsAdminPresentation) echo "Foundation Observation DedicationsDomain" ;;
     Sources/DedicationsTestSupport) echo "Foundation DedicationsDomain" ;;
     Sources/DedicationsRepositoryContracts) echo "Foundation Testing DedicationsDomain" ;;
