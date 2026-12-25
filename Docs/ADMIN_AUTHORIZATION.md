@@ -17,7 +17,7 @@ The UID must exactly match the Firebase Authentication user UID. The app has log
 
 ## Grant Access
 
-Repeat these steps independently in development and production:
+Repeat these steps independently in staging and production:
 
 1. In Firebase Console, open **Authentication > Users** and create an email/password user. Use an individual account, not shared credentials.
 2. Copy the generated UID.
@@ -39,6 +39,6 @@ make firebase-rules-install
 make firebase-rules-test
 ```
 
-The suite starts the Authentication and Firestore emulators and verifies authorized, non-administrator, unauthenticated, public-read, denied-write, schema-validation, ownership, atomic-publication, self-grant, logout, and revocation paths. Debug builds use the local emulators by default. Set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` in the Debug scheme only when testing a registered development Firebase project with its local `GoogleService-Info.plist`.
+The suite starts the Authentication and Firestore emulators and verifies authorized, non-administrator, unauthenticated, public-read, denied-write, schema-validation, ownership, atomic-publication, self-grant, logout, and revocation paths. Debug builds use the local emulators by default. Set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` in the Debug scheme only when testing the staging Firebase project with its local `GoogleService-Info.plist`.
 
 No production deployment is part of this task.

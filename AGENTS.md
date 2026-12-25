@@ -10,7 +10,8 @@
 - `Sources/DedicationsTestSupport/`: actor-backed repository and cache implementations for tests and previews.
 - `Backend/`: Firebase rules, indexes, and deployment documentation. Never place credentials here.
 - `Tests/`: Swift Testing targets mirroring package modules.
-- `Docs/`: architecture decisions and roadmap.
+- `Docs/`: architecture decisions.
+- `PLAN.md`: tasks, dependencies, acceptance criteria and status. Update it with every task.
 
 ## Build and Verification
 
@@ -18,7 +19,9 @@ Use the checked-in Xcode project for normal work:
 
 - `make build`: compile all Swift package modules.
 - `make test`: run package tests.
-- `make admin-build`: build the admin app for a generic iOS Simulator.
+- `make admin-build`: build the admin app for a generic iOS Simulator (`CONFIGURATION=Release` for production settings).
+- `make admin-ui-test`: run the UI tests on a Simulator and keep their screenshots.
+- `make scripts-test`: test the Firebase configuration build script.
 - `make lint`: check Swift formatting without modifying files.
 - `make format`: apply the repository's `swift-format` rules.
 - `make check`: run lint, package tests, and the admin build.
@@ -45,4 +48,4 @@ Use Swift Testing (`@Test`, `#expect`). Name tests after observable behavior, fo
 
 Commit subjects should be short and imperative, such as `Add Firestore repository adapter`. Pull requests must state scope, architectural impact, verification performed, and unresolved risks. Include screenshots for visible UI changes. Never commit `GoogleService-Info.plist`, service-account keys, or production Firebase identifiers.
 
-Never deploy Firebase configuration, enable billing, or enable paid services without explicit approval. Use the `demo-dedications-local` project for emulator work and explicit `--project development` or `--project production` flags for future live commands.
+Never deploy Firebase configuration, enable billing, or enable paid services without explicit approval. Use the `demo-dedications-local` project for emulator work and explicit `--project staging` or `--project production` flags for future live commands.

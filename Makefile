@@ -1,7 +1,9 @@
 FIREBASE_CLI ?= npm --prefix Backend/rules-tests exec --offline -- firebase
 FIREBASE_LOCAL_PROJECT ?= demo-dedications-local
+CONFIGURATION ?= Debug
+SIMULATOR ?= iPhone 17
 
-.PHONY: admin-build build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build admin-ui-test scripts-test build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -12,13 +14,26 @@ test:
 admin-build:
 	xcodebuild -project DedicationsManagement.xcodeproj \
 		-scheme DedicationsAdmin \
+		-configuration $(CONFIGURATION) \
 		-destination 'generic/platform=iOS Simulator' \
 		-derivedDataPath '$(CURDIR)/.build/DerivedData' \
 		CODE_SIGNING_ALLOWED=NO \
 		build
 
+admin-ui-test:
+	rm -rf build/ui-tests.xcresult
+	xcodebuild -project DedicationsManagement.xcodeproj \
+		-scheme DedicationsAdmin \
+		-destination 'platform=iOS Simulator,name=$(SIMULATOR)' \
+		-derivedDataPath '$(CURDIR)/.build/DerivedData' \
+		-resultBundlePath build/ui-tests.xcresult \
+		test
+
+scripts-test:
+	bash Scripts/test-copy-firebase-config.sh
+
 lint:
-	xcrun swift-format lint --recursive Sources Tests Apps
+	xcrun swift-format lint --strict --recursive Sources Tests Apps
 
 format:
 	xcrun swift-format format --in-place --recursive Sources Tests Apps

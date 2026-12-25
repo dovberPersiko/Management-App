@@ -2,7 +2,7 @@
 
 import PackageDescription
 
-let package = Package(
+var package = Package(
     name: "DedicationsManagement",
     platforms: [
         .iOS(.v17),
@@ -75,3 +75,11 @@ let package = Package(
         ),
     ]
 )
+
+// Firebase ships Apple platforms only. Linux CI runs the platform-independent modules,
+// so the Firebase adapters and their tests are left out there.
+#if os(Linux)
+    package.dependencies = []
+    package.products.removeAll { $0.name == "DedicationsData" }
+    package.targets.removeAll { ["DedicationsData", "DedicationsDataTests"].contains($0.name) }
+#endif

@@ -3,6 +3,10 @@ options:
   createIntermediateGroups: true
   developmentLanguage: en
   minimumXcodeGenVersion: 2.45.0
+configs:
+  Debug: debug
+  Staging: release
+  Release: release
 settings:
   base:
     SWIFT_STRICT_CONCURRENCY: complete
@@ -31,9 +35,39 @@ targets:
         CURRENT_PROJECT_VERSION: 1
         GENERATE_INFOPLIST_FILE: true
         MARKETING_VERSION: 0.1.0
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdmin
         PRODUCT_NAME: DedicationsAdmin
         OTHER_LDFLAGS: "$(inherited) -ObjC"
         TARGETED_DEVICE_FAMILY: "1,2"
+        # The Firebase configuration script reads files outside its declared inputs.
+        ENABLE_USER_SCRIPT_SANDBOXING: false
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdmin.staging
+          DEDICATIONS_FIREBASE_ENVIRONMENT: Staging
+        Staging:
+          PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdmin.staging
+          DEDICATIONS_FIREBASE_ENVIRONMENT: Staging
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STAGING"
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdmin
+          DEDICATIONS_FIREBASE_ENVIRONMENT: Production
+    postBuildScripts:
+      - name: Copy Firebase configuration
+        script: '"$SRCROOT/Scripts/copy-firebase-config.sh"'
+        basedOnDependencyAnalysis: false
     scheme:
       gatherCoverageData: true
+      testTargets:
+        - DedicationsAdminUITests
+  DedicationsAdminUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Apps/DedicationsAdmin/UITests
+    dependencies:
+      - target: DedicationsAdmin
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdminUITests

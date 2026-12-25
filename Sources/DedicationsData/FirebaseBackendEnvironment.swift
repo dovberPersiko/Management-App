@@ -4,4 +4,19 @@ public enum FirebaseBackendEnvironment: Equatable, Sendable {
     case configuredProject
     /// Uses local Authentication and Firestore emulators.
     case emulators(host: String = "127.0.0.1", authPort: Int = 9099, firestorePort: Int = 8080)
+
+    /// Selects the backend for a build. Only Debug builds use the emulators, and only they
+    /// can be switched to their bundled configuration, which is always the staging one.
+    public static func resolve(
+        buildKind: AdminBuildKind,
+        processEnvironment: [String: String]
+    ) -> FirebaseBackendEnvironment {
+        switch buildKind {
+        case .debug:
+            processEnvironment["DEDICATIONS_USE_CONFIGURED_FIREBASE"] == "1"
+                ? .configuredProject : .emulators()
+        case .staging, .production:
+            .configuredProject
+        }
+    }
 }

@@ -20,13 +20,17 @@ Login is required for live project management, not for the local `demo-` emulato
 
 ## Environment Matrix
 
-| Environment | Project selection | Apple configuration | Permitted use |
+| Environment | Xcode configuration | Firebase project | Apple configuration file |
 | --- | --- | --- | --- |
-| Local | `demo-dedications-local` | Emulator wiring only | Development and automated tests |
-| Development | `.firebaserc` alias `development` | Development plist for each registered bundle ID | Approved integration testing |
-| Production | `.firebaserc` alias `production` | Production plist for each registered bundle ID | Explicitly approved releases and deployments only |
+| Local | `Debug` | `demo-dedications-local` emulators | none needed |
+| Staging | `Staging` | `.firebaserc` alias `staging` | `Config/Firebase/Staging/GoogleService-Info.plist` |
+| Production | `Release` | `.firebaserc` alias `production` | `Config/Firebase/Production/GoogleService-Info.plist` |
 
-Development and production must never share a Firebase project, Auth tenant, Firestore database, or Apple configuration plist.
+Staging and production must never share a Firebase project, Auth tenant, Firestore database, or Apple configuration plist.
+
+A build phase (`Scripts/copy-firebase-config.sh`) bundles exactly one file. `Debug` and `Staging` read only the `Staging` folder, and the build fails if that file names the production project, or if neither `.firebaserc` nor the production plist says which project that is. A `Debug` build can be pointed at staging with `DEDICATIONS_USE_CONFIGURED_FIREBASE=1`; it cannot reach production. Signed `Staging` and `Release` builds fail when their file is missing. The plists are ignored by Git.
+
+The admin app's bundle identifier is `com.example.DedicationsAdmin` in `Release` and `com.example.DedicationsAdmin.staging` in `Debug` and `Staging`. Both are placeholders.
 
 ## Local Emulator Suite
 
@@ -60,15 +64,15 @@ Auth.auth().useEmulator(withHost: "127.0.0.1", port: 9099)
 Firestore.firestore().useEmulator(withHost: "127.0.0.1", port: 8080)
 ```
 
-To test a Debug build against a registered development Firebase project, add its untracked `GoogleService-Info.plist` and set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` in the scheme environment. Release builds always require configured Firebase project credentials.
+To test a Debug build against the staging Firebase project, put its untracked `GoogleService-Info.plist` in `Config/Firebase/Staging/` and set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` in the scheme environment. Release builds always require configured Firebase project credentials.
 
 These addresses work for the iOS Simulator. Physical devices require the Mac's LAN address and an intentionally exposed emulator host; do not expose emulator ports on an untrusted network.
 
-## Create Development and Production Projects
+## Create Staging and Production Projects
 
-Perform these steps manually in the Firebase console twice, once for development and once for production:
+Perform these steps manually in the Firebase console twice, once for staging and once for production:
 
-1. Create two distinct Firebase projects with unmistakable names, such as `dedications-development` and `dedications-production`.
+1. Create two distinct Firebase projects with unmistakable names, such as `dedications-staging` and `dedications-production`.
 2. Keep both projects on the no-cost plan. Decline Google Analytics unless it is separately required and approved.
 3. Open **Databases & Storage > Firestore**, create the `(default)` database in Native mode, and select **Production mode** so access starts deny-all.
 4. Choose the database location deliberately. The location affects latency and cannot be casually changed later; use the same approved region strategy in both environments.
@@ -84,13 +88,13 @@ Copy the example and replace both placeholders with actual Firebase project IDs:
 ```sh
 cp .firebaserc.example .firebaserc
 firebase projects:list
-firebase use development
+firebase use staging
 ```
 
-The local `.firebaserc` is ignored. Its aliases must remain exactly `development` and `production`. Prefer explicit project flags for any live command:
+The local `.firebaserc` is ignored. Its aliases must remain exactly `staging` and `production`. Prefer explicit project flags for any live command:
 
 ```sh
-firebase deploy --only firestore --project development
+firebase deploy --only firestore --project staging
 ```
 
 That command is documented for future use; do not run it until rules tests exist and deployment is approved. A production deployment would use `--project production` and requires separate explicit approval.
@@ -104,7 +108,7 @@ Register every bundle identifier separately in both Firebase projects:
 3. Register the admin app in each environment after replacing the placeholder `com.example.DedicationsAdmin` bundle identifier.
 4. Register each consumer iOS application in each environment using its published bundle identifier.
 5. Download the distinct `GoogleService-Info.plist` for every app/environment pair.
-6. Store plists outside Git and add only the correct environment's file to the relevant local Xcode configuration and target. Never copy a production plist into a development build.
+6. Store plists outside Git, in the folder of their environment under `Config/Firebase/` for the admin app. Never copy a production plist into the staging folder.
 7. The package pins Firebase Apple SDK `12.5.0` and links only Core, Authentication, and Firestore into `DedicationsData`.
 
 No Apple applications were registered during this task because project access and final bundle identifiers were unavailable.
