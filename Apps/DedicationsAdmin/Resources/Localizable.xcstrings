@@ -1538,21 +1538,21 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Ended %@" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסתיים: %@" } }
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסתיימה: %@" } }
       }
     },
     "dedications.endsAt %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Shown until %@" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "מוצג עד %@" } }
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מוצגת עד %@" } }
       }
     },
     "dedications.startsAt %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Shown from %@" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "יוצג מ-%@" } }
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תוצג החל מ-%@" } }
       }
     },
     "repository.error.forbidden" : {

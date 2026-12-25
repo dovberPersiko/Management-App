@@ -385,6 +385,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [x] An open app updates at the next start or end time without a refresh.
   - [ ] The editor always shows which time zone its dates use.
 - **Evidence:** `DedicationsEngineTests` (boundaries, the four 2026 changes, and a followed selection on a manual clock) and `DedicationTimingTests`. The editor shows a time zone, which can be changed, and the list says when a published dedication starts or ended.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a suggested start kept the current seconds, which the picker does not show; the test of an open screen did not prove that the dedication appears at its start.
 
 #### TASK-20 SwiftUI components
 - **Status:** Not started. **Depends on:** 19, 21.

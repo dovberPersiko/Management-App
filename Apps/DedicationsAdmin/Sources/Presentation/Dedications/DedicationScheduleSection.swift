@@ -73,12 +73,14 @@ struct DedicationScheduleSection: View {
         }
     }
 
-    /// Now for a start, and a month after the start for an end.
+    /// The current minute for a start, and a month after the start for an end. The pickers do
+    /// not show seconds, so there are none.
     private func suggestedDate(_ path: DatePath) -> Date {
+        let minute = Calendar.current.dateInterval(of: .minute, for: .now)?.start ?? .now
         guard path == \.endDate else {
-            return .now
+            return minute
         }
-        let start = viewModel.form.startDate ?? .now
+        let start = viewModel.form.startDate ?? minute
         return Calendar.current.date(byAdding: .month, value: 1, to: start) ?? start
     }
 }

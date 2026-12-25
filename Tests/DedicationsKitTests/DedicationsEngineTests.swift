@@ -153,7 +153,7 @@ struct DedicationsEngineTests {
     func anOpenScreenFollowsStartsAndEnds() async throws {
         let cache = MemoryDedicationsCache()
         let applicationID = try ApplicationID("app")
-        let start = now.addingTimeInterval(7200)
+        let start = now.addingTimeInterval(600)
         let end = start.addingTimeInterval(60)
         try await cache.store(
             content([dedication("timed", start: start, end: end)]), applicationId: applicationID)
@@ -165,22 +165,17 @@ struct DedicationsEngineTests {
             minimumRefreshInterval: .zero,
             language: try LanguageIdentifier("he"),
             currentDate: { clock.now() },
-            pause: { try await clock.pause($0) }
+            pause: { await clock.pause($0) }
         )
-        let selections = await client.selections(for: .dedicationsScreen)
-        var seen: [Bool] = []
+        var selections = await client.selections(for: .dedicationsScreen).makeAsyncIterator()
 
-        // Without waiting for each in turn, the newest alone is kept.
-        for await selection in selections {
-            seen.append(selection.isEmpty)
-            if selection.nextChange == nil {
-                break
-            }
-        }
-
-        #expect(seen.last == true)
-        #expect(clock.now() >= end)
-        #expect(clock.now() < end.addingTimeInterval(1))
+        #expect(await selections.next()?.isEmpty == true)
+        await clock.finishPause()
+        #expect(clock.now() == start)
+        #expect(await selections.next()?.regular.map(\.id.value) == ["timed"])
+        await clock.finishPause()
+        #expect(clock.now() == end)
+        #expect(await selections.next()?.isEmpty == true)
     }
 
     @Test(
