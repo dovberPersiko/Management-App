@@ -1,4 +1,5 @@
 import DedicationsDomain
+import DedicationsKit
 import DedicationsRepositoryContracts
 @preconcurrency import FirebaseAuth
 @preconcurrency import FirebaseCore
@@ -671,6 +672,106 @@ struct FirebaseRepositoriesIntegrationTests {
         await #expect(throws: RepositoryError.self) {
             try await FirebaseApplicationsRepository().applications()
         }
+    }
+
+    /// The two demonstration applications, from what the administrator writes to what each
+    /// client app shows.
+    @Test
+    func whatTheAdministratorPublishesReachesTheClientApps() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let english = try LanguageIdentifier("en")
+        let hebrew = try LanguageIdentifier("he")
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        let prayers = try makeDemoApplication(
+            "demo-prayers", name: "Demo Prayers", languages: [english, hebrew])
+        let community = try makeDemoApplication(
+            "hebrew-community", name: "Hebrew Community", languages: [hebrew])
+        try await applications.create(prayers)
+        try await applications.create(community)
+        let forPrayers = try await records.publish(
+            try await records.create(
+                makeContent(), id: DedicationID("for-prayers"), applicationId: prayers.id
+            ).reference)
+        let forCommunity = try await records.publish(
+            try await records.create(
+                makeHebrewContent(name: "שרה כהן"), id: DedicationID("for-community"),
+                applicationId: community.id
+            ).reference)
+
+        let prayersInEnglish = try makeClient(prayers.id, language: english)
+        let prayersInHebrew = try makeClient(prayers.id, language: hebrew)
+        // A reader of English in an application that has only Hebrew.
+        let communityClient = try makeClient(community.id, language: english)
+
+        var shown = try await texts(of: prayersInEnglish)
+        #expect(shown.map(\.name) == ["Example Person"])
+        #expect(shown.map(\.typeTitle) == ["Memorial"])
+        #expect(try await texts(of: prayersInHebrew).map(\.name) == ["ישראל ישראלי"])
+        shown = try await texts(of: communityClient)
+        #expect(shown.map(\.name) == ["שרה כהן"])
+        #expect(shown.map(\.language) == [hebrew])
+
+        // A saved draft is not shown until it is published.
+        let edited = try await records.updateDraft(
+            makeContent(name: "Edited Person"), of: forPrayers.reference)
+        #expect(try await texts(of: prayersInEnglish).map(\.name) == ["Example Person"])
+        _ = try await records.publish(edited.reference)
+        #expect(try await texts(of: prayersInEnglish).map(\.name) == ["Edited Person"])
+
+        _ = try await records.unpublish(forCommunity.reference)
+        #expect(try await texts(of: communityClient).isEmpty)
+        #expect(try await texts(of: prayersInEnglish).count == 1)
+    }
+
+    private func makeDemoApplication(
+        _ id: String, name: String, languages: [LanguageIdentifier]
+    ) throws -> Application {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        return try Application(
+            id: ApplicationID(id),
+            name: name,
+            bundleIdentifier: "com.example.\(id)",
+            supportedLanguages: languages,
+            defaultLanguage: languages[0],
+            isActive: true,
+            createdAt: date,
+            updatedAt: date
+        )
+    }
+
+    private func makeHebrewContent(name: String) throws -> DedicationContent {
+        try DedicationContent(
+            typeId: DedicationTypeID("memorial"),
+            translations: [
+                LanguageIdentifier("he"): DedicationTranslation(title: "לעילוי נשמת", name: name)
+            ],
+            isFeatured: false,
+            placements: [.dedicationsScreen],
+            schedule: .permanent
+        )
+    }
+
+    /// A client app as it ships: DedicationsKit, which does not sign in.
+    private func makeClient(
+        _ applicationID: ApplicationID, language: LanguageIdentifier
+    ) throws -> DedicationsClient {
+        DedicationsClient(
+            configuration: DedicationsConfiguration(
+                projectID: Self.projectID,
+                applicationID: applicationID,
+                language: language,
+                server: .emulator(host: "127.0.0.1", port: 8080),
+                caching: .memory
+            ))
+    }
+
+    /// Refreshes, and returns what the dedications screen shows.
+    private func texts(of client: DedicationsClient) async throws -> [DedicationText] {
+        try await client.refresh(force: true)
+        let selection = await client.selection(for: .dedicationsScreen)
+        return (selection.featured + selection.regular).map(\.text)
     }
 
     private func signInAdministrator() async throws -> FirebaseAuthenticationRepository {

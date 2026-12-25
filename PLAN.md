@@ -418,6 +418,9 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] Every item in your unit, integration, rules and UI lists maps to a passing test or a recorded manual check.
   - [ ] Both demonstration apps show the correct content from admin edit to client display.
   - [ ] You have run the checklist on a real iPhone against staging, including VoiceOver.
+- **Done so far:** [Testing](Docs/TESTING.md) maps every item of your lists to its tests and holds the checklist for the iPhone. New UI tests cover correcting a refused application, renaming one, the accessibility audit of the main screens, and writing in Hebrew at the largest text size in Dark Mode. A new integration test publishes from the administrator's repositories to both demonstration applications and reads the result through DedicationsKit.
+- **Still open:** tests for the shared dedications of TASK-23, and the run on an iPhone.
+- **Review (Opus 5.6, 25 December 2026):** no significant findings. Two inexact lines in the testing guide were corrected.
 
 #### TASK-25 Deployment and documentation
 - **Status:** Partial. The guides are written; the rehearsals need staging. **Depends on:** 24.

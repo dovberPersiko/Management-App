@@ -54,4 +54,4 @@ The administration app includes authenticated and unauthenticated roots, applica
 
 ## Configuration
 
-Firebase is isolated to `DedicationsData`; Domain and Presentation remain vendor-independent. Keep `GoogleService-Info.plist`, service-account keys, and CLI tokens out of version control. Copy `.firebaserc.example` to `.firebaserc` locally and replace the staging and production placeholders. Follow [Administrator Authorization](Docs/ADMIN_AUTHORIZATION.md) to grant or revoke access without exposing privileged credentials. Deployment, backup, rollback and releases are in [Operations](Docs/OPERATIONS.md).
+Firebase is isolated to `DedicationsData`; Domain and Presentation remain vendor-independent. Keep `GoogleService-Info.plist`, service-account keys, and CLI tokens out of version control. Copy `.firebaserc.example` to `.firebaserc` locally and replace the staging and production placeholders. Follow [Administrator Authorization](Docs/ADMIN_AUTHORIZATION.md) to grant or revoke access without exposing privileged credentials. Deployment, backup, rollback and releases are in [Operations](Docs/OPERATIONS.md), and what is tested where in [Testing](Docs/TESTING.md).

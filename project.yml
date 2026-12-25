@@ -157,6 +157,8 @@ targets:
       - package: DedicationsManagement
         product: DedicationsDomain
       - package: DedicationsManagement
+        product: DedicationsKit
+      - package: DedicationsManagement
         product: DedicationsRepositoryContracts
       - package: Firebase
         product: FirebaseAuth
