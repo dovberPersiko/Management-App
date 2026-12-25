@@ -14,6 +14,8 @@ settings:
 packages:
   DedicationsManagement:
     path: .
+  DedicationsFirebase:
+    path: Packages/DedicationsFirebase
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk.git
     exactVersion: 12.5.0
@@ -29,7 +31,7 @@ targets:
     dependencies:
       - package: DedicationsManagement
         product: DedicationsAdminPresentation
-      - package: DedicationsManagement
+      - package: DedicationsFirebase
         product: DedicationsData
       - package: DedicationsManagement
         product: DedicationsDomain
@@ -92,10 +94,10 @@ targets:
     platform: iOS
     deploymentTarget: "26.0"
     sources:
-      - path: Tests/DedicationsDataTests/FirebaseRepositoriesIntegrationTests.swift
+      - path: Packages/DedicationsFirebase/Tests/DedicationsDataTests/FirebaseRepositoriesIntegrationTests.swift
     dependencies:
       - target: FirebaseTestHost
-      - package: DedicationsManagement
+      - package: DedicationsFirebase
         product: DedicationsData
       - package: DedicationsManagement
         product: DedicationsDomain

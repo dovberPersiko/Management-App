@@ -2,7 +2,9 @@
 
 import PackageDescription
 
-var package = Package(
+// This package has no external dependencies, so apps that add it for DedicationsKit download
+// nothing else. Firebase belongs to Packages/DedicationsFirebase.
+let package = Package(
     name: "DedicationsManagement",
     platforms: [
         .iOS(.v17),
@@ -10,7 +12,6 @@ var package = Package(
     ],
     products: [
         .library(name: "DedicationsDomain", targets: ["DedicationsDomain"]),
-        .library(name: "DedicationsData", targets: ["DedicationsData"]),
         .library(name: "DedicationsKit", targets: ["DedicationsKit"]),
         .library(
             name: "DedicationsAdminPresentation",
@@ -18,23 +19,8 @@ var package = Package(
         ),
         .library(name: "DedicationsTestSupport", targets: ["DedicationsTestSupport"]),
     ],
-    dependencies: [
-        .package(
-            url: "https://github.com/firebase/firebase-ios-sdk.git",
-            exact: "12.5.0"
-        )
-    ],
     targets: [
         .target(name: "DedicationsDomain"),
-        .target(
-            name: "DedicationsData",
-            dependencies: [
-                "DedicationsDomain",
-                .product(name: "FirebaseAuth", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseFirestore", package: "firebase-ios-sdk"),
-            ]
-        ),
         .target(
             name: "DedicationsKit",
             dependencies: ["DedicationsDomain"]
@@ -52,16 +38,6 @@ var package = Package(
             dependencies: ["DedicationsDomain", "DedicationsTestSupport"]
         ),
         .testTarget(
-            name: "DedicationsDataTests",
-            dependencies: [
-                "DedicationsData",
-                "DedicationsDomain",
-                .product(name: "FirebaseAuth", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseCore", package: "firebase-ios-sdk"),
-                .product(name: "FirebaseFirestore", package: "firebase-ios-sdk"),
-            ]
-        ),
-        .testTarget(
             name: "DedicationsKitTests",
             dependencies: ["DedicationsDomain", "DedicationsKit", "DedicationsTestSupport"]
         ),
@@ -75,11 +51,3 @@ var package = Package(
         ),
     ]
 )
-
-// Firebase ships Apple platforms only. Linux CI runs the platform-independent modules,
-// so the Firebase adapters and their tests are left out there.
-#if os(Linux)
-    package.dependencies = []
-    package.products.removeAll { $0.name == "DedicationsData" }
-    package.targets.removeAll { ["DedicationsData", "DedicationsDataTests"].contains($0.name) }
-#endif

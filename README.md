@@ -18,8 +18,9 @@ See [Architecture](Docs/ARCHITECTURE.md) for dependency rules and trade-offs, an
 
 ```text
 Apps/DedicationsAdmin/    SwiftUI app and MVVM presentation
-Sources/                  Domain, Data, presentation, SDK, and test-support targets
-Tests/                    Swift Testing targets for each package module
+Sources/                  Domain, presentation, SDK, and test-support targets
+Tests/                    Swift Testing targets for the root package
+Packages/                 DedicationsFirebase: the Firebase data layer and its tests
 Backend/                  Firestore rules, indexes, and Firebase guidance
 Docs/                     Architecture decisions
 ```
