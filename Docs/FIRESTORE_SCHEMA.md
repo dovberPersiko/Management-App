@@ -96,7 +96,7 @@ Status moves as in `PublicationStatus`: draft to published or archived; publishe
 | `localizedTitles` | map | Language to title, at least one |
 | `sortOrder` | integer | |
 | `isActive` | boolean | Only an active type can gain a reference |
-| `archivedAt` | timestamp | Optional. Hidden from administrator lists; implies `isActive: false` |
+| `archivedAt` | timestamp | Set when the type is archived, which the administrator list shows; implies `isActive: false` |
 | `referenceCount` | integer | Records whose draft or published version uses the type, each counted once |
 | `lastReference` | map | `appId`, `dedicationId` of the record that justified the last count change |
 | `createdAt`, `updatedAt` | timestamp | A count change leaves them alone |

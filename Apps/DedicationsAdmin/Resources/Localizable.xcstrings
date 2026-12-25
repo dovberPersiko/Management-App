@@ -1,6 +1,167 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "types.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת סוג" } }
+      }
+    },
+    "types.addDefaults" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Default Types" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת סוגי ברירת המחדל" } }
+      }
+    },
+    "types.archive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Archive" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העברה לארכיון" } }
+      }
+    },
+    "types.archived" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Archived" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בארכיון" } }
+      }
+    },
+    "types.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מחיקה" } }
+      }
+    },
+    "types.delete.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מחיקת הסוג" } }
+      }
+    },
+    "types.delete.confirmTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete this type?" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "למחוק את הסוג?" } }
+      }
+    },
+    "types.editor.active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Offer for new dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "להציע בהקדשות חדשות" } }
+      }
+    },
+    "types.editor.edit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit Type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "עריכת סוג" } }
+      }
+    },
+    "types.editor.new.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוג חדש" } }
+      }
+    },
+    "types.editor.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Title" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כותרת" } }
+      }
+    },
+    "types.editor.titles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Titles" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כותרות" } }
+      }
+    },
+    "types.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add the default types, or create your own." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אפשר להוסיף את סוגי ברירת המחדל או ליצור סוג חדש." } }
+      }
+    },
+    "types.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No dedication types" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין סוגי הקדשות" } }
+      }
+    },
+    "types.error.changedElsewhere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The list changed on another device. Try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הרשימה השתנתה במכשיר אחר. נסו שוב." } }
+      }
+    },
+    "types.error.duplicateLanguage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "That language already has a title." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כבר יש כותרת בשפה הזאת." } }
+      }
+    },
+    "types.error.inUse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications use this type. Archive it instead." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יש הקדשות מהסוג הזה. אפשר להעביר אותו לארכיון." } }
+      }
+    },
+    "types.error.invalidFields" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check the titles and try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בדקו את הכותרות ונסו שוב." } }
+      }
+    },
+    "types.error.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This type no longer exists." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסוג כבר לא קיים." } }
+      }
+    },
+    "types.error.titleRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a title in at least one language." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו כותרת בשפה אחת לפחות." } }
+      }
+    },
+    "types.error.tooManyLanguages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A type can have titles in at most five languages." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לסוג יכולות להיות כותרות בחמש שפות לכל היותר." } }
+      }
+    },
+    "types.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading types…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "טוען סוגים…" } }
+      }
+    },
+    "types.restore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שחזור" } }
+      }
+    },
     "application.editor.presentation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -839,20 +1000,6 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Types" } },
         "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגים" } }
-      }
-    },
-    "types.placeholder.description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication type management will be implemented in a later task." } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "ניהול סוגי הקדשות ייושם במשימה עתידית." } }
-      }
-    },
-    "types.placeholder.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication Types" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגי הקדשות" } }
       }
     },
     "types.title" : {

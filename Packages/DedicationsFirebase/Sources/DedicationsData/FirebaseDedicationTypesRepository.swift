@@ -50,9 +50,13 @@ public final class FirebaseDedicationTypesRepository: DedicationTypesObserving, 
                 let snapshot = try transaction.getDocument(reference)
                 var data = FirestoreDocumentData.dedicationType(dedicationType)
                 data["updatedAt"] = FieldValue.serverTimestamp()
+                // The archive date is set once, and cleared when the type becomes active.
+                let isArchived = snapshot.data()?["archivedAt"] != nil
+                if !dedicationType.isActive, !isArchived {
+                    data["archivedAt"] = FieldValue.serverTimestamp()
+                }
                 if snapshot.exists {
-                    // An active type is no longer archived.
-                    if dedicationType.isActive, snapshot.data()?["archivedAt"] != nil {
+                    if dedicationType.isActive, isArchived {
                         data["archivedAt"] = FieldValue.delete()
                     }
                     transaction.updateData(data, forDocument: reference)
@@ -89,6 +93,68 @@ public final class FirebaseDedicationTypesRepository: DedicationTypesObserving, 
                 }
                 transaction.deleteDocument(reference)
                 transaction.deleteDocument(firestore.publishedTypeCollection.document(id.value))
+                transaction.setData(
+                    FirestoreDocumentData.publishedCatalog(),
+                    forDocument: firestore.publishedCatalogDocument
+                )
+            }
+        }
+    }
+
+    /// Moves a type, writing only positions, the public copies and the catalog revision.
+    public func moveDedicationType(
+        id: DedicationTypeID,
+        after anchor: DedicationTypeID?
+    ) async throws {
+        let types = try await dedicationTypes()
+        for required in [id, anchor].compactMap(\.self)
+        where !types.contains(where: { $0.id == required }) {
+            throw RepositoryError.notFound(resource: .dedicationType, id: required.value)
+        }
+        let changes = DisplayOrder.positions(
+            moving: id,
+            after: anchor,
+            in: types.map { (id: $0.id, position: $0.sortOrder) }
+        )
+        guard !changes.isEmpty else {
+            return
+        }
+        let previous = Dictionary(uniqueKeysWithValues: types.map { ($0.id, $0.sortOrder) })
+        try await FirestoreRepositorySupport.perform {
+            let firestore = self.firestore
+            try await firestore.performTransaction { transaction in
+                var moved: [(DedicationType, Int)] = []
+                for (changed, position) in changes {
+                    let snapshot = try transaction.getDocument(
+                        firestore.dedicationTypeDocument(changed))
+                    guard snapshot.exists else {
+                        throw RepositoryError.notFound(
+                            resource: .dedicationType, id: changed.value)
+                    }
+                    let stored = try Self.dedicationType(from: snapshot)
+                    // Another device reordered the list meanwhile.
+                    guard stored.sortOrder == previous[changed] else {
+                        throw RepositoryError.conflict(
+                            resource: .dedicationType, id: changed.value)
+                    }
+                    moved.append((stored, position))
+                }
+                for (stored, position) in moved {
+                    let type = try DedicationType(
+                        id: stored.id,
+                        localizedTitles: stored.localizedTitles,
+                        sortOrder: position,
+                        isActive: stored.isActive
+                    )
+                    transaction.updateData(
+                        ["sortOrder": position, "updatedAt": FieldValue.serverTimestamp()],
+                        forDocument: firestore.dedicationTypeDocument(type.id)
+                    )
+                    transaction.setData(
+                        FirestoreDocumentData.publishedDedicationType(type),
+                        forDocument: firestore.publishedTypeCollection.document(type.id.value)
+                    )
+                }
                 transaction.setData(
                     FirestoreDocumentData.publishedCatalog(),
                     forDocument: firestore.publishedCatalogDocument

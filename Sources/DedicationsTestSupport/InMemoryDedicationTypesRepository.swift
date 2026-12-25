@@ -47,6 +47,33 @@ public actor InMemoryDedicationTypesRepository: DedicationTypesObserving {
         observers.send(orderedTypes(), to: true)
     }
 
+    /// Moves a type within the list.
+    public func moveDedicationType(
+        id: DedicationTypeID,
+        after anchor: DedicationTypeID?
+    ) async throws {
+        for required in [id, anchor].compactMap(\.self) where storage[required] == nil {
+            throw RepositoryError.notFound(resource: .dedicationType, id: required.value)
+        }
+        let changes = DisplayOrder.positions(
+            moving: id,
+            after: anchor,
+            in: orderedTypes().map { (id: $0.id, position: $0.sortOrder) }
+        )
+        for (changed, position) in changes {
+            guard let type = storage[changed] else {
+                continue
+            }
+            storage[changed] = try DedicationType(
+                id: type.id,
+                localizedTitles: type.localizedTitles,
+                sortOrder: position,
+                isActive: type.isActive
+            )
+        }
+        observers.send(orderedTypes(), to: true)
+    }
+
     /// Emits the types now and after each change.
     public func dedicationTypeChanges() -> AsyncThrowingStream<[DedicationType], any Error> {
         let (stream, continuation) = AsyncThrowingStream<[DedicationType], any Error>
