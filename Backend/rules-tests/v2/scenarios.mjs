@@ -40,17 +40,35 @@ function publicRecord(data) {
   return { ...data.published, schemaVersion: 2, sortOrder: data.sortOrder, publishedAt: fixedDate };
 }
 
+export const presentation = { showsTypeTitle: true, showsDescription: true };
+export const bundleIdentifier = "com.example.app-one";
+
 export async function seed(database, records) {
   await database.doc(`admins/${administratorId}`).set({ role: "administrator", isActive: true });
+  const shared = { supportedLanguages: languages, defaultLanguage: "en", presentation };
   await database.doc(`apps/${appId}`).set({
-    defaultLanguage: "en",
-    supportedLanguages: languages,
+    ...shared,
+    name: "App one",
+    bundleIdentifier,
+    isActive: true,
     dedicationCount: Object.keys(records).length,
+    createdAt: fixedDate,
+    updatedAt: fixedDate,
   });
-  await database.doc(`publishedApps/${appId}`).set({ revision: fixedDate });
-  for (const typeId of ["memorial", "merit", "success"]) {
-    await database.doc(`dedicationTypes/${typeId}`).set({ referenceCount: 10, isActive: true });
+  await database.doc(`bundleIdentifiers/${bundleIdentifier}`).set({ appId });
+  await database.doc(`publishedApps/${appId}`).set({ ...shared, schemaVersion: 2, revision: fixedDate });
+  for (const [sortOrder, typeId] of ["memorial", "merit", "success"].entries()) {
+    const title = { localizedTitles: { en: typeId, he: "סוג" }, sortOrder };
+    await database.doc(`dedicationTypes/${typeId}`).set({
+      ...title,
+      isActive: true,
+      referenceCount: 10,
+      createdAt: fixedDate,
+      updatedAt: fixedDate,
+    });
+    await database.doc(`publishedDedicationTypes/${typeId}`).set({ ...title, schemaVersion: 2 });
   }
+  await database.doc("publishedCatalog/current").set({ schemaVersion: 2, revision: fixedDate });
   for (const [id, data] of Object.entries(records)) {
     await database.doc(`apps/${appId}/dedications/${id}`).set(data);
     if (data.status === "published" && !data.deletedAt) {
@@ -212,4 +230,4 @@ export function rebalance(size) {
   };
 }
 
-export { content, record, transaction };
+export { content, fixedDate, languages, publicRecord, record, transaction };

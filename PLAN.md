@@ -219,13 +219,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** three important findings, all fixed: a preview repository no longer compiled, a new integration test would not compile, and `grant` would have trusted an account a stranger registered first. Also fixed: a failed sign-in over an open session, and the administrator list stopping at 100.
 
 #### TASK-08 Security rules
-- **Status:** Partial. **Depends on:** 06, 07.
+- **Status:** In progress: waits for the staging project. **Depends on:** 06, 07.
 - **Work:** implement V2 rules and close every gap in section 2.
 - **Accepted when:**
-  - [ ] Each gap in section 2 has a test that is denied.
-  - [ ] Every collection is tested as anonymous, non-administrator, administrator and revoked administrator.
-  - [ ] Draft, archived and deleted content cannot be read publicly.
+  - [x] Each gap in section 2 has a test that is denied.
+  - [x] Every collection is tested as anonymous, non-administrator, administrator and revoked administrator.
+  - [x] Draft, archived and deleted content cannot be read publicly.
   - [ ] The rules also pass on staging, where limits are enforced for real.
+- **Not active yet:** `firebase.json` loads the V1 rules until TASK-09 moves the data layer to V2 and switches the file.
 
 #### TASK-09 Firebase data layer
 - **Status:** Partial. **Depends on:** 08.

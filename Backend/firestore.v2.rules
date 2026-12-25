@@ -1,15 +1,17 @@
 rules_version = '2';
 
-// Prototype of the Schema V2 dedication transactions, written to measure them against the
-// Security Rules limits (TASK-06). It is never deployed. TASK-08 writes the real rules.
+// Schema V2, documented in Docs/FIRESTORE_SCHEMA_V2.md. It replaces firestore.rules when the
+// client moves to V2 (TASK-09); firebase.json still points at V1.
+//
+// Every private change that affects the public side is written in one transaction, and the rules
+// compare the two. Counters move only with the document that justifies them.
+//
+// A write may evaluate at most 1,000 expressions, so the dedication functions are kept flat.
+// `make firebase-measure-schema` shows how much room is left. The `/* padding */` comments mark
+// where that measurement adds its load.
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // measure.mjs replaces this body to find how much headroom each transaction has left.
-    function padding() {
-      return true;
-    }
-
     function isActiveAdministrator() {
       let grant = get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
       return request.auth != null && grant.role == "administrator" && grant.isActive == true;
@@ -17,6 +19,36 @@ service cloud.firestore {
 
     function hasExactFields(data, required, optional) {
       return data.keys().hasAll(required) && data.keys().hasOnly(required.concat(optional));
+    }
+
+    function hasCreateAudit(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function isLanguageTag(value) {
+      return value is string
+        && value.size() <= 35
+        && value.matches('^(([a-z]{2,3}(-[a-z]{3}){0,3}|[a-z]{4,8})(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*(-[0-9a-wy-z](-[a-z0-9]{2,8})+)*(-x(-[a-z0-9]{1,8})+)?|x(-[a-z0-9]{1,8})+|en-GB-oed|i-ami|i-bnn|i-default|i-enochian|i-hak|i-klingon|i-lux|i-mingo|i-navajo|i-pwn|i-tao|i-tay|i-tsu|sgn-BE-FR|sgn-BE-NL|sgn-CH-DE)$');
+    }
+
+    function isLanguageAt(languages, index) {
+      return languages.size() <= index || isLanguageTag(languages[index]);
+    }
+
+    function isLanguageList(languages) {
+      return languages is list
+        && languages.size() > 0
+        && languages.size() <= 5
+        && languages.toSet().size() == languages.size()
+        && isLanguageAt(languages, 0)
+        && isLanguageAt(languages, 1)
+        && isLanguageAt(languages, 2)
+        && isLanguageAt(languages, 3)
+        && isLanguageAt(languages, 4);
     }
 
     // Every translation costs about the same, so the functions below are kept as flat as possible:
@@ -191,18 +223,146 @@ service cloud.firestore {
           && (data.published != previous.published || data.sortOrder != previous.sortOrder));
     }
 
+    // Applications
+
+    function isPresentation(presentation) {
+      return hasExactFields(presentation, ["showsTypeTitle", "showsDescription"], ["featuredLimit"])
+        && presentation.showsTypeTitle is bool
+        && presentation.showsDescription is bool
+        && (!("featuredLimit" in presentation)
+          || (presentation.featuredLimit is int
+            && presentation.featuredLimit >= 1
+            && presentation.featuredLimit <= 20));
+    }
+
+    function isApplication(data) {
+      return hasExactFields(
+          data,
+          ["name", "bundleIdentifier", "supportedLanguages", "defaultLanguage", "isActive",
+            "presentation", "dedicationCount", "createdAt", "updatedAt"],
+          ["lastDedication"]
+        )
+        && data.name is string
+        && isText(data.name, 200)
+        && data.bundleIdentifier is string
+        && data.bundleIdentifier.size() <= 255
+        && data.bundleIdentifier.matches(
+          '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?([.][A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'
+        )
+        && isLanguageList(data.supportedLanguages)
+        && data.defaultLanguage in data.supportedLanguages
+        && data.isActive is bool
+        && isPresentation(data.presentation)
+        && data.dedicationCount is int;
+    }
+
+    function holdsReservation(appId, bundleIdentifier) {
+      return getAfter(/databases/$(database)/documents/bundleIdentifiers/$(bundleIdentifier.lower()))
+        .data.appId == appId;
+    }
+
+    // An active application has a public document that matches it, an inactive one has none.
+    function applicationPublicationMatches(appId, data) {
+      let path = /databases/$(database)/documents/publishedApps/$(appId);
+      return data.isActive
+        ? getAfter(path).data.revision == request.time
+          && getAfter(path).data.supportedLanguages == data.supportedLanguages
+          && getAfter(path).data.defaultLanguage == data.defaultLanguage
+          && getAfter(path).data.presentation == data.presentation
+        : !existsAfter(path);
+    }
+
+    function isApplicationEdit(appId) {
+      let data = request.resource.data;
+      let previous = resource.data;
+      return isApplication(data)
+        && data.createdAt == previous.createdAt
+        && data.updatedAt == request.time
+        && data.dedicationCount == previous.dedicationCount
+        && data.get("lastDedication", "") == previous.get("lastDedication", "")
+        && (previous.dedicationCount == 0 || data.defaultLanguage == previous.defaultLanguage)
+        && (data.bundleIdentifier == previous.bundleIdentifier
+          || (holdsReservation(appId, data.bundleIdentifier)
+            && (data.bundleIdentifier.lower() == previous.bundleIdentifier.lower()
+              || !existsAfter(/databases/$(database)/documents/bundleIdentifiers/$(previous.bundleIdentifier.lower())))))
+        && applicationPublicationMatches(appId, data);
+    }
+
+    // Dedication types
+
+    function isTitleAt(titles, languages, index) {
+      return languages.size() <= index
+        || (isLanguageTag(languages[index])
+          && titles[languages[index]] is string
+          && isText(titles[languages[index]], 100));
+    }
+
+    function areTitlesValid(titles) {
+      let languages = titles.keys();
+      return languages.size() > 0
+        && languages.size() <= 5
+        && isTitleAt(titles, languages, 0)
+        && isTitleAt(titles, languages, 1)
+        && isTitleAt(titles, languages, 2)
+        && isTitleAt(titles, languages, 3)
+        && isTitleAt(titles, languages, 4);
+    }
+
+    function isDedicationType(data) {
+      return hasExactFields(
+          data,
+          ["localizedTitles", "sortOrder", "isActive", "referenceCount", "createdAt", "updatedAt"],
+          ["archivedAt", "lastReference"]
+        )
+        && areTitlesValid(data.localizedTitles)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.isActive is bool
+        && data.referenceCount is int
+        && (!("archivedAt" in data) || (data.archivedAt is timestamp && data.isActive == false));
+    }
+
+    function catalogIsCurrent() {
+      return getAfter(/databases/$(database)/documents/publishedCatalog/current).data.revision
+        == request.time;
+    }
+
+    function typePublicationMatches(typeId, data) {
+      let published =
+        getAfter(/databases/$(database)/documents/publishedDedicationTypes/$(typeId)).data;
+      return published.localizedTitles == data.localizedTitles
+        && published.sortOrder == data.sortOrder
+        && catalogIsCurrent();
+    }
+
+    // Matches
+
     match /admins/{userId} {
-      allow read, write: if false;
+      // Grants are written only by trusted tooling.
+      allow get: if isActiveAdministrator() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
     }
 
     match /apps/{appId} {
       allow read: if isActiveAdministrator();
-      // Only the counter path is prototyped here.
+      allow create: if isActiveAdministrator()
+        && isStableIdentifier(appId)
+        && isApplication(request.resource.data)
+        && hasCreateAudit(request.resource.data)
+        && request.resource.data.dedicationCount == 0
+        && !("lastDedication" in request.resource.data)
+        && holdsReservation(appId, request.resource.data.bundleIdentifier)
+        && applicationPublicationMatches(appId, request.resource.data);
       allow update: if isActiveAdministrator()
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["dedicationCount", "lastDedication"])
-        && appCounterMatches(appId, request.resource.data.lastDedication,
-          request.resource.data.dedicationCount - resource.data.dedicationCount);
+        && (changedOnly(["dedicationCount", "lastDedication"])
+          && !changedOnly([])
+          ? appCounterMatches(appId, request.resource.data.lastDedication,
+              request.resource.data.dedicationCount - resource.data.dedicationCount)
+          : isApplicationEdit(appId));
+      allow delete: if isActiveAdministrator()
+        && resource.data.dedicationCount == 0
+        && !existsAfter(/databases/$(database)/documents/publishedApps/$(appId))
+        && !existsAfter(/databases/$(database)/documents/bundleIdentifiers/$(resource.data.bundleIdentifier.lower()));
 
       function appCounterMatches(appId, dedicationId, delta) {
         let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
@@ -222,8 +382,7 @@ service cloud.firestore {
           && !("deletedAt" in request.resource.data)
           && isContent(appId, request.resource.data.draft)
           && dedicationCounted(appId, dedicationId, 1)
-          && typeCounted(request.resource.data.draft.typeId, 1, appId, dedicationId)
-          && padding();
+          && typeCounted(request.resource.data.draft.typeId, 1, appId, dedicationId) /* padding */;
         allow update: if isActiveAdministrator()
           && isRecordShape(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt
@@ -236,25 +395,53 @@ service cloud.firestore {
           // write to the public copy is checked against the record by its own rule.
           && (!publicDataChanges(resource.data, request.resource.data)
               || (publicRecordFollows(appId, dedicationId, request.resource.data) && gateIsCurrent(appId)))
-          && padding();
+          /* padding */;
         allow delete: if isActiveAdministrator()
           && "deletedAt" in resource.data
           && dedicationCounted(appId, dedicationId, -1)
           && typeCounted(resource.data.draft.typeId, -1, appId, dedicationId)
           && typeCounted(resource.data.get("published", resource.data.draft).typeId, -1, appId, dedicationId)
-          && !existsAfter(/databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId))
-          && padding();
+          && !existsAfter(/databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId)) /* padding */;
       }
+    }
+
+    match /bundleIdentifiers/{bundleId} {
+      allow read: if isActiveAdministrator();
+      allow create: if isActiveAdministrator()
+        && bundleId == bundleId.lower()
+        && hasExactFields(request.resource.data, ["appId"], [])
+        && getAfter(/databases/$(database)/documents/apps/$(request.resource.data.appId))
+          .data.bundleIdentifier.lower() == bundleId;
+      // A reservation is never handed over in place.
+      allow update: if false;
+      allow delete: if isActiveAdministrator()
+        && (!existsAfter(/databases/$(database)/documents/apps/$(resource.data.appId))
+          || getAfter(/databases/$(database)/documents/apps/$(resource.data.appId))
+            .data.bundleIdentifier.lower() != bundleId);
     }
 
     match /dedicationTypes/{typeId} {
       allow read: if isActiveAdministrator();
-      // Only the counter path is prototyped here.
+      allow create: if isActiveAdministrator()
+        && isStableIdentifier(typeId)
+        && isDedicationType(request.resource.data)
+        && hasCreateAudit(request.resource.data)
+        && request.resource.data.referenceCount == 0
+        && !("lastReference" in request.resource.data)
+        && typePublicationMatches(typeId, request.resource.data);
       allow update: if isActiveAdministrator()
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["referenceCount", "lastReference"])
-        && typeCounterMatches(typeId, request.resource.data.lastReference,
-          request.resource.data.referenceCount - resource.data.referenceCount);
+        && (changedOnly(["referenceCount", "lastReference"])
+          && !changedOnly([])
+          ? typeCounterMatches(typeId, request.resource.data.lastReference,
+              request.resource.data.referenceCount - resource.data.referenceCount)
+          : isDedicationType(request.resource.data)
+            && changedOnly(["localizedTitles", "sortOrder", "isActive", "archivedAt", "updatedAt"])
+            && request.resource.data.updatedAt == request.time
+            && typePublicationMatches(typeId, request.resource.data));
+      allow delete: if isActiveAdministrator()
+        && resource.data.referenceCount == 0
+        && !existsAfter(/databases/$(database)/documents/publishedDedicationTypes/$(typeId))
+        && catalogIsCurrent();
 
       function typeCounterMatches(typeId, reference, delta) {
         let path = /databases/$(database)/documents/apps/$(reference.appId)/dedications/$(reference.dedicationId);
@@ -266,11 +453,28 @@ service cloud.firestore {
     }
 
     match /publishedApps/{appId} {
+      // By ID only, so that the applications cannot be listed.
       allow get: if true;
-      // Only the revision path is prototyped here.
-      allow update: if isActiveAdministrator()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["revision"])
-        && request.resource.data.revision == request.time;
+      allow create, update: if isActiveAdministrator()
+        && publicApplicationMatches(appId, request.resource.data);
+      allow delete: if isActiveAdministrator()
+        && (!existsAfter(/databases/$(database)/documents/apps/$(appId))
+          || !getAfter(/databases/$(database)/documents/apps/$(appId)).data.isActive);
+
+      function publicApplicationMatches(appId, data) {
+        let app = getAfter(/databases/$(database)/documents/apps/$(appId)).data;
+        return hasExactFields(
+            data,
+            ["schemaVersion", "supportedLanguages", "defaultLanguage", "presentation", "revision"],
+            []
+          )
+          && app.isActive
+          && data.schemaVersion == 2
+          && data.supportedLanguages == app.supportedLanguages
+          && data.defaultLanguage == app.defaultLanguage
+          && data.presentation == app.presentation
+          && data.revision == request.time;
+      }
 
       match /dedications/{dedicationId} {
         allow read: if exists(/databases/$(database)/documents/publishedApps/$(appId));
@@ -286,14 +490,38 @@ service cloud.firestore {
       function publicWriteMatches(appId, dedicationId) {
         let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
         let record = getAfter(path).data;
-        return isVisible(record)
-          && mirrorsRecord(request.resource.data, record);
+        return isVisible(record) && mirrorsRecord(request.resource.data, record);
       }
 
       function publicDeleteMatches(appId, dedicationId) {
         let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
         return !existsAfter(path) || !isVisible(getAfter(path).data);
       }
+    }
+
+    match /publishedDedicationTypes/{typeId} {
+      allow read: if true;
+      allow create, update: if isActiveAdministrator()
+        && hasExactFields(request.resource.data, ["schemaVersion", "localizedTitles", "sortOrder"], [])
+        && request.resource.data.schemaVersion == 2
+        && typePublicationMatches(typeId,
+          getAfter(/databases/$(database)/documents/dedicationTypes/$(typeId)).data);
+      allow delete: if isActiveAdministrator()
+        && !existsAfter(/databases/$(database)/documents/dedicationTypes/$(typeId))
+        && catalogIsCurrent();
+    }
+
+    match /publishedCatalog/current {
+      allow get: if true;
+      allow create, update: if isActiveAdministrator()
+        && hasExactFields(request.resource.data, ["schemaVersion", "revision"], [])
+        && request.resource.data.schemaVersion == 2
+        && request.resource.data.revision == request.time;
+    }
+
+    match /{document=**} {
+      // Unknown collections and paths stay closed.
+      allow read, write: if false;
     }
   }
 }
