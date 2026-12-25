@@ -14,14 +14,11 @@
             UserDefaults.standard.object(forKey: "UITestSignedIn") != nil
         }
 
-        /// Sample data. No section reads dedication records yet, so those stay as given.
-        static func sampleDependencies(
-            records: any DedicationRecordsRepository
-        ) -> AdminDependencies {
+        static func sampleDependencies() -> AdminDependencies {
             AdminDependencies(
                 applicationsRepository: PreviewApplicationsRepository(
                     isOfflineAtFirst: UserDefaults.standard.bool(forKey: "UITestOffline")),
-                dedicationsRepository: records,
+                dedicationsRepository: PreviewDedicationRecordsRepository(),
                 dedicationTypesRepository: PreviewDedicationTypesRepository(),
                 authenticationRepository: UITestAuthenticationRepository(
                     isSignedIn: UserDefaults.standard.bool(forKey: "UITestSignedIn"),

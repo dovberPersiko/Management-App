@@ -306,13 +306,15 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (renaming a type that another device had just archived restored it) and four medium: a save could undo a reorder made elsewhere; "Add default types" could replace a default that another device had renamed; a move was not checked against its unchanged neighbors; a failed action on an empty list was not shown.
 
 #### TASK-14 Dedications list
-- **Status:** Not started. **Depends on:** 16B.
+- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 16B.
 - **Work:** search, filters, ordering, duplication, deletion, and copying between apps.
 - **Accepted when:**
   - [ ] Search and filters work together, tested with 500 dedications.
   - [ ] Reordering persists and matches the order client apps receive.
   - [ ] Copying lists the languages that will be missing before it saves.
   - [ ] Deletion asks for confirmation and can be undone from the trash.
+- **Note:** the list can be reordered only while nothing is filtered out, since a position between two shown records says nothing about the hidden ones. Duplicating is a copy into the same application. A copy is always a draft.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed three medium: a copy that succeeded was reported as failed when the reload after it failed, which invited a second copy; an application whose dedications could not be read blocked choosing another; dedication counts in the applications list stayed old until a manual refresh.
 
 #### TASK-15 Dedication editor
 - **Status:** Not started (placeholder screen). **Depends on:** 14.

@@ -273,6 +273,36 @@ struct FirebaseRepositoriesIntegrationTests {
     }
 
     @Test
+    func clientAppsReceiveTheOrderSetInTheList() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await applications.create(application)
+        for number in 1...3 {
+            let record = try await records.create(
+                makeContent(), id: DedicationID("record-\(number)"),
+                applicationId: application.id)
+            _ = try await records.publish(record.reference)
+        }
+
+        try await records.move(
+            DedicationID("record-3"), after: nil, applicationId: application.id)
+        try await records.move(
+            DedicationID("record-1"), after: DedicationID("record-2"),
+            applicationId: application.id)
+
+        let listed = try await records.records(applicationId: application.id).map(\.id)
+        let received = try await FirebasePublishedDedicationsRepository()
+            .publishedDedications(applicationId: application.id)
+            .sorted { ($0.sortOrder, $0.id.value) < ($1.sortOrder, $1.id.value) }
+            .map(\.id)
+        #expect(listed.map(\.value) == ["record-3", "record-2", "record-1"])
+        #expect(received == listed)
+    }
+
+    @Test
     func simultaneousMixedChangesEndConsistent() async throws {
         _ = try await signInAdministrator()
         let applications = FirebaseApplicationsRepository()

@@ -309,18 +309,305 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגי הקדשות" } }
       }
     },
-    "dedications.placeholder.description" : {
+    "dedications.application" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication management will appear here." } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "ניהול ההקדשות יופיע כאן." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Application" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישום" } }
       }
     },
-    "dedications.placeholder.title" : {
+    "dedications.copy" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No dedication list yet" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "רשימת ההקדשות עוד לא זמינה" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy to Another App…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העתקה ליישום אחר…" } }
+      }
+    },
+    "dedications.copy.complete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The copy will have text in every language of this app." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לעותק יהיה טקסט בכל השפות של היישום." } }
+      }
+    },
+    "dedications.copy.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העתקה" } }
+      }
+    },
+    "dedications.copy.dropped %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not copied, since this app does not use it: %@" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא יועתק, כי היישום לא משתמש בשפה: %@" } }
+      }
+    },
+    "dedications.copy.missing %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Missing in the copy: %@" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יהיה חסר בעותק: %@" } }
+      }
+    },
+    "dedications.copy.needsDefault" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "It cannot be published there until the default language is added." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אי אפשר יהיה לפרסם שם עד שיתווסף טקסט בשפת ברירת המחדל." } }
+      }
+    },
+    "dedications.copy.target" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy to" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העתקה אל" } }
+      }
+    },
+    "dedications.copy.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy Dedication" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העתקת הקדשה" } }
+      }
+    },
+    "dedications.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מחיקה" } }
+      }
+    },
+    "dedications.delete.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move to Trash" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העברה לאשפה" } }
+      }
+    },
+    "dedications.delete.confirmTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete this dedication?" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "למחוק את ההקדשה?" } }
+      }
+    },
+    "dedications.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "It leaves the public list at once. You can restore it from the trash." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "היא תוסר מיד מהרשימה הציבורית. אפשר לשחזר אותה מהאשפה." } }
+      }
+    },
+    "dedications.duplicate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Duplicate" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שכפול" } }
+      }
+    },
+    "dedications.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No dedications yet." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין עדיין הקדשות." } }
+      }
+    },
+    "dedications.error.changedElsewhere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This changed on another device. The list was reloaded." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ההקדשה השתנתה במכשיר אחר. הרשימה נטענה מחדש." } }
+      }
+    },
+    "dedications.error.noSharedLanguage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The dedication has no text in this app's languages." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין להקדשה טקסט באף אחת מהשפות של היישום." } }
+      }
+    },
+    "dedications.error.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This dedication no longer exists." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ההקדשה כבר לא קיימת." } }
+      }
+    },
+    "dedications.featured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Featured" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מובלטת" } }
+      }
+    },
+    "dedications.filter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Filter" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סינון" } }
+      }
+    },
+    "dedications.filter.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הכול" } }
+      }
+    },
+    "dedications.filter.clear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear Filters" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ניקוי הסינון" } }
+      }
+    },
+    "dedications.filter.prominence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Featured" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מובלטת" } }
+      }
+    },
+    "dedications.filter.status" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Status" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מצב" } }
+      }
+    },
+    "dedications.filter.type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוג" } }
+      }
+    },
+    "dedications.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading dedications…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "טוען הקדשות…" } }
+      }
+    },
+    "dedications.noApplications.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add an application before adding dedications." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כדי להוסיף הקדשות צריך קודם להוסיף יישום." } }
+      }
+    },
+    "dedications.noApplications.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין יישומים" } }
+      }
+    },
+    "dedications.noMatches" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No dedications match." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין הקדשות מתאימות." } }
+      }
+    },
+    "dedications.regular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Regular" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "רגילה" } }
+      }
+    },
+    "dedications.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Permanently" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מחיקה לצמיתות" } }
+      }
+    },
+    "dedications.remove.confirmTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete permanently?" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "למחוק לצמיתות?" } }
+      }
+    },
+    "dedications.restore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שחזור" } }
+      }
+    },
+    "dedications.search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "חיפוש הקדשות" } }
+      }
+    },
+    "dedications.status.archived" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Archived" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בארכיון" } }
+      }
+    },
+    "dedications.status.draft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Draft" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "טיוטה" } }
+      }
+    },
+    "dedications.status.published" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Published" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מפורסמת" } }
+      }
+    },
+    "dedications.status.unpublished" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unpublished" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לא מפורסמת" } }
+      }
+    },
+    "dedications.trash %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Trash (%lld)" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אשפה (%lld)" } }
+      }
+    },
+    "dedications.trash.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The trash is empty." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "האשפה ריקה." } }
+      }
+    },
+    "dedications.trash.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A restored dedication is not public until it is published again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשה ששוחזרה לא מוצגת לציבור עד שתפורסם שוב." } }
+      }
+    },
+    "dedications.trash.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Trash" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אשפה" } }
+      }
+    },
+    "dedications.unpublishedChanges" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unpublished changes" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שינויים שלא פורסמו" } }
       }
     },
     "dedications.title" : {
