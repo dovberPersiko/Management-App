@@ -9,6 +9,8 @@ public actor DedicationsClient {
     private let cache: any DedicationsCache
     private let minimumRefreshInterval: Duration
     private let language: LanguageIdentifier?
+    private let currentDate: @Sendable () -> Date
+    private let pause: @Sendable (Duration) async throws -> Void
 
     private var current: PublishedContent?
     private var didReadCache = false
@@ -35,11 +37,34 @@ public actor DedicationsClient {
         minimumRefreshInterval: Duration = .seconds(900),
         language: LanguageIdentifier? = nil
     ) {
+        self.init(
+            applicationID: applicationID,
+            source: source,
+            cache: cache,
+            minimumRefreshInterval: minimumRefreshInterval,
+            language: language,
+            currentDate: { Date.now },
+            pause: { try await Task.sleep(for: $0) }
+        )
+    }
+
+    /// With the clock that `selections` follows.
+    init(
+        applicationID: ApplicationID,
+        source: any PublishedContentSource,
+        cache: any DedicationsCache,
+        minimumRefreshInterval: Duration,
+        language: LanguageIdentifier?,
+        currentDate: @escaping @Sendable () -> Date,
+        pause: @escaping @Sendable (Duration) async throws -> Void
+    ) {
         self.applicationID = applicationID
         self.source = source
         self.cache = cache
         self.minimumRefreshInterval = minimumRefreshInterval
         self.language = language
+        self.currentDate = currentDate
+        self.pause = pause
     }
 
     /// What to show in `placement` at `date`, from the cached content and without the network.
@@ -47,7 +72,72 @@ public actor DedicationsClient {
         for placement: DedicationPlacement,
         at date: Date = .now
     ) async -> DedicationSelection {
-        guard let content = await content() else {
+        select(from: await content(), for: placement, at: date)
+    }
+
+    /// What to show in `placement` now, and again whenever that changes: when a refresh brings
+    /// new content, and when a dedication starts or ends.
+    public func selections(
+        for placement: DedicationPlacement
+    ) async -> AsyncStream<DedicationSelection> {
+        let updates = await updates()
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: DedicationSelection.self, bufferingPolicy: .bufferingNewest(1))
+        let task = Task {
+            await follow(updates, for: placement, into: continuation)
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
+
+    private func follow(
+        _ updates: AsyncStream<PublishedContent?>,
+        for placement: DedicationPlacement,
+        into continuation: AsyncStream<DedicationSelection>.Continuation
+    ) async {
+        var timer: Task<Void, Never>?
+        for await content in updates {
+            timer?.cancel()
+            timer = Task {
+                await keepSelecting(from: content, for: placement, into: continuation)
+            }
+        }
+        timer?.cancel()
+    }
+
+    /// Yields the selection from one content each time a start or an end passes.
+    private func keepSelecting(
+        from content: PublishedContent?,
+        for placement: DedicationPlacement,
+        into continuation: AsyncStream<DedicationSelection>.Continuation
+    ) async {
+        var last: DedicationSelection?
+        while !Task.isCancelled {
+            let now = currentDate()
+            let selection = select(from: content, for: placement, at: now)
+            if selection != last {
+                continuation.yield(selection)
+                last = selection
+            }
+            guard let next = selection.nextChange else {
+                return
+            }
+            // Never longer than an hour, in case the device's clock is changed meanwhile.
+            let seconds = min(max(next.timeIntervalSince(now), 0.01), 3600)
+            do {
+                try await pause(.seconds(seconds))
+            } catch {
+                return
+            }
+        }
+    }
+
+    private func select(
+        from content: PublishedContent?,
+        for placement: DedicationPlacement,
+        at date: Date
+    ) -> DedicationSelection {
+        guard let content else {
             return .empty
         }
         return DedicationsEngine.selection(

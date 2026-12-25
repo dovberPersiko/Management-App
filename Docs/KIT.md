@@ -25,7 +25,10 @@ let fresh = try await client.refresh()    // At launch and on returning to the f
 let selection = await client.selection(for: .dedicationsScreen)
 selection.featured     // Shown prominently.
 selection.regular      // Everything else.
-selection.nextChange   // When to select again, because something starts or ends.
+selection.nextChange   // When something next starts or ends.
+
+// Or follow it: a new selection after each refresh that changes it, and at each start and end.
+for await selection in await client.selections(for: .dedicationsScreen) { show(selection) }
 ```
 
 - A dedication shows from its start time up to, not including, its end time.

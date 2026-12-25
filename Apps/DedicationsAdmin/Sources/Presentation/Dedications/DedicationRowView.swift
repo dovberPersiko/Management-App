@@ -28,8 +28,23 @@ struct DedicationRowView: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            if let timing = DedicationTiming(of: record, at: .now) {
+                Group {
+                    switch timing {
+                    case .startsAt(let date): Text("dedications.startsAt \(formatted(date))")
+                    case .endsAt(let date): Text("dedications.endsAt \(formatted(date))")
+                    case .ended(let date): Text("dedications.ended \(formatted(date))")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
         }
         .frame(minHeight: AdminDesign.minimumTapTarget, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    private func formatted(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month().year().hour().minute().locale(locale))
     }
 }

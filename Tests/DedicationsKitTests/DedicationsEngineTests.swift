@@ -149,6 +149,68 @@ struct DedicationsEngineTests {
         #expect(selection.regular.map(\.text.language.value) == ["en"])
     }
 
+    @Test
+    func anOpenScreenFollowsStartsAndEnds() async throws {
+        let cache = MemoryDedicationsCache()
+        let applicationID = try ApplicationID("app")
+        let start = now.addingTimeInterval(7200)
+        let end = start.addingTimeInterval(60)
+        try await cache.store(
+            content([dedication("timed", start: start, end: end)]), applicationId: applicationID)
+        let clock = ManualClock(now)
+        let client = DedicationsClient(
+            applicationID: applicationID,
+            source: ScriptedContentSource(),
+            cache: cache,
+            minimumRefreshInterval: .zero,
+            language: try LanguageIdentifier("he"),
+            currentDate: { clock.now() },
+            pause: { try await clock.pause($0) }
+        )
+        let selections = await client.selections(for: .dedicationsScreen)
+        var seen: [Bool] = []
+
+        // Without waiting for each in turn, the newest alone is kept.
+        for await selection in selections {
+            seen.append(selection.isEmpty)
+            if selection.nextChange == nil {
+                break
+            }
+        }
+
+        #expect(seen.last == true)
+        #expect(clock.now() >= end)
+        #expect(clock.now() < end.addingTimeInterval(1))
+    }
+
+    @Test(
+        arguments: [
+            // Spring forward and fall back, 2026. The hours are those on the wall clock.
+            ("Asia/Jerusalem", 3, 27, 1, 3, 1.0),
+            ("Asia/Jerusalem", 10, 25, 0, 3, 4.0),
+            ("America/New_York", 3, 8, 1, 3, 1.0),
+            ("America/New_York", 11, 1, 0, 3, 4.0),
+        ]
+    )
+    func boundariesHoldAcrossDaylightSavingChanges(
+        zone: String, month: Int, day: Int, startHour: Int, endHour: Int, hours: Double
+    ) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: zone))
+        let start = try #require(
+            calendar.date(
+                from: DateComponents(year: 2026, month: month, day: day, hour: startHour)))
+        let end = try #require(
+            calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: endHour)))
+        let content = try content([dedication("timed", start: start, end: end)])
+
+        #expect(end.timeIntervalSince(start) == hours * 3600)
+        #expect(select(content, at: start.addingTimeInterval(-0.001)).isEmpty)
+        #expect(!select(content, at: start).isEmpty)
+        #expect(!select(content, at: end.addingTimeInterval(-0.001)).isEmpty)
+        #expect(select(content, at: end).isEmpty)
+    }
+
     private func select(
         _ content: PublishedContent,
         language: String = "he",
