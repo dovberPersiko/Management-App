@@ -37,6 +37,7 @@
 		C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */; };
 		CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */; };
 		D36A784E88F8C024BEB9EF6A /* DedicationsData in Frameworks */ = {isa = PBXBuildFile; productRef = 21C89120CDFF8B0B785EA031 /* DedicationsData */; };
+		D8747EC6C6E9FDD01CD2ED32 /* UITestAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = D50A2508CF11C49F900FD3D1 /* UITestAppearance.swift */; };
 		DA2D5850A4A7B7D725735B6E /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF931F2809F631792D200E9E /* AdminRootView.swift */; };
 		DE65F9BFA545D15D2446E100 /* DedicationsDomain in Frameworks */ = {isa = PBXBuildFile; productRef = C6AAE3D83D0B660099FDA2EF /* DedicationsDomain */; };
 		E0B7C1D56EF9EAA40BD4A47A /* ApplicationsListContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E61803176B3DB475936BFB3 /* ApplicationsListContentView.swift */; };
@@ -98,6 +99,7 @@
 		C4F8DB7BB699141148DC6958 /* DedicationTypesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationTypesView.swift; sourceTree = "<group>"; };
 		CB624381DDC2E55DD9749EFD /* AdminErrorStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminErrorStateView.swift; sourceTree = "<group>"; };
 		D40406E2D2EBD51AB4B55B10 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		D50A2508CF11C49F900FD3D1 /* UITestAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestAppearance.swift; sourceTree = "<group>"; };
 		D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DedicationsAdminApp.swift; sourceTree = "<group>"; };
 		DFDFBE8B6317A8E9F290D560 /* ApplicationDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationDetailsView.swift; sourceTree = "<group>"; };
 		E6672EA2D9B6A771F2FBE78B /* AdminDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminDesign.swift; sourceTree = "<group>"; };
@@ -273,6 +275,7 @@
 				6A0C88C65A689FE82AD202C0 /* AdminCompositionRoot.swift */,
 				748F0018A306B5A6FDF27B0D /* ApplicationManagementErrorMessage.swift */,
 				D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */,
+				D50A2508CF11C49F900FD3D1 /* UITestAppearance.swift */,
 			);
 			path = Application;
 			sourceTree = "<group>";
@@ -563,6 +566,7 @@
 				CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */,
 				FD502640BECF3C2ED327C026 /* PreviewAuthenticationRepository.swift in Sources */,
 				F3A762BE3931A0FE2C44C025 /* PreviewFixtures.swift in Sources */,
+				D8747EC6C6E9FDD01CD2ED32 /* UITestAppearance.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

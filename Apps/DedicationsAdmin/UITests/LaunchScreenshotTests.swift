@@ -5,28 +5,31 @@ import XCTest
 final class LaunchScreenshotTests: XCTestCase {
     @MainActor
     func testSignInScreenInEnglish() throws {
-        try captureSignInScreen(language: "en", locale: "en_US", appearance: .light)
+        try captureSignInScreen(language: "en", locale: "en_US", appearance: "light")
     }
 
     @MainActor
     func testSignInScreenInHebrew() throws {
-        try captureSignInScreen(language: "he", locale: "he_IL", appearance: .light)
+        try captureSignInScreen(language: "he", locale: "he_IL", appearance: "light")
     }
 
     @MainActor
     func testSignInScreenInHebrewDarkMode() throws {
-        try captureSignInScreen(language: "he", locale: "he_IL", appearance: .dark)
+        try captureSignInScreen(language: "he", locale: "he_IL", appearance: "dark")
     }
 
     @MainActor
     private func captureSignInScreen(
         language: String,
         locale: String,
-        appearance: XCUIDevice.Appearance
+        appearance: String
     ) throws {
-        XCUIDevice.shared.appearance = appearance
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+        app.launchArguments = [
+            "-AppleLanguages", "(\(language))",
+            "-AppleLocale", locale,
+            "-UITestAppearance", appearance,
+        ]
         app.launch()
 
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 60))
@@ -34,7 +37,7 @@ final class LaunchScreenshotTests: XCTestCase {
         // The whole display, so that a letterboxed app is visible in the attachment.
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
-        attachment.name = "sign-in-\(language)-\(appearance == .dark ? "dark" : "light")"
+        attachment.name = "sign-in-\(language)-\(appearance)"
         attachment.lifetime = .keepAlways
         add(attachment)
 
@@ -43,7 +46,7 @@ final class LaunchScreenshotTests: XCTestCase {
         XCTAssertEqual(windowSize.height, screenshot.image.size.height, accuracy: 1)
 
         let brightness = try averageBrightness(of: screenshot.image)
-        if appearance == .dark {
+        if appearance == "dark" {
             XCTAssertLessThan(brightness, 0.4, "The screen did not switch to Dark Mode")
         } else {
             XCTAssertGreaterThan(brightness, 0.6, "The screen is not in Light Mode")

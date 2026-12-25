@@ -18,6 +18,9 @@ struct DedicationsAdminApp: App {
                 viewModel: compositionRoot.authenticationViewModel,
                 dependencies: compositionRoot.dependencies
             )
+            #if DEBUG
+                .preferredColorScheme(UITestAppearance.colorScheme)
+            #endif
         }
     }
 

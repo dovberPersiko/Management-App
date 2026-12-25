@@ -176,9 +176,10 @@ struct FirebaseRepositoriesIntegrationTests {
         let dedication = try makeDedication(applicationID: application.id, sortOrder: 0)
         let types = FirebaseDedicationTypesRepository()
         let dedications = FirebaseDedicationsRepository()
-        try await types.save(type)
-        try await applications.save(application)
-        try await dedications.save(dedication)
+        // One expectation per write, so that a failure names the write that was refused.
+        await #expect(throws: Never.self) { try await types.save(type) }
+        await #expect(throws: Never.self) { try await applications.save(application) }
+        await #expect(throws: Never.self) { try await dedications.save(dedication) }
 
         await #expect(
             throws: RepositoryError.conflict(resource: .application, id: application.id.value)
