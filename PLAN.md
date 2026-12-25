@@ -289,8 +289,9 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] An interrupted operation leaves either the old state or the new state, never a mixture.
   - [ ] A copied dedication contains no text absent from its source.
 - **Note:** rebalancing moves at most eight records, the moved one included. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
+- **Found by the tests:** when two writes update the same counters at the same moment, the rules can refuse the slower one as not permitted before Firestore sees the collision, and Firestore does not retry a refusal. The app now reads and tries again, up to six times. Reproduced in the emulator with the web client: without it four of five simultaneous writes were refused, with it none.
 - **Open:** twice, a write made right after signing in reported a conflict or a refusal although nothing else had written. Seen in the emulator tests only. The likely cause is that Firestore sends it again after the sign-in reaches it. The tests now keep Firestore's log, so that the next time shows what happened.
-- **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings.
+- **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. The later retry of refused transactions was reviewed too, with none either.
 
 ### Phase 4: Dedication management
 

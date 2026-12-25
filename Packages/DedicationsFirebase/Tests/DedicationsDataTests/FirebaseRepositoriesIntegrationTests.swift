@@ -246,6 +246,32 @@ struct FirebaseRepositoriesIntegrationTests {
                 .publishedDedications(applicationId: application.id).map(\.id) == expected)
     }
 
+    /// All of them update the same counters, so all but one are refused at first.
+    @Test
+    func simultaneousCreatesAllSucceed() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await applications.create(application)
+        let content = try makeContent()
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for number in 1...5 {
+                group.addTask {
+                    _ = try await records.create(
+                        content, id: DedicationID("record-\(number)"),
+                        applicationId: application.id)
+                }
+            }
+            try await group.waitForAll()
+        }
+
+        #expect(try await applications.applicationSummaries().first?.dedicationCount == 5)
+        #expect(try await Self.referenceCount(of: "memorial") == 5)
+    }
+
     @Test
     func simultaneousMixedChangesEndConsistent() async throws {
         _ = try await signInAdministrator()

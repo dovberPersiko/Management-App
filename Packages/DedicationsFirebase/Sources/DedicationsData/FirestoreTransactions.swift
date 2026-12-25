@@ -5,9 +5,36 @@ import Foundation
 extension Firestore {
     /// Runs `body` in a transaction and returns its value, or throws the error it threw.
     ///
-    /// Firestore runs `body` again when another write gets in first. It must therefore read
-    /// everything it needs before it writes, and keep no state between runs.
+    /// `body` runs again when another write gets in first. It must therefore read everything it
+    /// needs before it writes, and keep no state between runs.
+    ///
+    /// Firestore retries most such collisions itself, but not all: the security rules are checked
+    /// against the stored data, so a commit built on values that have since changed can be
+    /// refused as not permitted, which Firestore treats as final. Such a commit writes nothing,
+    /// and is read and tried again here. A write that really is not permitted is refused each
+    /// time.
     func performTransaction<Value: Sendable>(
+        _ body: @escaping @Sendable (Transaction) throws -> Value
+    ) async throws -> Value {
+        var attempt = 1
+        while true {
+            do {
+                return try await commitTransaction(body)
+            } catch let error where attempt < 6 && Self.isRefusal(error) {
+                // Spreads the writers apart, so that they do not collide again.
+                try await Task.sleep(for: .milliseconds(Int.random(in: 20...80) * attempt))
+                attempt += 1
+            }
+        }
+    }
+
+    private static func isRefusal(_ error: any Error) -> Bool {
+        let error = error as NSError
+        return error.domain == FirestoreErrorDomain
+            && error.code == FirestoreErrorCode.Code.permissionDenied.rawValue
+    }
+
+    private func commitTransaction<Value: Sendable>(
         _ body: @escaping @Sendable (Transaction) throws -> Value
     ) async throws -> Value {
         let outcome = TransactionOutcome<Value>()
