@@ -242,13 +242,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 3: Admin app
 
 #### TASK-10 App shell and navigation
-- **Status:** Partial. **Depends on:** 09.
+- **Status:** In progress: written, waits for the iOS UI tests. **Depends on:** 09.
 - **Exists:** tabs for Applications, Types and Settings, plus loading, empty and error views.
 - **Work:** add Dashboard and Dedications, and offline and retry states.
 - **Accepted when:**
   - [ ] All five sections open on iPhone in Hebrew and English.
   - [ ] Each shared state has a preview and is shown by at least one real screen.
   - [ ] Losing the connection shows the offline state, and retry recovers.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two small ones fixed: pull to refresh on the dashboard did not wait for the load, and screenshot names used translated titles.
 
 #### TASK-11 Login screen
 - **Status:** Partial. **Depends on:** 07, 10.

@@ -3,7 +3,7 @@ import SwiftUI
 
 struct DashboardContentView: View {
     let state: DashboardViewModel.State
-    let retry: () -> Void
+    let load: () async -> Void
 
     var body: some View {
         switch state {
@@ -31,12 +31,18 @@ struct DashboardContentView: View {
                 }
             }
             .refreshable {
-                retry()
+                await load()
             }
         case .offline:
             AdminOfflineStateView(retry: retry)
         case let .failure(message):
             AdminErrorStateView(message: message, retry: retry)
+        }
+    }
+
+    private func retry() {
+        Task {
+            await load()
         }
     }
 }

@@ -6,16 +6,10 @@ struct DashboardView: View {
 
     var body: some View {
         NavigationStack {
-            DashboardContentView(state: viewModel.state, retry: retry)
+            DashboardContentView(state: viewModel.state, load: viewModel.load)
                 .navigationTitle("dashboard.title")
         }
         .task {
-            await viewModel.load()
-        }
-    }
-
-    private func retry() {
-        Task {
             await viewModel.load()
         }
     }

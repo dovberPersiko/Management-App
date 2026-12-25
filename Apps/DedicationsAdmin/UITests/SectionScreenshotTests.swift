@@ -48,7 +48,8 @@ final class SectionScreenshotTests: XCTestCase {
         tabs: [String]
     ) {
         let app = launch(language: language, locale: locale, isOffline: false)
-        for (tab, title) in zip(tabs, titles) {
+        let names = ["dashboard", "applications", "dedications", "types", "settings"]
+        for (name, (tab, title)) in zip(names, zip(tabs, titles)) {
             let button = app.tabBars.buttons[tab]
             XCTAssertTrue(button.waitForExistence(timeout: 60), "No tab named \(tab)")
             button.tap()
@@ -56,7 +57,7 @@ final class SectionScreenshotTests: XCTestCase {
                 app.navigationBars[title].waitForExistence(timeout: 30),
                 "The section \(title) did not open"
             )
-            keepScreenshot(named: "section-\(title)-\(language)")
+            keepScreenshot(named: "section-\(name)-\(language)")
         }
     }
 
