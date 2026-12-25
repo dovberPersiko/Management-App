@@ -30,6 +30,7 @@ public enum DedicationTypesContract: String, CaseIterable, Sendable {
             try await repository.save(replaced)
             let stored = try await repository.dedicationType(id: first.id)
             #expect(!stored.isActive)
+            #expect(try await repository.referenceCounts()[first.id] == 0)
             // Only a move changes the position.
             #expect(stored.sortOrder == first.sortOrder)
 

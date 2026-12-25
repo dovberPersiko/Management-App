@@ -3,6 +3,9 @@ public protocol DedicationTypesRepository: Sendable {
     /// Returns every configured dedication type.
     func dedicationTypes() async throws -> [DedicationType]
 
+    /// How many dedications use each type.
+    func referenceCounts() async throws -> [DedicationTypeID: Int]
+
     /// Returns one dedication type or throws `RepositoryError.notFound`.
     func dedicationType(id: DedicationTypeID) async throws -> DedicationType
 

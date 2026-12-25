@@ -157,6 +157,24 @@ struct DedicationTypesViewModelTests {
     }
 
     @Test
+    func referenceCountsAreShownAndAUsedTypeStays() async throws {
+        let first = try type("first", position: 0)
+        let repository = try InMemoryDedicationTypesRepository(
+            dedicationTypes: [first],
+            references: [first.id: 3]
+        )
+        let viewModel = DedicationTypesViewModel(repository: repository)
+        await viewModel.load()
+
+        #expect(viewModel.referenceCounts == [first.id: 3])
+
+        await viewModel.delete(id: first.id)
+        #expect(viewModel.state == .content([first]))
+        #expect(
+            viewModel.actionErrorMessage == "Dedications use this type. Archive it instead.")
+    }
+
+    @Test
     func anUnusedTypeIsDeleted() async throws {
         let first = try type("first", position: 0)
         let repository = try ScriptedDedicationTypesRepository([first])

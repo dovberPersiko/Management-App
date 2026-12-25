@@ -8,6 +8,13 @@ import DedicationsDomain
             values
         }
 
+        /// Only the sample "memorial" type is in use.
+        func referenceCounts() async throws -> [DedicationTypeID: Int] {
+            values.reduce(into: [:]) { counts, type in
+                counts[type.id] = type.id.value == "memorial" ? 12 : 0
+            }
+        }
+
         func dedicationType(id: DedicationTypeID) async throws -> DedicationType {
             guard let value = values.first(where: { $0.id == id }) else {
                 throw RepositoryError.notFound(resource: .dedicationType, id: id.value)

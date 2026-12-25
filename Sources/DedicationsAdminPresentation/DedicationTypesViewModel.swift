@@ -17,6 +17,8 @@ public final class DedicationTypesViewModel {
 
     /// The current loading or content state.
     public private(set) var state = State.loading
+    /// How many dedications use each listed type.
+    public private(set) var referenceCounts: [DedicationTypeID: Int] = [:]
     /// A non-blocking error produced by an action.
     public private(set) var actionErrorMessage: String?
     /// Whether an action is running.
@@ -171,6 +173,7 @@ public final class DedicationTypesViewModel {
     private func reload() async {
         do {
             let loaded = try await repository.dedicationTypes()
+            referenceCounts = try await repository.referenceCounts()
             state = loaded.isEmpty ? .empty : .content(loaded)
         } catch is CancellationError {
             return

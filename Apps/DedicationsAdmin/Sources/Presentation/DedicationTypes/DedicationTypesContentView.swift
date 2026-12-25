@@ -44,7 +44,10 @@ struct DedicationTypesContentView: View {
                     Button {
                         edit(type)
                     } label: {
-                        DedicationTypeRowView(type: type)
+                        DedicationTypeRowView(
+                            type: type,
+                            referenceCount: viewModel.referenceCounts[type.id]
+                        )
                     }
                     .foregroundStyle(.primary)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {

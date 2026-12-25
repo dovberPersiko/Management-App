@@ -302,7 +302,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] A new type can be created and used without an app update.
   - [ ] A type with references can be archived but not permanently deleted.
   - [ ] Reference counts and order stay correct when two devices edit.
-- **Note:** the five default types are offered in the app ("Add default types"), not written by a script, so each environment gets them without a deployment. Saving a type never changes its position; only moving does. Archiving keeps the public label and records when it happened.
+- **Note:** the five default types are offered in the app ("Add default types"), not written by a script, so each environment gets them without a deployment. Saving a type never changes its position; only moving does. Deactivating and archiving are one action: it keeps the public label and records when it happened. The list shows how many dedications use each type.
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (renaming a type that another device had just archived restored it) and four medium: a save could undo a reorder made elsewhere; "Add default types" could replace a default that another device had renamed; a move was not checked against its unchanged neighbors; a failed action on an empty list was not shown.
 
 #### TASK-14 Dedications list

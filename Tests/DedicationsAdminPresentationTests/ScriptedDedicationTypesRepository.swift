@@ -26,6 +26,10 @@ actor ScriptedDedicationTypesRepository: DedicationTypesRepository {
         return try await base.dedicationTypes()
     }
 
+    func referenceCounts() async throws -> [DedicationTypeID: Int] {
+        try await base.referenceCounts()
+    }
+
     func dedicationType(id: DedicationTypeID) async throws -> DedicationType {
         try await base.dedicationType(id: id)
     }

@@ -359,6 +359,7 @@ struct FirebaseRepositoriesIntegrationTests {
         let stored = try await types.dedicationTypes()
         #expect(stored.map(\.id.value) == ["healing", "memorial"])
         #expect(stored.last?.isActive == false)
+        #expect(try await types.referenceCounts() == [healing: 0, memorial.id: 1])
         #expect(try await Self.referenceCount(of: "memorial") == 1)
         await #expect(throws: RepositoryError.self) {
             try await types.deleteDedicationType(id: memorial.id)

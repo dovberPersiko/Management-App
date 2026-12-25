@@ -28,6 +28,17 @@ public final class FirebaseDedicationTypesRepository: DedicationTypesObserving, 
         }
     }
 
+    /// Fetches how many dedications use each type.
+    public func referenceCounts() async throws -> [DedicationTypeID: Int] {
+        try await FirestoreRepositorySupport.perform {
+            let snapshot = try await typesQuery().getDocuments(source: .server)
+            return try snapshot.documents.reduce(into: [:]) { counts, document in
+                let type = try Self.dedicationType(from: document)
+                counts[type.id] = document.data()["referenceCount"] as? Int ?? 0
+            }
+        }
+    }
+
     /// Fetches one administrative dedication type from the server.
     public func dedicationType(id: DedicationTypeID) async throws -> DedicationType {
         try await FirestoreRepositorySupport.perform {

@@ -995,6 +995,13 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגים" } }
       }
     },
+    "types.usage %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications using it: %lld" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות מהסוג הזה: %lld" } }
+      }
+    },
     "types.title" : {
       "extractionState" : "manual",
       "localizations" : {
