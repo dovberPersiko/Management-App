@@ -280,7 +280,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. Low, fixed: the message did not say that removed dedications count. Low, open for TASK-14: the app's sample mode for UI tests has no sample dedication records yet.
 
 #### TASK-13.1 Data integrity hardening
-- **Status:** Not started. **Depends on:** 08, 09, 12, 13.
+- **Status:** In progress: written, waits for the iOS integration tests. **Depends on:** 08, 09, 12, 13.
 - **Work:** finish and stress-test counters, soft deletion, guarded permanent deletion, reordering and copying.
 - **Accepted when:**
   - [ ] Concurrency tests for create, delete, retype and reorder end with exact counters and matching public records.
@@ -288,6 +288,8 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
   - [ ] An interrupted operation leaves either the old state or the new state, never a mixture.
   - [ ] A copied dedication contains no text absent from its source.
+- **Note:** rebalancing moves at most eight neighbors. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
+- **Open:** twice, a write made right after signing in reported a conflict or a refusal although nothing else had written. Seen in the emulator tests only. The likely cause is that Firestore sends it again after the sign-in reaches it. The tests now keep Firestore's log, so that the next time shows what happened.
 
 ### Phase 4: Dedication management
 

@@ -178,7 +178,7 @@ While an application is inactive it has no public document, and its public dedic
 
 Positions start 1,024 apart, with document ID as the tie-breaker. A move takes the middle of the gap.
 
-When there is no gap, up to eight neighboring records are spread evenly between the two records around them, in one transaction. This is the normal repair and it touches a bounded number of records. Only if no eight neighbors have room is the whole list renumbered: above its current highest position, from the last record to the first, eight records per transaction. Every step keeps the order, so an interrupted renumbering leaves a correct list. Soft-deleted records take no part.
+When there is no gap, up to eight neighboring records are spread evenly between the two records around them, in one transaction. This is the normal repair and it touches a bounded number of records. Only if no eight neighbors have room is the whole list renumbered, in its current order: above its highest position, from the last record to the first, eight records per transaction. The move then happens in one transaction. An interrupted move therefore leaves the old order or the new one. Soft-deleted records take no part.
 
 ## Queries and indexes
 
@@ -213,6 +213,6 @@ The emulator is not the production service. Check the tightest transaction and a
 
 ## Status
 
-`Backend/firestore.rules` implements the private and public collections above and is tested with the emulator. The adapters in `Packages/DedicationsFirebase` read and write these collections. A move that finds no gap renumbers the whole list until TASK-13.1 adds the neighbor repair described under [Ordering](#ordering).
+`Backend/firestore.rules` implements the private and public collections above and is tested with the emulator. The adapters in `Packages/DedicationsFirebase` read and write these collections.
 
 Shared dedications are not in the rules yet. TASK-23 adds them with their own measurement: they have no single application to check language tags against.
