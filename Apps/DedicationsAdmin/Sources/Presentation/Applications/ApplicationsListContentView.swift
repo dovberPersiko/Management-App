@@ -26,6 +26,8 @@ struct ApplicationsListContentView: View {
             } else {
                 applicationsList
             }
+        case .offline:
+            AdminOfflineStateView(retry: retry)
         case let .failure(message):
             AdminErrorStateView(message: message, retry: retry)
         }

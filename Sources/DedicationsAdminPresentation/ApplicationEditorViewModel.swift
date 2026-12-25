@@ -127,6 +127,8 @@ public final class ApplicationEditorViewModel {
                 try await repository.save(application)
             }
             return true
+        } catch is CancellationError {
+            return false
         } catch {
             errorMessage = errorMessageProvider(error)
             return false

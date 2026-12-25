@@ -10,3 +10,7 @@ struct AdminLoadingStateView: View {
             .accessibilityElement(children: .combine)
     }
 }
+
+#Preview("Loading") {
+    AdminLoadingStateView(title: "applications.loading")
+}

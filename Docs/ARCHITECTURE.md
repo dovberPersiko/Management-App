@@ -69,7 +69,7 @@ Dependencies are passed through initializers. There is no service locator and no
 
 ## Navigation
 
-`AdminRootView` switches between restoring, signed out and signed in. The signed-in shell is a `TabView` with one `NavigationStack` per tab that needs it. Destinations are typed `AdminRoute` values resolved with `navigationDestination(for:)`. Creation and editing use sheets.
+`AdminRootView` switches between restoring, signed out and signed in. The signed-in shell is a `TabView` with five tabs (Dashboard, Applications, Dedications, Types and Settings), each with its own `NavigationStack`. Destinations are typed `AdminRoute` values resolved with `navigationDestination(for:)`. Creation and editing use sheets.
 
 ## Error Handling
 
@@ -80,9 +80,9 @@ Dependencies are passed through initializers. There is no service locator and no
 | Any async work | `CancellationError` | Repositories pass it through unchanged instead of reporting a failure. |
 | View models | user-facing `String` | An injected `errorMessageProvider` turns errors into localized text, so view models stay free of string catalogs. |
 
-Screens show loading, empty and error states from shared views, and an error state offers retry where repeating the action is safe. One exception to localized text exists today: `operationFailed(reason:)` shows its reason, a fixed English sentence written in the Data module.
+Screens show loading, empty and error states from shared views, and an error state offers retry where repeating the action is safe.
 
-**Planned:** TASK-10 replaces that reason with a localized message. Only the applications list treats `CancellationError` separately from a failure today; the other view models follow in TASK-10. DedicationsKit keeps showing cached content when a refresh fails (TASK-18).
+A repository that cannot reach the server throws `unavailable`, and the dashboard and the applications list then show the offline state with a retry. View models treat `CancellationError` as no result, not as a failure. UI tests open the signed-in app on sample data with the Debug-only `-UITestSignedIn` launch argument. DedicationsKit keeps showing cached content when a refresh fails (TASK-18).
 
 ## Concurrency
 

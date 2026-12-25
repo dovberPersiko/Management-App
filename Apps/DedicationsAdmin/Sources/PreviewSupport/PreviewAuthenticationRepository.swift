@@ -2,8 +2,14 @@ import DedicationsDomain
 
 #if DEBUG
     actor PreviewAuthenticationRepository: AuthenticationStateObserving {
+        private let isSignedIn: Bool
+
+        init(isSignedIn: Bool = false) {
+            self.isSignedIn = isSignedIn
+        }
+
         func currentSession() async throws -> AuthenticationSession? {
-            nil
+            isSignedIn ? try await signIn(email: "", password: "") : nil
         }
 
         func signIn(email: String, password: String) async throws -> AuthenticationSession {
@@ -17,7 +23,13 @@ import DedicationsDomain
         func signOut() async throws {}
 
         func authenticationStates() -> AsyncStream<AuthenticationState> {
-            AsyncStream { $0.yield(.signedOut(reason: nil)) }
+            // A signed-in preview never changes, so it reports nothing.
+            let isSignedIn = isSignedIn
+            return AsyncStream { continuation in
+                if !isSignedIn {
+                    continuation.yield(.signedOut(reason: nil))
+                }
+            }
         }
     }
 #endif

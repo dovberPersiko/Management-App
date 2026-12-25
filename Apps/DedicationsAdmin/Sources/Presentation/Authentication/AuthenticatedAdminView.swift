@@ -6,6 +6,7 @@ struct AuthenticatedAdminView: View {
     let session: AuthenticationSession
     @Bindable var viewModel: AuthenticationViewModel
     @State private var applicationsViewModel: ApplicationsListViewModel
+    @State private var dashboardViewModel: DashboardViewModel
 
     init(
         session: AuthenticationSession,
@@ -20,12 +21,27 @@ struct AuthenticatedAdminView: View {
                 errorMessageProvider: ApplicationManagementErrorMessage.message(for:)
             )
         )
+        _dashboardViewModel = State(
+            initialValue: DashboardViewModel(
+                applications: dependencies.applicationsRepository,
+                types: dependencies.dedicationTypesRepository,
+                errorMessageProvider: ApplicationManagementErrorMessage.message(for:)
+            )
+        )
     }
 
     var body: some View {
         TabView {
+            Tab("tab.dashboard", systemImage: "chart.bar") {
+                DashboardView(viewModel: dashboardViewModel)
+            }
+
             Tab("tab.applications", systemImage: "square.grid.2x2") {
                 ApplicationsListView(viewModel: applicationsViewModel)
+            }
+
+            Tab("tab.dedications", systemImage: "text.document") {
+                DedicationsView()
             }
 
             Tab("tab.types", systemImage: "tag") {

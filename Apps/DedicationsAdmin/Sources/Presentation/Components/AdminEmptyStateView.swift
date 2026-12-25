@@ -36,3 +36,12 @@ struct AdminEmptyStateView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
+
+#Preview("Empty") {
+    AdminEmptyStateView(
+        title: "applications.empty.title",
+        systemImage: "square.grid.2x2",
+        description: "applications.empty.description",
+        actionTitle: "applications.add"
+    ) {}
+}

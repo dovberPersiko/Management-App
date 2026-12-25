@@ -11,6 +11,7 @@ public final class ApplicationsListViewModel {
         case loading
         case empty
         case content([ApplicationSummary])
+        case offline
         case failure(String)
     }
 
@@ -72,6 +73,8 @@ public final class ApplicationsListViewModel {
             state = summaries.isEmpty ? .empty : .content(summaries)
         } catch is CancellationError {
             return
+        } catch RepositoryError.unavailable {
+            state = .offline
         } catch {
             state = .failure(errorMessageProvider(error))
         }

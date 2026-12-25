@@ -3,9 +3,19 @@ import DedicationsDomain
 #if DEBUG
     actor PreviewApplicationsRepository: ApplicationsRepository {
         private var values = PreviewFixtures.applicationSummaries
+        private var isOffline: Bool
+
+        /// `isOfflineAtFirst` makes the first read fail as it does without a connection.
+        init(isOfflineAtFirst: Bool = false) {
+            isOffline = isOfflineAtFirst
+        }
 
         func applicationSummaries() async throws -> [ApplicationSummary] {
-            values
+            if isOffline {
+                isOffline = false
+                throw RepositoryError.unavailable
+            }
+            return values
         }
 
         func applications() async throws -> [Application] {

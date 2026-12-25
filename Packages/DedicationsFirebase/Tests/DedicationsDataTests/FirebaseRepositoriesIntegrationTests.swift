@@ -243,6 +243,20 @@ struct FirebaseRepositoriesIntegrationTests {
         try await applications.create(other)
     }
 
+    /// The offline state of the admin app depends on this error.
+    @Test(.timeLimit(.minutes(1)))
+    func losingTheConnectionIsReportedAsUnavailableAndRetryRecovers() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        try await Firestore.firestore().disableNetwork()
+        await #expect(throws: RepositoryError.unavailable) {
+            try await applications.applicationSummaries()
+        }
+
+        try await Firestore.firestore().enableNetwork()
+        #expect(try await applications.applicationSummaries().isEmpty)
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func cancellingATaskStopsItsListener() async throws {
         _ = try await signInAdministrator()
