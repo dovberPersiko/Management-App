@@ -197,7 +197,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] The production job cannot run without a separate approval.
 
 #### TASK-06 Database schema
-- **Status:** Done: design in [Docs/FIRESTORE_SCHEMA_V2.md](Docs/FIRESTORE_SCHEMA_V2.md). **Depends on:** 05.
+- **Status:** Done (PR #7): design in [Docs/FIRESTORE_SCHEMA_V2.md](Docs/FIRESTORE_SCHEMA_V2.md). **Depends on:** 05.
 - **Work:** specify every V2 field, limit, index and transaction, including shared dedications. First measure a prototype against Firestore's limits: [10 or 20 record lookups and 1,000 expressions per request](https://firebase.google.com/docs/firestore/quotas).
 - **Accepted when:**
   - [x] Every requirement in your schema list maps to a documented field or collection.
