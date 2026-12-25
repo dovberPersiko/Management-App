@@ -271,23 +271,23 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium fixed: the delete UI test did not scroll to the button. Low, open: of two creates that collide, the loser may be told it lacks permission instead of that the identifier is taken.
 
 #### TASK-13 Application settings
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 12.
+- **Status:** Done (PR #14), verified by the iOS run of PR #18, which contains it. **Depends on:** 12.
 - **Work:** add presentation settings and safe language changes.
 - **Accepted when:**
-  - [ ] The app and the rules both block a default-language change while dedications exist.
-  - [ ] Removing a language that has content is blocked with a clear explanation.
-  - [ ] Published settings reach the public record in the same transaction.
+  - [x] The app and the rules both block a default-language change while dedications exist.
+  - [x] Removing a language that has content is blocked with a clear explanation.
+  - [x] Published settings reach the public record in the same transaction.
 - **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. Low, fixed: the message did not say that removed dedications count. Low, open for TASK-14: the app's sample mode for UI tests has no sample dedication records yet.
 
 #### TASK-13.1 Data integrity hardening
-- **Status:** In progress: written, waits for the iOS integration tests. **Depends on:** 08, 09, 12, 13.
+- **Status:** Done (PR #15), verified by the iOS run of PR #18, which contains it. **Depends on:** 08, 09, 12, 13.
 - **Work:** finish and stress-test counters, soft deletion, guarded permanent deletion, reordering and copying.
 - **Accepted when:**
-  - [ ] Concurrency tests for create, delete, retype and reorder end with exact counters and matching public records.
-  - [ ] Permanent deletion works only on a soft-deleted record.
-  - [ ] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
-  - [ ] An interrupted operation leaves either the old state or the new state, never a mixture.
-  - [ ] A copied dedication contains no text absent from its source.
+  - [x] Concurrency tests for create, delete, retype and reorder end with exact counters and matching public records.
+  - [x] Permanent deletion works only on a soft-deleted record.
+  - [x] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
+  - [x] An interrupted operation leaves either the old state or the new state, never a mixture.
+  - [x] A copied dedication contains no text absent from its source.
 - **Note:** rebalancing moves at most eight records, the moved one included. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
 - **Found by the tests:** when two writes update the same counters at the same moment, the rules can refuse the slower one as not permitted before Firestore sees the collision, and Firestore does not retry a refusal. The app now reads and tries again, up to six times. Reproduced in the emulator with the web client: without it four of five simultaneous writes were refused, with it none.
 - **Open:** twice, a write made right after signing in reported a conflict or a refusal although nothing else had written. Seen in the emulator tests only. The likely cause is that Firestore sends it again after the sign-in reaches it. The tests now keep Firestore's log, so that the next time shows what happened.
@@ -296,68 +296,68 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 4: Dedication management
 
 #### TASK-16B Dedication types
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 13.1.
+- **Status:** Done (PR #16), verified by the iOS run of PR #18, which contains it. **Depends on:** 13.1.
 - **Work:** build type management. Seed In memory of, For recovery, For success and For blessings, and keep the existing "In merit of" (לזכות) as a fifth type.
 - **Accepted when:**
-  - [ ] A new type can be created and used without an app update.
-  - [ ] A type with references can be archived but not permanently deleted.
-  - [ ] Reference counts and order stay correct when two devices edit.
+  - [x] A new type can be created and used without an app update.
+  - [x] A type with references can be archived but not permanently deleted.
+  - [x] Reference counts and order stay correct when two devices edit.
 - **Note:** the five default types are offered in the app ("Add default types"), not written by a script, so each environment gets them without a deployment. Saving a type never changes its position; only moving does. Deactivating and archiving are one action: it keeps the public label and records when it happened. The list shows how many dedications use each type.
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (renaming a type that another device had just archived restored it) and four medium: a save could undo a reorder made elsewhere; "Add default types" could replace a default that another device had renamed; a move was not checked against its unchanged neighbors; a failed action on an empty list was not shown.
 
 #### TASK-14 Dedications list
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 16B.
+- **Status:** Done (PR #17), verified by the iOS run of PR #18, which contains it. **Depends on:** 16B.
 - **Work:** search, filters, ordering, duplication, deletion, and copying between apps.
 - **Accepted when:**
-  - [ ] Search and filters work together, tested with 500 dedications.
-  - [ ] Reordering persists and matches the order client apps receive.
-  - [ ] Copying lists the languages that will be missing before it saves.
-  - [ ] Deletion asks for confirmation and can be undone from the trash.
+  - [x] Search and filters work together, tested with 500 dedications.
+  - [x] Reordering persists and matches the order client apps receive.
+  - [x] Copying lists the languages that will be missing before it saves.
+  - [x] Deletion asks for confirmation and can be undone from the trash.
 - **Note:** the list can be reordered only while nothing is filtered out, since a position between two shown records says nothing about the hidden ones. Duplicating is a copy into the same application. A copy is always a draft.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed three medium: a copy that succeeded was reported as failed when the reload after it failed, which invited a second copy; an application whose dedications could not be read blocked choosing another; dedication counts in the applications list stayed old until a manual refresh.
 
 #### TASK-15 Dedication editor
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 14.
+- **Status:** Done (PR #18). **Depends on:** 14.
 - **Work:** build the full editor, with a language tab per supported language.
 - **Accepted when:**
-  - [ ] Every item in your editor list works for new and existing dedications.
-  - [ ] Publishing is blocked without default-language text, and other missing languages show a warning.
-  - [ ] Leaving with unsaved changes asks for confirmation.
-  - [ ] If another device changed the record, the save is refused and explained instead of overwriting it.
+  - [x] Every item in your editor list works for new and existing dedications.
+  - [x] Publishing is blocked without default-language text, and other missing languages show a warning.
+  - [x] Leaving with unsaved changes asks for confirmation.
+  - [x] If another device changed the record, the save is refused and explained instead of overwriting it.
 - **Note:** ordering is set by dragging in the list, not in the editor. An empty title is stored as the type's own title in that language; names are never filled in. The editor also publishes, unpublishes, archives and returns to draft, which TASK-22 builds on.
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (choosing a type that had been archived meanwhile left the editor asking to reload a record that did not exist) and three medium: a title taken from one type stayed after choosing another; the message for a record changed elsewhere did not say that reloading replaces the typed text; types that failed to load could not be retried.
 
 #### TASK-16A Dedication preview
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 15.
+- **Status:** Done (PR #19). PR #23 adds the test that changes every option. **Depends on:** 15.
 - **Work:** preview language, direction, placement, appearance, text size and fallback. In TASK-20 it switches to the real Kit components.
 - **Accepted when:**
-  - [ ] Each option in your list can be changed in the preview.
-  - [ ] Missing translations look the same as they will in a client app.
-  - [ ] Unsaved changes can be previewed without publishing them.
+  - [x] Each option in your list can be changed in the preview.
+  - [x] Missing translations look the same as they will in a client app.
+  - [x] Unsaved changes can be previewed without publishing them.
 - **Note:** the preview draws its own plain card until TASK-20. The fallback rule (requested language, its base language, the app default) is in the domain, so the Kit will use the same code. Direction follows the language of the text shown unless the preview overrides it. The type label is in the same language as the text, and is left out when it repeats the heading: TASK-19 and TASK-20 must do the same.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium (no way to change the direction; a type label could be in another language than the text, or repeat the heading) and one low (the preview started light on a dark device).
 
 #### TASK-22 Draft and publish workflow
-- **Status:** In progress: built across 08, 09, 14 and 15; waits for the iOS tests. **Depends on:** 15, 16A.
+- **Status:** Done, built across TASK-08, 09, 14 and 15 and verified by the iOS run of PR #19. **Depends on:** 15, 16A.
 - **Accepted when:**
-  - [ ] Editing a published dedication leaves the public version unchanged until you publish again.
-  - [ ] Publish, unpublish and archive each update private and public records together.
-  - [ ] The app shows when a published dedication has unpublished changes.
-  - [ ] Drafts cannot be read publicly.
+  - [x] Editing a published dedication leaves the public version unchanged until you publish again.
+  - [x] Publish, unpublish and archive each update private and public records together.
+  - [x] The app shows when a published dedication has unpublished changes.
+  - [x] Drafts cannot be read publicly.
 - **Evidence:** rules tests refuse public reads of private records, a public copy that differs from the published version, and a withdrawal that leaves the public copy; the repository contract covers unpublished changes, and the list marks them.
 
 ### Phase 5: DedicationsKit
 
 #### TASK-17 Swift package setup
-- **Status:** In progress: API and checks written; sample apps follow TASK-20. **Depends on:** 22.
+- **Status:** Done (PR #20, with the sample apps in PR #23). **Depends on:** 22.
 - **Work:** define the public API and configuration; support iOS 17 and newer, which matches the lowest version I found in your apps; add semantic versioning.
 - **Accepted when:**
-  - [ ] A sample SwiftUI app and a sample UIKit app integrate it using only the public API.
+  - [x] A sample SwiftUI app and a sample UIKit app integrate it using only the public API.
   - [x] Adding the Kit does not add Firebase to a client app. If it does, the Kit moves to its own repository.
-  - [ ] CI detects breaking changes to the public API.
+  - [x] CI detects breaking changes to the public API.
 - **Note:** the public API and use are in [Docs/KIT.md](Docs/KIT.md). The root package has no dependencies, so the Kit adds no Firebase. The API check compares each pull request with its base branch.
 #### TASK-18 Fetching and caching
-- **Status:** In progress: criteria verified on Linux; the iOS build follows in CI. **Depends on:** 17.
+- **Status:** Done (PR #20), verified by the iOS run of PR #23, which contains it. **Depends on:** 17.
 - **Accepted when:**
   - [x] Cached content appears at launch with no connection.
   - [x] A failed or invalid refresh never removes valid content.
@@ -368,7 +368,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026), with TASK-17:** no critical findings. Fixed one high (one dedication in a newer format stopped all updates in released apps) and two medium (any "not found" answer cleared the cache, not only Firestore's; an updated app kept a cache without the dedications its older Kit had left out).
 - **Open:** that the live service, like the emulator, answers requests without signing in is checked on the staging project.
 #### TASK-19 Dedications engine
-- **Status:** In progress: criteria verified on Linux; the iOS build follows in CI. **Depends on:** 18.
+- **Status:** Done (PR #21), verified by the iOS run of PR #23, which contains it. **Depends on:** 18.
 - **Accepted when:**
   - [x] Every rule in section 3 has tests that use an injected clock.
   - [x] The same input always gives the same output order.
@@ -378,23 +378,25 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a type label could still be in another language than the text; only the first of the device's languages was considered.
 
 #### TASK-21 Scheduled publishing
-- **Status:** In progress: written; the editor and list changes wait for the iOS build. **Depends on:** 19.
+- **Status:** Done (PR #22), verified by the iOS run of PR #23, which contains it. **Depends on:** 19.
 - **Accepted when:**
   - [x] Tests cover the exact start, the exact end and one millisecond on either side.
   - [x] Tests cover both daylight-saving changes in Israel and New York.
   - [x] An open app updates at the next start or end time without a refresh.
-  - [ ] The editor always shows which time zone its dates use.
+  - [x] The editor always shows which time zone its dates use.
 - **Evidence:** `DedicationsEngineTests` (boundaries, the four 2026 changes, and a followed selection on a manual clock) and `DedicationTimingTests`. The editor shows a time zone, which can be changed, and the list says when a published dedication starts or ended.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a suggested start kept the current seconds, which the picker does not show; the test of an open screen did not prove that the dedication appears at its start.
 
 #### TASK-20 SwiftUI components
-- **Status:** Not started. **Depends on:** 19, 21.
+- **Status:** In progress: the screenshots wait to be looked over (PR #23). **Depends on:** 19, 21.
 - **Work:** build the four components with replaceable styles, plus a UIKit wrapper.
 - **Accepted when:**
-  - [ ] Two visibly different styles work without changing Kit code.
+  - [x] Two visibly different styles work without changing Kit code.
   - [ ] Screenshots cover Hebrew, English, dark mode and the largest text size without clipping.
-  - [ ] VoiceOver reads each dedication as one clear sentence.
-  - [ ] An app can use the data API without the components.
+  - [x] VoiceOver reads each dedication as one clear sentence.
+  - [x] An app can use the data API without the components.
+- **Note:** `Examples/KitSample` also serves the first criterion of TASK-17. The administrator preview draws with `DedicationRow`.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed one medium: a screen left open refreshed only on returning to the foreground, although decision D2 promises an interval.
 
 ### Phase 6: Several applications
 

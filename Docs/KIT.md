@@ -17,7 +17,7 @@ let cached = await client.content()       // At once, without the network.
 let fresh = try await client.refresh()    // At launch and on returning to the foreground.
 ```
 
-`updates()` gives the current content and then every change. Ready-made views come later.
+`updates()` gives the current content and then every change. 
 
 ## What is shown
 
@@ -42,6 +42,23 @@ for await selection in await client.selections(for: .dedicationsScreen) { show(s
   application's limit join the others.
 - Unpublished, archived and deleted dedications are never public. An inactive type keeps its
   label on the dedications that have it.
+
+## Views
+
+```swift
+DedicationsContainer(client: client, placement: .dedicationsScreen)
+    .dedicationRowStyle(.card)
+```
+
+- `DedicationsContainer` loads, refreshes on returning to the foreground and while it stays open,
+  and follows starts and ends. Give it your own views for the dedications and for having none, or use its list.
+- `DedicationsListView`, `FeaturedDedicationsView` and `DedicationRow` are the parts.
+- A `DedicationRowStyle` changes the look, including fonts and colors. `.plain` and `.card` are
+  built in. The row itself sets the direction and reads as one VoiceOver sentence.
+- UIKit apps use `DedicationsViewController`.
+- With views of your own, use `DedicationsModel`, or the client directly.
+
+`Examples/KitSample` holds a SwiftUI and a UIKit sample (`make samples`).
 
 ## Refresh behavior
 

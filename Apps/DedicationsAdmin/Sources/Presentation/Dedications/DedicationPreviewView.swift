@@ -1,5 +1,6 @@
 import DedicationsAdminPresentation
 import DedicationsDomain
+import DedicationsKit
 import SwiftUI
 
 /// Shows the fields, saved or not, as a client app would.
@@ -30,13 +31,14 @@ struct DedicationPreviewView: View {
                 if !viewModel.form.placements.contains(placement) {
                     Text("preview.notPlaced")
                 } else if let preview = viewModel.preview(language: language) {
-                    DedicationPreviewCard(preview: preview, isFeatured: isFeatured)
-                        .environment(
-                            \.layoutDirection, forcedDirection ?? direction(of: preview.language)
-                        )
-                        .environment(\.colorScheme, isDark.wrappedValue ? .dark : .light)
-                        .dynamicTypeSize(textSize)
-                        .listRowInsets(EdgeInsets())
+                    DedicationRow(
+                        text: preview, isFeatured: isFeatured, layoutDirection: forcedDirection
+                    )
+                    .padding()
+                    .background(.background)
+                    .environment(\.colorScheme, isDark.wrappedValue ? .dark : .light)
+                    .dynamicTypeSize(textSize)
+                    .listRowInsets(EdgeInsets())
                 } else {
                     Text("preview.hidden")
                 }
@@ -82,11 +84,6 @@ struct DedicationPreviewView: View {
             get: { chosenDark ?? (colorScheme == .dark) },
             set: { chosenDark = $0 }
         )
-    }
-
-    private func direction(of language: LanguageIdentifier) -> LayoutDirection {
-        Locale.Language(identifier: language.value).characterDirection == .rightToLeft
-            ? .rightToLeft : .leftToRight
     }
 
     private func name(of language: LanguageIdentifier) -> String {

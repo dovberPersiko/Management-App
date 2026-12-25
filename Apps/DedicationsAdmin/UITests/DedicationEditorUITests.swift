@@ -52,6 +52,90 @@ final class DedicationEditorUITests: XCTestCase {
         let card = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Miriam Peretz"))
         XCTAssertTrue(card.firstMatch.waitForExistence(timeout: 30))
+        keepScreenshot("preview", of: app)
+
+        // Every option can be changed.
+        choose("Right to left", in: "Direction", showing: "By language", of: app)
+        flip("Featured", in: app)
+        flip("Dark appearance", in: app)
+        choose("Accessibility", in: "Text size", showing: "Standard", of: app)
+        keepScreenshot("preview-changed", of: app)
+
+        choose("Opening screen", in: "Screen", showing: "Dedications list", of: app)
+        XCTAssertTrue(
+            app.staticTexts["The dedication is not shown on this screen."]
+                .waitForExistence(timeout: 30))
+        choose("Dedications list", in: "Screen", showing: "Opening screen", of: app)
+
+        // Only English text was entered, so a Hebrew reader is shown the default language.
+        choose("Hebrew", in: "Language", showing: "English", of: app)
+        XCTAssertTrue(
+            app.staticTexts["No text in this language, so English is shown."]
+                .waitForExistence(timeout: 30))
+        keepScreenshot("preview-fallback", of: app)
+    }
+
+    @MainActor
+    func testChosenDatesSayWhichTimeZoneTheyUse() {
+        let app = openNewDedication()
+        flip("Set a start date", in: app)
+
+        let note = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Dates and times are in ")
+        ).firstMatch
+        scroll(to: note, in: app)
+        keepScreenshot("schedule", of: app)
+    }
+
+    /// Picks `option` from the menu of the picker named `title`, which now shows `value`.
+    @MainActor
+    private func choose(
+        _ option: String, in title: String, showing value: String, of app: XCUIApplication
+    ) {
+        let picker = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@ OR label == %@", title, value)
+        ).firstMatch
+        scroll(to: picker, in: app)
+        picker.tap()
+        let item = app.buttons[option].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 30))
+        item.tap()
+    }
+
+    @MainActor
+    private func flip(_ title: String, in app: XCUIApplication) {
+        let toggle = app.switches[title].firstMatch
+        scroll(to: toggle, in: app)
+        let before = toggle.value as? String
+        // The row is one element, and the switch inside it is what reacts to a tap.
+        let control = toggle.switches.firstMatch
+        if control.exists {
+            control.tap()
+        } else {
+            toggle.tap()
+        }
+        XCTAssertNotEqual(toggle.value as? String, before)
+    }
+
+    @MainActor
+    private func scroll(to element: XCUIElement, in app: XCUIApplication) {
+        // Down the form first, and then back up past where it started.
+        for attempt in 0..<8 where !element.exists || !element.isHittable {
+            if attempt < 3 {
+                app.swipeUp()
+            } else {
+                app.swipeDown()
+            }
+        }
+        XCTAssertTrue(element.waitForExistence(timeout: 30))
+    }
+
+    @MainActor
+    private func keepScreenshot(_ name: String, of app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor

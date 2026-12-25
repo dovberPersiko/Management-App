@@ -20,6 +20,13 @@ final class ManualClock: @unchecked Sendable {
         }
     }
 
+    /// Waits until something pauses.
+    func waitForPause() async {
+        while lock.withLock({ waiting == nil }) {
+            await Task.yield()
+        }
+    }
+
     /// Waits until something pauses, and lets it go on at the time it asked for.
     func finishPause() async {
         while true {
