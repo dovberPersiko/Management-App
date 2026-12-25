@@ -197,7 +197,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] The production job cannot run without a separate approval.
 
 #### TASK-06 Database schema
-- **Status:** Done (PR #7): design in [Docs/FIRESTORE_SCHEMA_V2.md](Docs/FIRESTORE_SCHEMA_V2.md). **Depends on:** 05.
+- **Status:** Done (PR #7): design in [Docs/FIRESTORE_SCHEMA.md](Docs/FIRESTORE_SCHEMA.md). **Depends on:** 05.
 - **Work:** specify every V2 field, limit, index and transaction, including shared dedications. First measure a prototype against Firestore's limits: [10 or 20 record lookups and 1,000 expressions per request](https://firebase.google.com/docs/firestore/quotas).
 - **Accepted when:**
   - [x] Every requirement in your schema list maps to a documented field or collection.
@@ -226,11 +226,11 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [x] Every collection is tested as anonymous, non-administrator, administrator and revoked administrator.
   - [x] Draft, archived and deleted content cannot be read publicly.
   - [ ] The rules also pass on staging, where limits are enforced for real.
-- **Not active yet:** `firebase.json` loads the V1 rules until TASK-09 moves the data layer to V2 and switches the file.
+- **Active:** TASK-09 moved the data layer and these rules became `Backend/firestore.rules`.
 - **Review (Opus 5.6, 25 December 2026):** no way around authorization or the counters was found. Many validation checks had no test that failed without them. Table-driven tests were added, and removing the conditions one at a time was used to find the gaps. Counter values must now be integers and an archive date must be the server's time.
 
 #### TASK-09 Firebase data layer
-- **Status:** Partial. **Depends on:** 08.
+- **Status:** In progress: written, waits for the iOS integration tests. **Depends on:** 08.
 - **Work:** move every multi-record change into a transaction; add listeners; remove the type-rename rebuild.
 - **Accepted when:**
   - [ ] The Firebase versions pass the shared contract suite from TASK-04.

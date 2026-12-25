@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { requireDemoProject } from "../../demo-project.mjs";
+import { requireDemoProject } from "../demo-project.mjs";
 
 const projectId = requireDemoProject(process.env.GCLOUD_PROJECT ?? "demo-dedications-local");
 
 export async function schemaRules() {
-  return readFile(new URL("../../firestore.v2.rules", import.meta.url), "utf8");
+  return readFile(new URL("../firestore.rules", import.meta.url), "utf8");
 }
 
 export async function environment(rules) {

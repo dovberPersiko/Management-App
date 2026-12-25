@@ -38,23 +38,26 @@ The repository holds two Swift packages. The root package has no external depend
 
 Repository protocols live in Domain, are `Sendable`, use `async throws`, and expose only domain models and domain errors.
 
-- `ApplicationsRepository`, `DedicationsRepository`, `DedicationTypesRepository`: administrative reads and writes. A dedication is identified by application ID and dedication ID together, because document IDs are unique only within an application.
+- `ApplicationsRepository`, `DedicationRecordsRepository`, `DedicationTypesRepository`: administrative reads and writes. A dedication is identified by application ID and dedication ID together, because document IDs are unique only within an application.
 - `AuthenticationRepository`: sign-in, session restoration and sign-out.
 - `PublishedDedicationsRepository`: read-only `PublishedDedication` projections. It never invents administrative timestamps or activation state that public documents do not hold.
 - `DedicationsCache`: local copy of the public projection. It cannot change the remote source.
 
-`DedicationRecordsRepository` is the V2 contract for dedications. It replaces `DedicationsRepository` when the Firebase adapter is rewritten in TASK-09.
+For dedication records:
+
 - Callers ask for a change (publish, archive, restore and so on) instead of writing a record. The implementation applies the `DedicationRecord` method to the stored record in one atomic step.
 - A write carries a `DedicationRecordReference` with the revision the caller read. An older revision is refused as a conflict. Reordering does not advance the revision.
 - `move` places a record after another one. `DisplayOrder` calculates the positions for every implementation.
 - `copy` keeps only the languages the target application supports and always creates a draft.
 - `recordChanges` emits the current list and then each new one.
 
-`ApplicationsObserving`, `DedicationTypesObserving` and `AuthenticationStateObserving` extend the older contracts with live updates. The Firebase authentication adapter adopted its contract in TASK-07, and the others follow in TASK-09.
+`ApplicationsObserving`, `DedicationTypesObserving` and `AuthenticationStateObserving` extend the older contracts with live updates.
 
 While a session is open, the authentication adapter listens to the administrator's own `admins/{uid}` document. The rules stop allowing that read as soon as the grant is removed, and the adapter then signs out. A disabled account keeps its token for up to an hour, so revoking access always goes through the grant.
 
-Each contract in `DedicationsRepositoryContracts` is an enum of scenarios that takes a repository factory. The in-memory implementations run them now, and the Firebase ones must run the same scenarios.
+Each contract in `DedicationsRepositoryContracts` is an enum of scenarios that takes a repository factory. The in-memory and Firebase implementations run the same scenarios.
+
+The Firebase adapters make every change in one client transaction that writes the private documents, their public copies and the counters together, and the rules check them against each other. A stored content map that does not change is never written again, so it stays identical to its public copy.
 
 Firebase implementations are in Data. Actor-backed implementations in Test Support keep unit tests offline and show that Firebase is replaceable.
 
@@ -73,7 +76,7 @@ Dependencies are passed through initializers. There is no service locator and no
 | Where | Error | Rule |
 | --- | --- | --- |
 | Domain | `DomainValidationError` | Models validate in their throwing initializers, and decoding goes through the same initializers. |
-| Repositories | `RepositoryError`, `AuthenticationError` | Data maps every Firebase error to one of these before it leaves the module. |
+| Repositories | `RepositoryError`, `AuthenticationError` | Data maps every Firebase error to one of these before it leaves the module. A change that a `DedicationRecord` method refuses is reported as its `DomainValidationError`. |
 | Any async work | `CancellationError` | Repositories pass it through unchanged instead of reporting a failure. |
 | View models | user-facing `String` | An injected `errorMessageProvider` turns errors into localized text, so view models stay free of string catalogs. |
 
@@ -86,11 +89,10 @@ Screens show loading, empty and error states from shared views, and an error sta
 - Swift 6 with complete strict concurrency checking.
 - View models are `@MainActor` and `@Observable`. Views start async work with `.task` or `Task`.
 - Domain values are immutable `Sendable` types.
-- Repository methods check for cancellation before and after backend calls. Current reads are one-shot server reads.
+- Repository methods check for cancellation before and after backend calls. One-shot reads come from the server.
 - Shared mutable state outside the main actor belongs in an actor. No Grand Central Dispatch.
-- The Firebase repositories are `@unchecked Sendable`: they hold only immutable references to Firebase objects and rely on the thread safety of the SDK. The compiler does not check this, so do not add mutable state to them.
-
-**Planned:** live updates are exposed as `AsyncSequence` values that remove their listener when iteration ends (TASK-09).
+- The Firebase repositories are `@unchecked Sendable`: they hold only immutable references to Firebase objects and rely on the thread safety of the SDK. The compiler does not check this, so keep any mutable state in a type that locks it, as `FirestoreListeners` does.
+- Live updates are `AsyncSequence` values that remove their Firestore listener when iteration ends or its task is cancelled.
 
 ## Decisions
 
@@ -109,11 +111,12 @@ Dov approved D1 to D6 on 25 December 2026.
 | D9 | Firebase types stay inside Data. | Domain is backend-independent, at the cost of mapping code. |
 | D10 | Package modules support iOS 17 while the admin app targets iOS 26. | The Kit fits older published apps but cannot use the newest APIs. The floor is confirmed before the Kit's API is frozen (TASK-17). |
 | D11 | Session restoration reloads the user, refreshes the token and reads the administrator record from the server. | Stale local identity is never treated as authorization. Restoring a session needs the network. |
-| D12 | A change to a type's titles hides affected applications, rebuilds their public content and restores them. | Public content is never mixed, but can be unavailable if the rebuild is interrupted. **Planned** replacement: a public type catalog (TASK-06 and 09). |
+| D12 | A change to a type's titles hides affected applications, rebuilds their public content and restores them. | Public content is never mixed, but can be unavailable if the rebuild is interrupted. Replaced by D13. |
+| D13 | Type names live in one public catalog that every application reads, and public dedications name their type by ID. | A rename is one write and never hides content. A reader fetches the catalog as well as the dedications. |
 
 ## Data and Security
 
-Administrative writes require Firebase Authentication and an active `admins/{uid}` record, checked by Security Rules. Clients cannot write administrator records. Public reads are limited to `publishedApps`, whose documents omit operational metadata. A public application document is the visibility gate for its dedications: private and public changes are written atomically, and bulk rebuilds stage children while the parent is absent. App Check is evaluated in TASK-25. Secrets and production identifiers stay outside Git.
+Administrative writes require Firebase Authentication and an active `admins/{uid}` record, checked by Security Rules. Clients cannot write administrator records. Public reads are limited to `publishedApps`, `publishedDedicationTypes` and `publishedCatalog`, whose documents omit operational metadata. A public application document is the visibility gate for its dedications, and private and public changes are written atomically. App Check is evaluated in TASK-25. Secrets and production identifiers stay outside Git.
 
 Local development and automated tests use emulators with the non-live `demo-dedications-local` project. Staging and production are separate Firebase projects. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Nothing is deployed to production without explicit approval.
 
@@ -123,7 +126,7 @@ Schedules, ordering, placement and language fallback are domain concerns. Stored
 
 Identifiers are typed ASCII keys with the same 128-character path contract as Firestore. Language identifiers are canonical BCP 47 tags, with the backend's limits of five languages and 35 characters. Text limits mirror Firestore, counting UTF-16 units as Security Rules do, so vowel points count toward the limit: 200 units for application names and dedication titles and names, 100 for localized type titles, 2,000 for descriptions and 255 for bundle identifiers. Bundle identifiers use reverse-DNS syntax, sort orders are nonnegative, audit timestamps are chronological, translations and placements are nonempty, and a bounded schedule ends after it starts.
 
-Publishing requires text in the application's default language only (D4). `missingLanguages(in:)` lists the supported languages without text. The V2 rules require the same. **Planned:** the V1 rules that are still loaded require every supported language until TASK-09.
+Publishing requires text in the application's default language only (D4). `missingLanguages(in:)` lists the supported languages without text. The rules require the same.
 
 ### Models
 
@@ -135,7 +138,5 @@ Publishing requires text in the application's default language only (D4). `missi
 | SupportedLanguage | `LanguageIdentifier` |
 | PublicationStatus, PublicationSchedule, Administrator | Same names |
 | Presentation settings | `PresentationSettings`, attached to `Application` when it is stored (TASK-13) |
-
-`Dedication` is the schema V1 shape that the current data layer still uses. It is removed when the data layer moves to schema V2 (TASK-09).
 
 A record changes only through its methods. The stored statuses are draft, published, unpublished and archived; a schedule, start inclusive and end exclusive, decides whether published content is upcoming, current or expired. A soft-deleted record cannot change until it is restored, and a restored published record comes back unpublished.

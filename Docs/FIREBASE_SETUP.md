@@ -151,8 +151,8 @@ No Apple applications were registered during this task because project access an
 
 ## Rules and Indexes
 
-- `Backend/firestore.rules` requires an active `admins/{uid}` grant for private paths and allows unauthenticated reads only under `publishedApps`.
-- `Backend/firestore.indexes.json` contains the indexes required by the documented administrative and public queries.
+- `Backend/firestore.rules` requires an active `admins/{uid}` grant for private paths and allows unauthenticated reads only of the `published…` collections.
+- `Backend/firestore.indexes.json` exempts the text maps from indexing. The documented queries need no composite index.
 - Rules must distinguish authenticated administrators from public readers using server-verifiable authorization, not UI state.
 - Add indexes only for implemented and tested queries; speculative indexes create maintenance cost and can hide a poor schema.
 - Test all allowed and denied paths with the Emulator Suite before any development deployment.

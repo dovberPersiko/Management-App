@@ -31,7 +31,7 @@ Use the checked-in Xcode project for normal work:
 - `make firebase-seed`: clear and load deterministic demo Firestore documents.
 - `make firebase-validate`: verify that the Firebase CLI can load Firestore rules and indexes.
 - `make firebase-rules-test`: run Firestore authorization and schema tests against emulators.
-- `make firebase-measure-schema`: measure the Schema V2 rules against the Security Rules limits.
+- `make firebase-measure-schema`: measure the Firestore rules against the Security Rules limits.
 - `make firebase-repositories-test`: run Swift Firebase repository integration tests against fresh emulators.
 
 ## Architecture and Coding Conventions

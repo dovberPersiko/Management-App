@@ -39,33 +39,40 @@ test("seeds the two demo applications with their languages", () => {
     assert.deepEqual(documents.get("apps/hebrew-community").supportedLanguages, ["he"]);
 });
 
-test("keeps counters, languages, types and public copies consistent", () => {
-    for (const [path, application] of documents) {
-        if (!/^apps\/[^/]+$/.test(path)) continue;
-        const appId = path.split("/")[1];
-        const dedications = [...documents].filter(([key]) => key.startsWith(`${path}/dedications/`));
-        const active = dedications.filter(([, data]) => data.isActive);
-        assert.equal(application.activeDedicationCount, active.length, appId);
-        assert.equal(
-            application.featuredDedicationCount,
-            active.filter(([, data]) => data.isFeatured).length,
-            appId,
-        );
-        assert.ok(documents.has(`publishedApps/${appId}`), appId);
+const childrenOf = (path) => [...documents].filter(([key]) => key.startsWith(`${path}/`) && !key.slice(path.length + 1).includes("/"));
 
-        for (const [key, data] of dedications) {
-            assert.deepEqual(
-                Object.keys(data.translations).sort(),
-                [...application.supportedLanguages].sort(),
-                key,
-            );
-            const published = documents.get(`publishedApps/${key.slice("apps/".length)}`);
-            assert.deepEqual(published.translations, data.translations, key);
-            assert.deepEqual(
-                published.typeTitles,
-                documents.get(`dedicationTypes/${data.typeId}`).localizedTitles,
-                key,
-            );
+test("keeps counters, languages, types and public copies consistent", () => {
+    const references = new Map();
+    for (const [path, application] of childrenOf("apps")) {
+        const appId = path.split("/")[1];
+        const records = childrenOf(`${path}/dedications`);
+        assert.equal(application.dedicationCount, records.length, appId);
+        assert.equal(documents.get(`bundleIdentifiers/${application.bundleIdentifier.toLowerCase()}`).appId, appId);
+
+        const gate = documents.get(`publishedApps/${appId}`);
+        for (const field of ["supportedLanguages", "defaultLanguage", "presentation"]) {
+            assert.deepEqual(gate[field], application[field], `${appId} ${field}`);
         }
+
+        for (const [key, record] of records) {
+            assert.deepEqual(Object.keys(record.draft.translations).sort(), [...application.supportedLanguages].sort(), key);
+            for (const typeId of new Set([record.draft.typeId, record.published.typeId])) {
+                references.set(typeId, (references.get(typeId) ?? 0) + 1);
+            }
+            const published = documents.get(`publishedApps/${key.slice("apps/".length)}`);
+            assert.deepEqual(published, {
+                schemaVersion: 2,
+                ...record.published,
+                sortOrder: record.sortOrder,
+                publishedAt: published.publishedAt,
+            }, key);
+        }
+    }
+
+    for (const [path, type] of childrenOf("dedicationTypes")) {
+        const typeId = path.split("/")[1];
+        assert.equal(type.referenceCount, references.get(typeId) ?? 0, typeId);
+        const published = documents.get(`publishedDedicationTypes/${typeId}`);
+        assert.deepEqual(published, { schemaVersion: 2, localizedTitles: type.localizedTitles, sortOrder: type.sortOrder }, typeId);
     }
 });

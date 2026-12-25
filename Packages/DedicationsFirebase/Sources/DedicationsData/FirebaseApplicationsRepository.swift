@@ -2,19 +2,28 @@ import DedicationsDomain
 @preconcurrency import FirebaseFirestore
 
 /// Firestore-backed administrative application storage.
-public final class FirebaseApplicationsRepository: ApplicationsRepository, @unchecked Sendable {
+///
+/// Each change writes the application, its bundle identifier reservation and its public document
+/// in one transaction.
+public final class FirebaseApplicationsRepository: ApplicationsObserving, @unchecked Sendable {
     private let firestore: Firestore
+    private let listeners = FirestoreListeners()
 
     /// Creates a repository after Firebase has been configured.
     public init(firestore: Firestore = Firestore.firestore()) {
         self.firestore = firestore
     }
 
-    /// Fetches all applications and their denormalized dedication counts in one query.
+    /// The number of streams that are still being observed.
+    public var observerCount: Int {
+        listeners.count
+    }
+
+    /// Fetches all applications with their dedication counts in one query.
     public func applicationSummaries() async throws -> [ApplicationSummary] {
         try await FirestoreRepositorySupport.perform {
             let snapshot = try await applicationsQuery().getDocuments(source: .server)
-            return try snapshot.documents.map(applicationSummary(from:))
+            return try snapshot.documents.map { try Self.summary(from: $0) }
         }
     }
 
@@ -26,166 +35,125 @@ public final class FirebaseApplicationsRepository: ApplicationsRepository, @unch
     /// Fetches one administrative application from the server.
     public func application(id: ApplicationID) async throws -> Application {
         try await FirestoreRepositorySupport.perform {
-            let snapshot = try await applicationReference(id).getDocument(source: .server)
+            let snapshot = try await firestore.applicationDocument(id)
+                .getDocument(source: .server)
             guard snapshot.exists else {
                 throw RepositoryError.notFound(resource: .application, id: id.value)
             }
-            return try application(from: snapshot)
+            return try Self.summary(from: snapshot).application
         }
     }
 
-    /// Creates an application transactionally without overwriting an existing identifier.
+    /// Creates an application without overwriting an existing identifier.
     public func create(_ application: Application) async throws {
-        try await FirestoreRepositorySupport.perform {
-            let reference = applicationReference(application.id)
-            let result = try await firestore.runTransaction { transaction, errorPointer in
-                do {
-                    let snapshot = try transaction.getDocument(reference)
-                    guard !snapshot.exists else {
-                        return false
-                    }
-
-                    transaction.setData(
-                        FirestoreDocumentData.administrativeApplication(
-                            application,
-                            createdAt: FieldValue.serverTimestamp(),
-                            activeDedicationCount: 0,
-                            featuredDedicationCount: 0
-                        ),
-                        forDocument: reference
-                    )
-                    if application.isActive {
-                        transaction.setData(
-                            FirestoreDocumentData.publishedApplication(application),
-                            forDocument: self.publishedApplicationReference(application.id)
-                        )
-                    }
-                    return true
-                } catch {
-                    errorPointer?.pointee = error as NSError
-                    return nil
-                }
-            }
-
-            guard result as? Bool == true else {
-                throw RepositoryError.conflict(
-                    resource: .application,
-                    id: application.id.value
-                )
-            }
-        }
+        try await write(application, replacing: false)
     }
 
-    /// Creates or updates an application and its public visibility gate atomically.
+    /// Creates or replaces an application with the same stable identifier.
     public func save(_ application: Application) async throws {
-        try await FirestoreRepositorySupport.perform {
-            let reference = applicationReference(application.id)
-            let snapshot = try await reference.getDocument(source: .server)
-            let createdAt = try FirestoreRepositorySupport.creationTimestamp(from: snapshot)
-            if snapshot.exists {
-                let existing = try self.application(from: snapshot)
-                if existing.supportedLanguages != application.supportedLanguages
-                    || existing.defaultLanguage != application.defaultLanguage
-                {
-                    let dedications = try await reference.collection("dedications")
-                        .getDocuments(source: .server)
-                    for dedicationSnapshot in dedications.documents {
-                        let dedicationID = try DedicationID(dedicationSnapshot.documentID)
-                        let document = try FirestoreRepositorySupport.decode(
-                            AdministrativeDedicationDocument.self,
-                            from: dedicationSnapshot
-                        )
-                        let dedication = try document.domainValue(
-                            id: dedicationID,
-                            applicationId: application.id
-                        )
-                        try application.validate(dedication: dedication)
-                    }
-                }
-            }
-            let batch = firestore.batch()
-            if snapshot.exists {
-                batch.updateData(
-                    FirestoreDocumentData.administrativeApplicationUpdate(application),
-                    forDocument: reference
-                )
-            } else {
-                batch.setData(
-                    FirestoreDocumentData.administrativeApplication(
-                        application,
-                        createdAt: createdAt,
-                        activeDedicationCount: 0,
-                        featuredDedicationCount: 0
-                    ),
-                    forDocument: reference
-                )
-            }
-
-            let publicReference = publishedApplicationReference(application.id)
-            if application.isActive {
-                batch.setData(
-                    FirestoreDocumentData.publishedApplication(application),
-                    forDocument: publicReference
-                )
-            } else {
-                batch.deleteDocument(publicReference)
-            }
-            try await batch.commit()
-        }
+        try await write(application, replacing: true)
     }
 
-    /// Deletes an application after verifying that it owns no dedications.
+    /// Deletes an application that owns no dedications.
     public func deleteApplication(id: ApplicationID) async throws {
         try await FirestoreRepositorySupport.perform {
-            let reference = applicationReference(id)
-            let snapshot = try await reference.getDocument(source: .server)
-            guard snapshot.exists else {
-                throw RepositoryError.notFound(resource: .application, id: id.value)
+            let firestore = self.firestore
+            try await firestore.performTransaction { transaction in
+                let reference = firestore.applicationDocument(id)
+                let snapshot = try transaction.getDocument(reference)
+                guard snapshot.exists else {
+                    throw RepositoryError.notFound(resource: .application, id: id.value)
+                }
+                let summary = try Self.summary(from: snapshot)
+                guard summary.dedicationCount == 0 else {
+                    throw RepositoryError.conflict(resource: .application, id: id.value)
+                }
+                transaction.deleteDocument(reference)
+                transaction.deleteDocument(
+                    firestore.bundleReservation(summary.application.bundleIdentifier))
+                transaction.deleteDocument(firestore.publishedApplicationDocument(id))
             }
-
-            let dedicationSnapshot = try await reference.collection("dedications")
-                .limit(to: 1)
-                .getDocuments(source: .server)
-            guard dedicationSnapshot.isEmpty else {
-                throw RepositoryError.conflict(resource: .application, id: id.value)
-            }
-
-            let batch = firestore.batch()
-            batch.deleteDocument(reference)
-            batch.deleteDocument(publishedApplicationReference(id))
-            try await batch.commit()
         }
     }
 
-    private func applicationReference(_ id: ApplicationID) -> DocumentReference {
-        firestore.collection("apps").document(id.value)
+    /// Emits the summaries now and after each change.
+    public func applicationSummaryChanges() async
+        -> AsyncThrowingStream<[ApplicationSummary], any Error>
+    {
+        listeners.changes(of: applicationsQuery()) { snapshot in
+            try snapshot.documents.map { try Self.summary(from: $0) }
+        }
+    }
+
+    private func write(_ application: Application, replacing: Bool) async throws {
+        try await FirestoreRepositorySupport.perform {
+            let firestore = self.firestore
+            try await firestore.performTransaction { transaction in
+                let id = application.id
+                let conflict = RepositoryError.conflict(resource: .application, id: id.value)
+                let reference = firestore.applicationDocument(id)
+                let snapshot = try transaction.getDocument(reference)
+                guard replacing || !snapshot.exists else {
+                    throw conflict
+                }
+                let existing = snapshot.exists ? try Self.summary(from: snapshot) : nil
+                // Stored texts would lose their fallback.
+                if let existing, existing.dedicationCount > 0,
+                    existing.application.defaultLanguage != application.defaultLanguage
+                {
+                    throw conflict
+                }
+
+                let previousBundle = existing?.application.bundleIdentifier.lowercased()
+                let movesReservation = previousBundle != application.bundleIdentifier.lowercased()
+                let reservation = firestore.bundleReservation(application.bundleIdentifier)
+                if movesReservation, try transaction.getDocument(reservation).exists {
+                    throw conflict
+                }
+
+                var data = FirestoreDocumentData.application(application)
+                data["updatedAt"] = FieldValue.serverTimestamp()
+                if snapshot.exists {
+                    transaction.updateData(data, forDocument: reference)
+                } else {
+                    data["createdAt"] = FieldValue.serverTimestamp()
+                    data["dedicationCount"] = 0
+                    transaction.setData(data, forDocument: reference)
+                }
+                if movesReservation {
+                    transaction.setData(["appId": id.value], forDocument: reservation)
+                    if let previousBundle {
+                        transaction.deleteDocument(firestore.bundleReservation(previousBundle))
+                    }
+                }
+
+                let publicReference = firestore.publishedApplicationDocument(id)
+                if application.isActive {
+                    transaction.setData(
+                        FirestoreDocumentData.publishedApplication(application),
+                        forDocument: publicReference
+                    )
+                } else {
+                    transaction.deleteDocument(publicReference)
+                }
+            }
+        }
     }
 
     private func applicationsQuery() -> Query {
-        firestore.collection("apps")
+        firestore.applicationCollection
             .order(by: "name")
             .order(by: FieldPath.documentID())
     }
 
-    private func publishedApplicationReference(_ id: ApplicationID) -> DocumentReference {
-        firestore.collection("publishedApps").document(id.value)
-    }
-
-    private func application(from snapshot: DocumentSnapshot) throws -> Application {
-        let id = try ApplicationID(snapshot.documentID)
-        let document = try FirestoreRepositorySupport.decode(
-            AdministrativeApplicationDocument.self,
-            from: snapshot
-        )
-        return try document.domainValue(id: id)
-    }
-
-    private func applicationSummary(from snapshot: DocumentSnapshot) throws -> ApplicationSummary {
-        let id = try ApplicationID(snapshot.documentID)
-        let document = try FirestoreRepositorySupport.decode(
-            AdministrativeApplicationDocument.self,
-            from: snapshot
-        )
-        return try document.summaryValue(id: id)
+    static func summary(from snapshot: DocumentSnapshot) throws -> ApplicationSummary {
+        try FirestoreRepositorySupport.stored(snapshot) {
+            let id = try ApplicationID(snapshot.documentID)
+            return try FirestoreRepositorySupport.decode(
+                AdministrativeApplicationDocument.self,
+                from: snapshot
+            )
+            .summaryValue(id: id)
+        }
     }
 }
