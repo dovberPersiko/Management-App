@@ -242,23 +242,23 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 3: Admin app
 
 #### TASK-10 App shell and navigation
-- **Status:** In progress: written, waits for the iOS UI tests. **Depends on:** 09.
+- **Status:** Done (PR #11), verified by the iOS run of PR #13, which contains it. **Depends on:** 09.
 - **Exists:** tabs for Applications, Types and Settings, plus loading, empty and error views.
 - **Work:** add Dashboard and Dedications, and offline and retry states.
 - **Accepted when:**
-  - [ ] All five sections open on iPhone in Hebrew and English.
-  - [ ] Each shared state has a preview and is shown by at least one real screen.
-  - [ ] Losing the connection shows the offline state, and retry recovers.
+  - [x] All five sections open on iPhone in Hebrew and English.
+  - [x] Each shared state has a preview and is shown by at least one real screen.
+  - [x] Losing the connection shows the offline state, and retry recovers.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two small ones fixed: pull to refresh on the dashboard did not wait for the load, and screenshot names used translated titles.
 
 #### TASK-11 Login screen
-- **Status:** In progress: written, waits for the iOS UI tests. **Depends on:** 07, 10.
+- **Status:** Done (PR #12), verified by the iOS run of PR #13, which contains it. **Depends on:** 07, 10.
 - **Work:** verify the existing screen, handle revocation, and add UI tests.
 - **Added:** an offline state with a retry when a signed-in administrator opens the app without a connection. Before, the sign-in screen appeared.
 - **Accepted when:**
-  - [ ] UI tests cover success, wrong password, invalid input, unauthorized account and logout.
-  - [ ] A returning administrator is not asked to sign in again.
-  - [ ] VoiceOver labels exist for every control and error.
+  - [x] UI tests cover success, wrong password, invalid input, unauthorized account and logout.
+  - [x] A returning administrator is not asked to sign in again.
+  - [x] VoiceOver labels exist for every control and error.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Three medium ones fixed: the VoiceOver check could run before the error appeared, restoring a session was not tested against Firebase, and VoiceOver did not read a new error out.
 
 #### TASK-12 Applications management
