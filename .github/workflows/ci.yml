@@ -62,7 +62,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          make kit-api-check BASELINE="origin/$GITHUB_BASE_REF"
+          sh Scripts/check-kit-api.sh "origin/$GITHUB_BASE_REF"
 
   apple:
     name: iOS build, tests and screenshots

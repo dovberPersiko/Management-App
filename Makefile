@@ -46,9 +46,7 @@ boundaries:
 # meant is listed in the allowlist, where the review sees it.
 BASELINE ?= origin/feature/dedications-management-foundation
 kit-api-check:
-	swift package diagnose-api-breaking-changes $(BASELINE) \
-		--products DedicationsKit DedicationsDomain \
-		--breakage-allowlist-path Scripts/kit-api-breakage-allowlist.txt
+	sh Scripts/check-kit-api.sh $(BASELINE)
 
 # Reads the seeded emulator through DedicationsKit, under the real security rules.
 kit-integration-test:
