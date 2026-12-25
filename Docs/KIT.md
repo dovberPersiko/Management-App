@@ -19,6 +19,21 @@ let fresh = try await client.refresh()    // At launch and on returning to the f
 
 `updates()` gives the current content and then every change. 
 
+## Adding it to an app
+
+1. In Xcode, add the package `https://github.com/dovberPersiko/Management-App` and link the
+   products `DedicationsKit` and `DedicationsDomain`. It needs iOS 17 or later and downloads
+   nothing else. Until the first version is tagged, depend on a commit. While the repository is
+   private, Xcode must be signed in to a GitHub account that can read it.
+2. In the administrator app, create the application and copy its **ID** from its details.
+3. Take the project ID from the Firebase console, under **Project settings**, and an API key as in
+   [OPERATIONS.md](OPERATIONS.md#api-key-for-client-apps).
+4. Create one `DedicationsClient`, as above, with `import DedicationsKit` and
+   `import DedicationsDomain`.
+5. Show `DedicationsContainer`, or `DedicationsViewController` in UIKit.
+6. In the administrator app, publish one dedication, and check that the app shows it, also after
+   going offline and opening it again.
+
 ## What is shown
 
 ```swift

@@ -1,6 +1,6 @@
 # Dedications Management System
 
-Foundation for centrally managing text-only dedications across multiple published iOS apps. The repository contains validated domain models, administrator authentication, application management, server-enforced Firestore authorization, Firebase repository adapters, a native administration app, and a reusable Swift package. Dedication and type editing workflows remain placeholders.
+Foundation for centrally managing text-only dedications across multiple published iOS apps. The repository contains validated domain models, administrator authentication, application management, server-enforced Firestore authorization, Firebase repository adapters, a native administration app, and a reusable Swift package. Status of each task is in [the plan](PLAN.md).
 
 ## Components
 
@@ -32,7 +32,7 @@ Docs/                     Architecture decisions
 - XcodeGen 2.45 or newer only when regenerating the checked-in project
 - Node.js, npm, and Java only when validating backend configuration locally
 
-The admin app targets iOS 26. Package modules currently target iOS 17 so they can integrate with older published apps; this compatibility floor must be confirmed before public API work starts.
+The admin app targets iOS 26. The package supports iOS 17 and later, so that older published apps can use DedicationsKit ([guide](Docs/KIT.md)).
 
 ## Getting Started
 
@@ -50,8 +50,8 @@ Run `make firebase-rules-install` once to install the pinned local Firebase CLI 
 
 Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. They need macOS with Xcode, because they run on an iOS Simulator. These cover administrator authentication, the shared repository contracts, public copies, counters under simultaneous writes, authorization failures, conflicts, and cancellation.
 
-The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a staging project.
+The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, dedications and their editor with preview, dedication types, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a staging project.
 
 ## Configuration
 
-Firebase is isolated to `DedicationsData`; Domain and Presentation remain vendor-independent. Keep `GoogleService-Info.plist`, service-account keys, and CLI tokens out of version control. Copy `.firebaserc.example` to `.firebaserc` locally and replace the staging and production placeholders. Follow [Administrator Authorization](Docs/ADMIN_AUTHORIZATION.md) to grant or revoke access without exposing privileged credentials.
+Firebase is isolated to `DedicationsData`; Domain and Presentation remain vendor-independent. Keep `GoogleService-Info.plist`, service-account keys, and CLI tokens out of version control. Copy `.firebaserc.example` to `.firebaserc` locally and replace the staging and production placeholders. Follow [Administrator Authorization](Docs/ADMIN_AUTHORIZATION.md) to grant or revoke access without exposing privileged credentials. Deployment, backup, rollback and releases are in [Operations](Docs/OPERATIONS.md).

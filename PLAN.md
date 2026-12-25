@@ -420,7 +420,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] You have run the checklist on a real iPhone against staging, including VoiceOver.
 
 #### TASK-25 Deployment and documentation
-- **Status:** Partial (setup documents exist). **Depends on:** 24.
+- **Status:** Partial. The guides are written; the rehearsals need staging. **Depends on:** 24.
 - **Work:** deployment, backup, migration, rollback, monitoring and integration guides; evaluate MFA, roles, invitations and audit trails.
 - **Accepted when:**
   - [ ] A full deployment and rollback have been rehearsed on staging.
@@ -428,6 +428,8 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] A new app can be integrated by following the guide alone.
   - [ ] You have received a recommendation on each additional security feature.
   - [ ] Production is deployed only after your explicit approval.
+- **Done so far:** [Operations](Docs/OPERATIONS.md) covers deployment, backup, rollback, schema changes, monitoring, releases and the security features. [KIT.md](Docs/KIT.md) has the steps for a new app. `Backend/admin/backup-firestore.mjs` backs up and restores on the free plan, and a test compares the data before and after in the emulator. It has not run against a live project.
+- **Review (Opus 5.6, 25 December 2026):** two findings, both fixed. Restoring an old backup would have given access back to administrators it was taken from, so grants are never restored. The guide counted unchanged refreshes only, although every change makes each installed copy read all of its application's dedications.
 
 ## 8. Remaining risks
 

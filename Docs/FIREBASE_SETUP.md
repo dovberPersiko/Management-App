@@ -4,7 +4,7 @@
 
 This repository contains no Firebase credentials and has not been connected to a live project. Never commit service-account keys, CLI tokens, or `GoogleService-Info.plist`. Apple configuration plists identify an app and project but do not grant administrative access; they are still kept local here to prevent environment mix-ups.
 
-Do not enable billing, paid Firestore features, extensions, Cloud Functions, or other paid services without explicit approval. Do not deploy to production without explicit approval. The checked-in rules permit public reads only from `publishedApps`; all administrative paths require an active administrator grant.
+Do not enable billing, paid Firestore features, extensions, Cloud Functions, or other paid services without explicit approval. Do not deploy to production without explicit approval. The checked-in rules permit public reads only from the `published…` collections; all administrative paths require an active administrator grant.
 
 ## Prerequisites
 
@@ -99,7 +99,7 @@ The local `.firebaserc` is ignored. Its aliases must remain exactly `staging` an
 firebase deploy --only firestore --project staging
 ```
 
-That command is documented for future use; do not run it until rules tests exist and deployment is approved. A production deployment would use `--project production` and requires separate explicit approval.
+Deployment needs approval. A production deployment uses `--project production`, needs separate explicit approval, and follows [Operations](OPERATIONS.md#deploying).
 
 ## Deploy to Staging From CI
 

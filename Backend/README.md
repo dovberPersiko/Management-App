@@ -18,4 +18,6 @@ Run `make firebase-rules-install` once and `make firebase-rules-test` to exercis
 
 Run `make firebase-repositories-test` to exercise the Swift Firebase repositories against fresh Auth and Firestore emulator state. They run on an iOS Simulator inside a small host app, so they need macOS with Xcode. The test target resets only the demo project and is skipped during ordinary `make test` runs.
 
+`admin/backup-firestore.mjs` backs up and restores the data ([Operations](../Docs/OPERATIONS.md#backup-and-restore)).
+
 See [Firebase Environment Setup](../Docs/FIREBASE_SETUP.md) before creating projects, registering iOS apps, changing aliases, or running any deployment command. See [Administrator Authorization](../Docs/ADMIN_AUTHORIZATION.md) for grant and revocation procedures, and [Firestore Schema](../Docs/FIRESTORE_SCHEMA.md) for document contracts.

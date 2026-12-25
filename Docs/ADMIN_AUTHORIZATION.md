@@ -17,7 +17,7 @@ The UID must exactly match the Firebase Authentication user UID. The app has log
 
 ## Grant Access
 
-Repeat these steps independently in staging and production:
+Use `Backend/admin/manage-admins.mjs`, as described in [Firebase Environment Setup](FIREBASE_SETUP.md#administrators). To do the same by hand, repeat these steps independently in staging and production:
 
 1. In Firebase Console, open **Authentication > Users** and create an email/password user. Use an individual account, not shared credentials.
 2. Copy the generated UID.
