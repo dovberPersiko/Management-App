@@ -378,23 +378,23 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a type label could still be in another language than the text; only the first of the device's languages was considered.
 
 #### TASK-21 Scheduled publishing
-- **Status:** In progress: written; the editor and list changes wait for the iOS build. **Depends on:** 19.
+- **Status:** Done (PR #22), verified by the iOS run of PR #23, which contains it. **Depends on:** 19.
 - **Accepted when:**
   - [x] Tests cover the exact start, the exact end and one millisecond on either side.
   - [x] Tests cover both daylight-saving changes in Israel and New York.
   - [x] An open app updates at the next start or end time without a refresh.
-  - [ ] The editor always shows which time zone its dates use.
+  - [x] The editor always shows which time zone its dates use.
 - **Evidence:** `DedicationsEngineTests` (boundaries, the four 2026 changes, and a followed selection on a manual clock) and `DedicationTimingTests`. The editor shows a time zone, which can be changed, and the list says when a published dedication starts or ended.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a suggested start kept the current seconds, which the picker does not show; the test of an open screen did not prove that the dedication appears at its start.
 
 #### TASK-20 SwiftUI components
-- **Status:** In progress: written; waits for the iOS build and screenshots. **Depends on:** 19, 21.
+- **Status:** In progress: the screenshots wait to be looked over (PR #23). **Depends on:** 19, 21.
 - **Work:** build the four components with replaceable styles, plus a UIKit wrapper.
 - **Accepted when:**
-  - [ ] Two visibly different styles work without changing Kit code.
+  - [x] Two visibly different styles work without changing Kit code.
   - [ ] Screenshots cover Hebrew, English, dark mode and the largest text size without clipping.
-  - [ ] VoiceOver reads each dedication as one clear sentence.
-  - [ ] An app can use the data API without the components.
+  - [x] VoiceOver reads each dedication as one clear sentence.
+  - [x] An app can use the data API without the components.
 - **Note:** `Examples/KitSample` also serves the first criterion of TASK-17. The administrator preview draws with `DedicationRow`.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed one medium: a screen left open refreshed only on returning to the foreground, although decision D2 promises an interval.
 
