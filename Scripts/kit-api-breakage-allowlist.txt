@@ -1,0 +1,6 @@
+API breakage: struct DedicationsKitDependencies has been removed
+API breakage: func DedicationsCache.store(_:applicationId:) has parameter 0 type change from [DedicationsDomain.PublishedDedication] to DedicationsDomain.PublishedContent
+API breakage: func DedicationsCache.cachedContent(applicationId:) has been added as a protocol requirement
+API breakage: func DedicationsCache.removeContent(applicationId:) has been added as a protocol requirement
+API breakage: func DedicationsCache.cachedDedications(applicationId:) has been removed
+API breakage: func DedicationsCache.removeDedications(applicationId:) has been removed

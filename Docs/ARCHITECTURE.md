@@ -9,7 +9,7 @@ This document defines the layers, the dependencies each may have, and the decisi
 ```text
 Administrator -> DedicationsAdmin --Firebase SDK--> Authentication, Cloud Firestore
                                                          |
-Consumer iOS app -> DedicationsKit --HTTPS (planned)-----+  public content only
+Consumer iOS app -> DedicationsKit --HTTPS (REST)--------+  public content only
 ```
 
 Cloud Firestore is the remote source of truth. Consumer apps are identified independently and can read only the public projections.
@@ -65,7 +65,7 @@ Firebase implementations are in Data. Actor-backed implementations in Test Suppo
 
 Dependencies are passed through initializers. There is no service locator and no DI framework.
 
-`AdminCompositionRoot` configures Firebase once, creates the concrete repositories, and hands them to `AdminDependencies`. `DedicationsKitDependencies` does the same for a consumer app with a public repository and a cache. Views and view models never construct a repository. The cost is that composition roots grow with the system.
+`AdminCompositionRoot` configures Firebase once, creates the concrete repositories, and hands them to `AdminDependencies`. `DedicationsClient` does the same for a consumer app with a content source and a cache. Views and view models never construct a repository. The cost is that composition roots grow with the system.
 
 ## Navigation
 

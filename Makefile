@@ -5,7 +5,7 @@ SIMULATOR ?= iPhone 17
 # Listed folders, so that the formatter never walks a package build folder.
 SWIFT_SOURCES = Sources Tests Apps Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
 
-.PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-dev firebase-emulators firebase-measure-schema firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build admin-ui-test boundaries kit-api-check kit-integration-test scripts-test build check firebase-dev firebase-emulators firebase-measure-schema firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -41,6 +41,22 @@ scripts-test:
 
 boundaries:
 	bash Scripts/check-module-boundaries.sh
+
+# Fails when the API that client apps use breaks against BASELINE, a git ref. A break that is
+# meant is listed in the allowlist, where the review sees it.
+BASELINE ?= origin/feature/dedications-management-foundation
+kit-api-check:
+	swift package diagnose-api-breaking-changes $(BASELINE) \
+		--products DedicationsKit DedicationsDomain \
+		--breakage-allowlist-path Scripts/kit-api-breakage-allowlist.txt
+
+# Reads the seeded emulator through DedicationsKit, under the real security rules.
+kit-integration-test:
+	$(FIREBASE_CLI) emulators:exec \
+		--config firebase.json \
+		--project $(FIREBASE_LOCAL_PROJECT) \
+		--only firestore \
+		"node Backend/seed/seed-firestore.mjs && DEDICATIONS_RUN_REST_INTEGRATION_TESTS=1 swift test --filter FirestoreRESTIntegrationTests"
 
 lint:
 	xcrun swift-format lint --strict --recursive $(SWIFT_SOURCES)
