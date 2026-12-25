@@ -10,7 +10,7 @@ violations=0
 allowed_imports() {
     case "$1" in
     Sources/DedicationsDomain) echo "Foundation" ;;
-    Sources/DedicationsData)
+    Packages/DedicationsFirebase/Sources/DedicationsData)
         echo "Foundation DedicationsDomain FirebaseAuth FirebaseCore FirebaseFirestore"
         ;;
     Sources/DedicationsKit) echo "Foundation SwiftUI DedicationsDomain" ;;
@@ -50,11 +50,18 @@ check_directory() {
     done < <(find "$root/$directory" -name '*.swift')
 }
 
-for path in "$root"/Sources/*/ "$root"/Apps/DedicationsAdmin/Sources/*/; do
+for path in "$root"/Sources/*/ "$root"/Packages/*/Sources/*/ "$root"/Apps/DedicationsAdmin/Sources/*/; do
     [[ -d "$path" ]] || continue
     directory="${path#"$root"/}"
     check_directory "${directory%/}"
 done
+
+# Consumer apps download every dependency the root package declares, even ones DedicationsKit
+# does not use, so external packages belong in a package under Packages/.
+if [[ -f "$root/Package.swift" ]] && grep -v '^[[:space:]]*//' "$root/Package.swift" | grep -q '\.package('; then
+    echo "error: the root Package.swift declares a package dependency."
+    violations=$((violations + 1))
+fi
 
 # A root with no sources would otherwise pass without checking anything.
 if [[ ! -d "$root/Sources/DedicationsDomain" || ! -d "$root/Sources/DedicationsKit" ]]; then

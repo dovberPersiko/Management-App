@@ -4,7 +4,7 @@
 
 - `Apps/DedicationsAdmin/`: native SwiftUI administration app. Keep app startup in `Application/` and feature UI in `Presentation/`.
 - `Sources/DedicationsDomain/`: entities, value objects, use cases, and repository protocols. This target must not import Firebase, SwiftUI, or concrete persistence code.
-- `Sources/DedicationsData/`: repository implementations, Firebase adapters, DTOs, and mapping code. It may depend on `DedicationsDomain`.
+- `Packages/DedicationsFirebase/`: a separate package with `DedicationsData` (repository implementations, Firebase adapters, DTOs and mapping) and its tests. It may depend on `DedicationsDomain`. The root package must keep no external dependencies.
 - `Sources/DedicationsKit/`: public consumer SDK facade and reusable SwiftUI presentation. Keep its public API small and source-compatible.
 - `Sources/DedicationsAdminPresentation/`: dependency containers and presentation-layer contracts for the admin app.
 - `Sources/DedicationsTestSupport/`: actor-backed repository and cache implementations for tests and previews.

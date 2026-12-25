@@ -2,14 +2,18 @@ FIREBASE_CLI ?= npm --prefix Backend/rules-tests exec --offline -- firebase
 FIREBASE_LOCAL_PROJECT ?= demo-dedications-local
 CONFIGURATION ?= Debug
 SIMULATOR ?= iPhone 17
+# Listed folders, so that the formatter never walks a package build folder.
+SWIFT_SOURCES = Sources Tests Apps Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
 
 .PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
+	swift build --package-path Packages/DedicationsFirebase
 
 test:
 	swift test
+	swift test --package-path Packages/DedicationsFirebase
 
 admin-build:
 	xcodebuild -project DedicationsManagement.xcodeproj \
@@ -37,10 +41,10 @@ boundaries:
 	bash Scripts/check-module-boundaries.sh
 
 lint:
-	xcrun swift-format lint --strict --recursive Sources Tests Apps
+	xcrun swift-format lint --strict --recursive $(SWIFT_SOURCES)
 
 format:
-	xcrun swift-format format --in-place --recursive Sources Tests Apps
+	xcrun swift-format format --in-place --recursive $(SWIFT_SOURCES)
 
 project:
 	xcodegen generate

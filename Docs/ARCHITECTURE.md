@@ -19,7 +19,7 @@ Cloud Firestore is the remote source of truth. Consumer apps are identified inde
 | Layer | Module or folder | Responsibility | May import |
 | --- | --- | --- | --- |
 | Domain | `Sources/DedicationsDomain` | Entities, value objects, validation, repository contracts, errors | Foundation |
-| Data | `Sources/DedicationsData` | Firebase adapters, document mapping, error mapping | Foundation, Domain, FirebaseAuth, FirebaseCore, FirebaseFirestore |
+| Data | `Packages/DedicationsFirebase/Sources/DedicationsData` | Firebase adapters, document mapping, error mapping | Foundation, Domain, FirebaseAuth, FirebaseCore, FirebaseFirestore |
 | Presentation (logic) | `Sources/DedicationsAdminPresentation` | View models and the admin dependency container | Foundation, Observation, Domain |
 | Presentation (views) | `Apps/DedicationsAdmin/Sources/Presentation`, `PreviewSupport` | SwiftUI screens, navigation and previews | Foundation, SwiftUI, CoreGraphics, AdminPresentation, Domain |
 | Composition | `Apps/DedicationsAdmin/Sources/Application` | Builds concrete dependencies, localizes error messages | Foundation, SwiftUI, AdminPresentation, Data, Domain |
@@ -29,7 +29,9 @@ Cloud Firestore is the remote source of truth. Consumer apps are identified inde
 
 Dependencies point inward. Domain imports no Firebase and no UI framework. Views never import Data, so a screen cannot reach Firebase directly.
 
-`make boundaries` (`Scripts/check-module-boundaries.sh`) enforces the "May import" column and runs in CI. A new source folder fails the check until it has a rule. When a rule changes, change the script and this table together.
+The repository holds two Swift packages. The root package has no external dependencies, because Swift Package Manager downloads every dependency a package declares, even for products an app does not use. Firebase belongs to `Packages/DedicationsFirebase`, which only the admin app and its tests use.
+
+`make boundaries` (`Scripts/check-module-boundaries.sh`) enforces the "May import" column and the empty dependency list of the root package, and runs in CI. A new source folder fails the check until it has a rule. When a rule changes, change the script and this table together.
 
 ## Repository Pattern
 
@@ -61,9 +63,9 @@ Dependencies are passed through initializers. There is no service locator and no
 | Any async work | `CancellationError` | Repositories pass it through unchanged instead of reporting a failure. |
 | View models | user-facing `String` | An injected `errorMessageProvider` turns errors into localized text, so view models stay free of string catalogs. |
 
-Screens show loading, empty and error states from shared views, and an error state offers retry where repeating the action is safe. One exception to localized text exists today: `operationFailed(reason:)` shows its reason as received, which can be a raw backend message.
+Screens show loading, empty and error states from shared views, and an error state offers retry where repeating the action is safe. One exception to localized text exists today: `operationFailed(reason:)` shows its reason, a fixed English sentence written in the Data module.
 
-**Planned:** TASK-10 replaces that raw reason with a localized message. Only the applications list treats `CancellationError` separately from a failure today; the other view models follow in TASK-10. DedicationsKit keeps showing cached content when a refresh fails (TASK-18).
+**Planned:** TASK-10 replaces that reason with a localized message. Only the applications list treats `CancellationError` separately from a failure today; the other view models follow in TASK-10. DedicationsKit keeps showing cached content when a refresh fails (TASK-18).
 
 ## Concurrency
 
@@ -72,7 +74,7 @@ Screens show loading, empty and error states from shared views, and an error sta
 - Domain values are immutable `Sendable` types.
 - Repository methods check for cancellation before and after backend calls. Current reads are one-shot server reads.
 - Shared mutable state outside the main actor belongs in an actor. No Grand Central Dispatch.
-- The Firebase repositories are `@unchecked Sendable`: they hold only immutable references to Firebase objects, which the SDK documents as thread-safe. Do not add mutable state to them.
+- The Firebase repositories are `@unchecked Sendable`: they hold only immutable references to Firebase objects and rely on the thread safety of the SDK. The compiler does not check this, so do not add mutable state to them.
 
 **Planned:** live updates are exposed as `AsyncSequence` values that remove their listener when iteration ends (TASK-09).
 
@@ -88,7 +90,7 @@ Dov approved D1 to D6 on 25 December 2026.
 | D4 | Only an application's default language is required to publish. | Nobody is pushed to invent translations. Some readers see default-language text. |
 | D5 | iOS builds and tests run on GitHub Actions macOS runners, other tests on Linux. | No Mac is needed. macOS jobs are slower, and billed if the repository is private. |
 | D6 | No Android client now. | Less work. The data format stays platform-neutral for a later reader. |
-| D7 | One repository holds a Swift package and the admin app target. | The compiler enforces module boundaries. Package and app settings are maintained together. |
+| D7 | One repository holds the admin app target, a root Swift package and a separate Firebase package. | The compiler enforces module boundaries and consumer apps download no Firebase. There are two manifests to maintain. |
 | D8 | MVVM with initializer injection. | Easy to test and trace, more wiring code. |
 | D9 | Firebase types stay inside Data. | Domain is backend-independent, at the cost of mapping code. |
 | D10 | Package modules support iOS 17 while the admin app targets iOS 26. | The Kit fits older published apps but cannot use the newest APIs. The floor is confirmed before the Kit's API is frozen (TASK-17). |
@@ -101,7 +103,7 @@ Administrative writes require Firebase Authentication and an active `admins/{uid
 
 Local development and automated tests use emulators with the non-live `demo-dedications-local` project. Staging and production are separate Firebase projects. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Nothing is deployed to production without explicit approval.
 
-Schedules, ordering, placement and language fallback are domain concerns. Stored instants are UTC, and time-based logic takes an injected clock.
+Schedules, ordering, placement and language fallback are domain concerns. Stored instants are UTC. **Planned:** time-based display logic takes an injected clock (TASK-19 and 21); today view models read `Date.now`.
 
 ## Domain Validation
 
