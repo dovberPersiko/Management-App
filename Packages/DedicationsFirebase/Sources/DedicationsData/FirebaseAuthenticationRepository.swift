@@ -55,8 +55,10 @@ public final class FirebaseAuthenticationRepository: AuthenticationStateObservin
             throw AuthenticationError.invalidCredentials
         }
 
-        // Changing users must not look like the watched user disappearing.
+        // End any open session first, so that a failed attempt leaves nobody signed in. The watch
+        // stops before that, so that changing users does not look like the session expiring.
         stopWatching()
+        try? auth.signOut()
         var didSignIn = false
         defer {
             if !didSignIn {

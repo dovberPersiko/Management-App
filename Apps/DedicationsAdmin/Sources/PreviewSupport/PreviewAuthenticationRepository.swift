@@ -1,7 +1,7 @@
 import DedicationsDomain
 
 #if DEBUG
-    actor PreviewAuthenticationRepository: AuthenticationRepository {
+    actor PreviewAuthenticationRepository: AuthenticationStateObserving {
         func currentSession() async throws -> AuthenticationSession? {
             nil
         }
@@ -15,5 +15,9 @@ import DedicationsDomain
         }
 
         func signOut() async throws {}
+
+        func authenticationStates() -> AsyncStream<AuthenticationState> {
+            AsyncStream { $0.yield(.signedOut(reason: nil)) }
+        }
     }
 #endif

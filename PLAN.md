@@ -216,6 +216,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] Emulator tests cover login, logout, restoration, disabled accounts and non-administrators.
   - [ ] Revoking an administrator blocks the next request and returns an open app to the login screen.
   - [x] No client can create or change an administrator record. (rules tests)
+- **Review (Opus 5.6, 25 December 2026):** three important findings, all fixed: a preview repository no longer compiled, a new integration test would not compile, and `grant` would have trusted an account a stranger registered first. Also fixed: a failed sign-in over an open session, and the administrator list stopping at 100.
 
 #### TASK-08 Security rules
 - **Status:** Partial. **Depends on:** 06, 07.

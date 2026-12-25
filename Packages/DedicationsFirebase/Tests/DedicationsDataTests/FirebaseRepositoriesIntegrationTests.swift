@@ -251,6 +251,7 @@ struct FirebaseRepositoriesIntegrationTests {
             method: "POST",
             body: JSONSerialization.data(
                 withJSONObject: ["localId": credential.user.uid, "disableUser": true]
+                    as [String: Any]
             )
         )
 

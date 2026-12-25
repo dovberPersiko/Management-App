@@ -5,7 +5,10 @@
 //   node Backend/admin/manage-admins.mjs revoke --project <id> --email <email> --confirm <id> [--disable]
 //   node Backend/admin/manage-admins.mjs list   --project <id> --confirm <id>
 //
-// The account must already exist in Firebase Authentication. For a live project, sign in with
+// The account must already exist in Firebase Authentication. Anyone can register an address
+// through the public API unless sign-up is turned off, so `grant` refuses a new administrator
+// whose account has already signed in. Check such an account before adding --allow-used-account.
+// For a live project, sign in with
 // `gcloud auth login` first. No key file is read or written.
 // Add --emulator instead of --confirm to use the local emulators.
 import { execFileSync } from "node:child_process";
@@ -25,6 +28,7 @@ const { values, positionals } = parseArgs({
         confirm: { type: "string" },
         emulator: { type: "boolean", default: false },
         disable: { type: "boolean", default: false },
+        "allow-used-account": { type: "boolean", default: false },
     },
 });
 
@@ -82,7 +86,8 @@ async function findAccount(query) {
 const grantName = (userId) => `${databaseName}/documents/admins/${userId}`;
 
 function readGrant(userId) {
-    return request(`${firestoreURL}/${grantName(userId)}`, undefined, { allowMissing: true });
+    const url = `${firestoreURL}/${databaseName}/documents/admins/${encodeURIComponent(userId)}`;
+    return request(url, undefined, { allowMissing: true });
 }
 
 async function writeGrant(userId, isActive, isNew) {
@@ -102,9 +107,25 @@ async function writeGrant(userId, isActive, isNew) {
     });
 }
 
+async function* allGrants() {
+    let pageToken = "";
+    do {
+        const page = await request(
+            `${firestoreURL}/${databaseName}/documents/admins?pageSize=100&pageToken=${encodeURIComponent(pageToken)}`);
+        yield* page.documents ?? [];
+        pageToken = page.nextPageToken ?? "";
+    } while (pageToken);
+}
+
+const isoTime = (milliseconds) => new Date(Number(milliseconds)).toISOString();
+
+// Whether anyone has ever been issued a token for this account. The emulator sets `lastLoginAt`
+// to the creation time even for an account that nobody signed in to.
+const hasSignedIn = (account) => Boolean(account.lastRefreshAt)
+    || (account.lastLoginAt !== undefined && account.lastLoginAt !== account.createdAt);
+
 if (command === "list") {
-    const result = await request(`${firestoreURL}/${databaseName}/documents/admins?pageSize=100`);
-    for (const document of result.documents ?? []) {
+    for await (const document of allGrants()) {
         const userId = document.name.split("/").pop();
         const account = await findAccount({ localId: [userId] });
         const state = document.fields.isActive?.booleanValue ? "active" : "revoked";
@@ -117,6 +138,13 @@ if (command === "list") {
     const grant = await readGrant(userId);
 
     if (command === "grant") {
+        // An owner-created account has never signed in. One that has may belong to a stranger who
+        // registered the address first.
+        if (!grant && hasSignedIn(account) && !values["allow-used-account"]) {
+            fail(`the account for ${values.email} has already signed in (created ${isoTime(account.createdAt)}). `
+                + "Someone else may have registered this address. "
+                + "If you created it yourself, repeat with --allow-used-account.");
+        }
         await writeGrant(userId, true, !grant);
         console.log(`${values.email} is an administrator of ${project}.`);
         if (account.disabled) console.log("The account is disabled and still cannot sign in.");

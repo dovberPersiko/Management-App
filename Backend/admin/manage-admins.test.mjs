@@ -28,6 +28,16 @@ async function account(action, email) {
     return response.json();
 }
 
+// Creates an account the way the Firebase console does: without signing it in.
+async function createAsOwner(email) {
+    const response = await fetch(`${auth}/projects/${demoProjectId}/accounts`, {
+        method: "POST",
+        headers: { authorization: "Bearer owner", "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+    });
+    return response.json();
+}
+
 async function grantOf(userId) {
     const response = await fetch(`${documents}/admins/${userId}`, {
         headers: { authorization: "Bearer owner" },
@@ -39,7 +49,7 @@ const uniqueEmail = () => `admin-${Date.now()}-${Math.random().toString(16).slic
 
 test("grants, revokes and grants again, keeping the creation time", async () => {
     const email = uniqueEmail();
-    const { localId } = await account("signUp", email);
+    const { localId } = await createAsOwner(email);
 
     const granted = manage("grant", email);
     assert.equal(granted.status, 0, granted.stderr);
@@ -65,7 +75,7 @@ test("grants, revokes and grants again, keeping the creation time", async () => 
 
 test("revoking with --disable also stops the account from signing in", async () => {
     const email = uniqueEmail();
-    const { localId } = await account("signUp", email);
+    const { localId } = await createAsOwner(email);
     assert.equal(manage("grant", email).status, 0);
 
     const revoked = manage("revoke", email, "--disable");
@@ -73,6 +83,20 @@ test("revoking with --disable also stops the account from signing in", async () 
     assert.equal(revoked.status, 0, revoked.stderr);
     assert.equal((await grantOf(localId)).isActive.booleanValue, false);
     assert.equal((await account("signInWithPassword", email)).error.message, "USER_DISABLED");
+});
+
+test("an account that signed itself up is not trusted by default", async () => {
+    const email = uniqueEmail();
+    const { localId } = await account("signUp", email);
+
+    const refused = manage("grant", email);
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stderr, /has already signed in/);
+    assert.equal(await grantOf(localId), null);
+
+    const allowed = manage("grant", email, "--allow-used-account");
+    assert.equal(allowed.status, 0, allowed.stderr);
+    assert.equal((await grantOf(localId)).isActive.booleanValue, true);
 });
 
 test("an unknown address grants nothing", () => {
