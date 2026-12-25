@@ -107,8 +107,13 @@ final class DedicationEditorUITests: XCTestCase {
 
     @MainActor
     private func scroll(to element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<5 where !element.exists || !element.isHittable {
-            app.swipeUp()
+        // Down the form first, and then back up past where it started.
+        for attempt in 0..<8 where !element.exists || !element.isHittable {
+            if attempt < 3 {
+                app.swipeUp()
+            } else {
+                app.swipeDown()
+            }
         }
         XCTAssertTrue(element.waitForExistence(timeout: 30))
     }
