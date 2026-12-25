@@ -11,8 +11,7 @@ struct ApplicationsManagementViewModelTests {
         let application = try makeApplication()
         let summary = try ApplicationSummary(
             application: application,
-            activeDedicationCount: 7,
-            featuredDedicationCount: 2
+            dedicationCount: 7
         )
         let repository = try InMemoryApplicationsRepository(summaries: [summary])
         let viewModel = ApplicationsListViewModel(repository: repository)
@@ -26,8 +25,7 @@ struct ApplicationsManagementViewModelTests {
     func searchMatchesNameBundleIdentifierAndApplicationID() async throws {
         let first = try ApplicationSummary(
             application: makeApplication(),
-            activeDedicationCount: 1,
-            featuredDedicationCount: 0
+            dedicationCount: 1
         )
         let second = try ApplicationSummary(
             application: makeApplication(
@@ -35,8 +33,7 @@ struct ApplicationsManagementViewModelTests {
                 name: "Community Prayers",
                 bundleIdentifier: "org.example.prayers"
             ),
-            activeDedicationCount: 2,
-            featuredDedicationCount: 1
+            dedicationCount: 2
         )
         let viewModel = ApplicationsListViewModel(
             repository: try InMemoryApplicationsRepository(summaries: [first, second]),
@@ -58,8 +55,7 @@ struct ApplicationsManagementViewModelTests {
         let application = try makeApplication()
         let summary = try ApplicationSummary(
             application: application,
-            activeDedicationCount: 5,
-            featuredDedicationCount: 3
+            dedicationCount: 5
         )
         let repository = try InMemoryApplicationsRepository(summaries: [summary])
         let viewModel = ApplicationsListViewModel(
@@ -72,8 +68,7 @@ struct ApplicationsManagementViewModelTests {
         let updated = try #require(viewModel.visibleSummaries.first)
         #expect(updated.id == application.id)
         #expect(!updated.application.isActive)
-        #expect(updated.activeDedicationCount == 5)
-        #expect(updated.featuredDedicationCount == 3)
+        #expect(updated.dedicationCount == 5)
         #expect(try await repository.application(id: application.id) == updated.application)
     }
 

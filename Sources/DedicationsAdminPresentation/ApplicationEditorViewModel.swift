@@ -173,6 +173,7 @@ public final class ApplicationEditorViewModel {
             supportedLanguages: try supportedLanguages.map(LanguageIdentifier.init),
             defaultLanguage: try LanguageIdentifier(defaultLanguage),
             isActive: isActive,
+            presentation: originalApplication?.presentation ?? .standard,
             createdAt: createdAt,
             updatedAt: updatedAt
         )

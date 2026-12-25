@@ -7,14 +7,16 @@ import Testing
 func adminDependenciesAcceptInMemoryRepositories() async throws {
     let dependencies = AdminDependencies(
         applicationsRepository: try InMemoryApplicationsRepository(),
-        dedicationsRepository: try InMemoryDedicationsRepository(),
+        dedicationsRepository: try InMemoryDedicationRecordsRepository(
+            applications: InMemoryApplicationsRepository()
+        ),
         dedicationTypesRepository: try InMemoryDedicationTypesRepository(),
         authenticationRepository: InMemoryAuthenticationRepository()
     )
 
     #expect(try await dependencies.applicationsRepository.applications().isEmpty)
     #expect(
-        try await dependencies.dedicationsRepository.dedications(
+        try await dependencies.dedicationsRepository.records(
             applicationId: ApplicationID("application")
         ).isEmpty)
     #expect(try await dependencies.dedicationTypesRepository.dedicationTypes().isEmpty)

@@ -5,7 +5,7 @@ public struct AdminDependencies: Sendable {
     /// Administrative application storage.
     public let applicationsRepository: any ApplicationsRepository
     /// Administrative dedication storage.
-    public let dedicationsRepository: any DedicationsRepository
+    public let dedicationsRepository: any DedicationRecordsRepository
     /// Administrative dedication-type storage.
     public let dedicationTypesRepository: any DedicationTypesRepository
     /// Administrator authentication.
@@ -14,7 +14,7 @@ public struct AdminDependencies: Sendable {
     /// Creates a dependency container from replaceable repository implementations.
     public init(
         applicationsRepository: any ApplicationsRepository,
-        dedicationsRepository: any DedicationsRepository,
+        dedicationsRepository: any DedicationRecordsRepository,
         dedicationTypesRepository: any DedicationTypesRepository,
         authenticationRepository: any AuthenticationStateObserving
     ) {

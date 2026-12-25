@@ -7,73 +7,22 @@ import Testing
 @Test
 func administrativeRepositoriesSupportReplaceableCRUDImplementations() async throws {
     let application = try makeRepositoryTestApplication()
-    let dedication = try makeRepositoryTestDedication(applicationId: application.id)
     let dedicationType = try makeRepositoryTestDedicationType()
 
     let applications: any ApplicationsRepository = try InMemoryApplicationsRepository()
-    let dedications: any DedicationsRepository = try InMemoryDedicationsRepository()
     let types: any DedicationTypesRepository = try InMemoryDedicationTypesRepository()
 
     try await applications.save(application)
-    try await dedications.save(dedication)
     try await types.save(dedicationType)
 
     #expect(try await applications.application(id: application.id) == application)
-    #expect(
-        try await dedications.dedication(
-            id: dedication.id,
-            applicationId: application.id
-        ) == dedication
-    )
     #expect(try await types.dedicationType(id: dedicationType.id) == dedicationType)
 
     try await applications.deleteApplication(id: application.id)
-    try await dedications.deleteDedication(
-        id: dedication.id,
-        applicationId: application.id
-    )
     try await types.deleteDedicationType(id: dedicationType.id)
 
     #expect(try await applications.applications().isEmpty)
-    #expect(try await dedications.dedications(applicationId: application.id).isEmpty)
     #expect(try await types.dedicationTypes().isEmpty)
-}
-
-@Test
-func dedicationIdentityIsScopedToItsApplication() async throws {
-    let firstApplicationId = try ApplicationID("first-app")
-    let secondApplicationId = try ApplicationID("second-app")
-    let first = try makeRepositoryTestDedication(applicationId: firstApplicationId)
-    let second = try makeRepositoryTestDedication(applicationId: secondApplicationId)
-    let repository: any DedicationsRepository = try InMemoryDedicationsRepository(
-        dedications: [first, second]
-    )
-
-    #expect(
-        try await repository.dedication(
-            id: first.id,
-            applicationId: firstApplicationId
-        ) == first
-    )
-    #expect(
-        try await repository.dedication(
-            id: second.id,
-            applicationId: secondApplicationId
-        ) == second
-    )
-
-    try await repository.deleteDedication(
-        id: first.id,
-        applicationId: firstApplicationId
-    )
-
-    #expect(try await repository.dedications(applicationId: firstApplicationId).isEmpty)
-    #expect(
-        try await repository.dedication(
-            id: second.id,
-            applicationId: secondApplicationId
-        ) == second
-    )
 }
 
 @Test
@@ -185,26 +134,6 @@ private func makeRepositoryTestApplication() throws -> Application {
         supportedLanguages: [english],
         defaultLanguage: english,
         isActive: true,
-        createdAt: repositoryTestDate,
-        updatedAt: repositoryTestDate
-    )
-}
-
-private func makeRepositoryTestDedication(applicationId: ApplicationID) throws -> Dedication {
-    let english = try LanguageIdentifier("en")
-    return try Dedication(
-        id: DedicationID("repository-test-dedication"),
-        applicationId: applicationId,
-        typeId: DedicationTypeID("repository-test-type"),
-        translations: [
-            english: try DedicationTranslation(title: "For success", name: "Example Person")
-        ],
-        isFeatured: true,
-        placements: [.splash],
-        isActive: true,
-        startDate: nil,
-        endDate: nil,
-        sortOrder: 0,
         createdAt: repositoryTestDate,
         updatedAt: repositoryTestDate
     )

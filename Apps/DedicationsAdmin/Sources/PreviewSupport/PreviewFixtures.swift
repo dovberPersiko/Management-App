@@ -44,13 +44,11 @@ import Foundation
                 return try [
                     ApplicationSummary(
                         application: applications[0],
-                        activeDedicationCount: 12,
-                        featuredDedicationCount: 3
+                        dedicationCount: 12
                     ),
                     ApplicationSummary(
                         application: applications[1],
-                        activeDedicationCount: 4,
-                        featuredDedicationCount: 1
+                        dedicationCount: 4
                     ),
                 ]
             } catch {

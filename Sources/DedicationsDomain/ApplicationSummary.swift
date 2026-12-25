@@ -2,10 +2,8 @@
 public struct ApplicationSummary: Identifiable, Equatable, Sendable {
     /// The managed application.
     public let application: Application
-    /// Number of active dedications owned by the application.
-    public let activeDedicationCount: Int
-    /// Number of featured dedications owned by the application.
-    public let featuredDedicationCount: Int
+    /// Number of dedication records the application owns, including soft-deleted ones.
+    public let dedicationCount: Int
 
     /// The application's stable identifier.
     public var id: ApplicationID {
@@ -13,26 +11,15 @@ public struct ApplicationSummary: Identifiable, Equatable, Sendable {
     }
 
     /// Creates a validated application summary.
-    public init(
-        application: Application,
-        activeDedicationCount: Int,
-        featuredDedicationCount: Int
-    ) throws {
-        guard activeDedicationCount >= 0 else {
+    public init(application: Application, dedicationCount: Int) throws {
+        guard dedicationCount >= 0 else {
             throw DomainValidationError.negativeCount(
-                field: "application.activeDedicationCount",
-                value: activeDedicationCount
-            )
-        }
-        guard featuredDedicationCount >= 0 else {
-            throw DomainValidationError.negativeCount(
-                field: "application.featuredDedicationCount",
-                value: featuredDedicationCount
+                field: "application.dedicationCount",
+                value: dedicationCount
             )
         }
 
         self.application = application
-        self.activeDedicationCount = activeDedicationCount
-        self.featuredDedicationCount = featuredDedicationCount
+        self.dedicationCount = dedicationCount
     }
 }
