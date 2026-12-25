@@ -198,6 +198,37 @@ struct DedicationEditorViewModelTests {
         #expect(editor.form.translations[1].title == "כותרת משלי")
     }
 
+    @Test
+    func unsavedFieldsArePreviewedWithTheReadersFallback() async throws {
+        let world = try World()
+        let editor = world.editor()
+        await editor.load()
+        let english = try LanguageIdentifier("en")
+        let hebrew = try LanguageIdentifier("he")
+        #expect(editor.preview(language: english) == nil)
+
+        editor.form.translations[0].name = "Sarah"
+        editor.form.translations[0].details = "A note"
+
+        let shown = try #require(editor.preview(language: hebrew))
+        #expect(shown.language == english)
+        #expect(shown.name == "Sarah")
+        #expect(shown.title == "In memory of")
+        // The heading came from the type, so the label would only repeat it.
+        #expect(shown.typeTitle == nil)
+        #expect(shown.details == "A note")
+        #expect(await world.stored().isEmpty)
+
+        editor.form.translations[0].title = "Remembering"
+        #expect(editor.preview(language: hebrew)?.typeTitle == "In memory of")
+        editor.form.translations[0].title = ""
+
+        editor.form.translations[0].name = ""
+        editor.form.translations[1].name = "שרה"
+        #expect(editor.preview(language: english) == nil)
+        #expect(editor.preview(language: hebrew)?.language == hebrew)
+    }
+
     /// One application, one active type and no records.
     private struct World {
         let application: Application

@@ -36,6 +36,25 @@ final class DedicationEditorUITests: XCTestCase {
     }
 
     @MainActor
+    func testUnsavedTextCanBePreviewed() {
+        let app = openNewDedication()
+        type("Miriam Peretz", into: "dedication-name", in: app)
+        type("In memory of", into: "dedication-title", in: app)
+        let preview = app.buttons["Preview"]
+        for _ in 0..<5 where !preview.exists || !preview.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(preview.waitForExistence(timeout: 30))
+        preview.tap()
+
+        XCTAssertTrue(app.navigationBars["Preview"].waitForExistence(timeout: 30))
+        // The card is read as one element.
+        let card = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Miriam Peretz"))
+        XCTAssertTrue(card.firstMatch.waitForExistence(timeout: 30))
+    }
+
+    @MainActor
     private func openNewDedication() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
