@@ -14,6 +14,9 @@ settings:
 packages:
   DedicationsManagement:
     path: .
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    exactVersion: 12.5.0
 targets:
   DedicationsAdmin:
     type: application
@@ -71,3 +74,47 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: true
         PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdminUITests
+  FirebaseTestHost:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Tests/FirebaseTestHost
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsFirebaseTestHost
+  DedicationsFirebaseTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Tests/DedicationsDataTests/FirebaseRepositoriesIntegrationTests.swift
+    dependencies:
+      - target: FirebaseTestHost
+      - package: DedicationsManagement
+        product: DedicationsData
+      - package: DedicationsManagement
+        product: DedicationsDomain
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseFirestore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsFirebaseTests
+        OTHER_LDFLAGS: "$(inherited) -ObjC"
+schemes:
+  DedicationsFirebaseTests:
+    build:
+      targets:
+        FirebaseTestHost: all
+        DedicationsFirebaseTests: [test]
+    test:
+      config: Debug
+      targets:
+        - DedicationsFirebaseTests

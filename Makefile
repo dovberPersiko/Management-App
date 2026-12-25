@@ -64,12 +64,18 @@ firebase-rules-test:
 		--only auth,firestore \
 		'npm --prefix Backend/rules-tests test'
 
+# The tests run on a Simulator inside a host app, because Firebase Authentication needs the keychain.
 firebase-repositories-test:
 	$(FIREBASE_CLI) emulators:exec \
 		--config firebase.json \
 		--project $(FIREBASE_LOCAL_PROJECT) \
 		--only auth,firestore \
-		'DEDICATIONS_RUN_FIREBASE_INTEGRATION_TESTS=1 swift test --filter FirebaseRepositoriesIntegrationTests'
+		"TEST_RUNNER_DEDICATIONS_RUN_FIREBASE_INTEGRATION_TESTS=1 xcodebuild \
+			-project DedicationsManagement.xcodeproj \
+			-scheme DedicationsFirebaseTests \
+			-destination 'platform=iOS Simulator,name=$(SIMULATOR)' \
+			-derivedDataPath '$(CURDIR)/.build/DerivedData' \
+			test"
 
 firebase-seed:
 	FIREBASE_PROJECT_ID=$(FIREBASE_LOCAL_PROJECT) \

@@ -79,9 +79,12 @@ jobs:
         run: |
           npm --prefix Backend/rules-tests ci
           make firebase-repositories-test
+      # Later steps still run after a test failure, so one run reports every problem.
       - name: Build the Release configuration
+        if: ${{ !cancelled() }}
         run: make admin-build CONFIGURATION=Release
       - name: Run UI tests
+        if: ${{ !cancelled() }}
         run: make admin-ui-test
       - name: Export screenshots
         if: always()

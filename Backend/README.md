@@ -16,6 +16,6 @@ In another terminal, run `make firebase-seed` to clear and load the safe demo Fi
 
 Run `make firebase-rules-install` once and `make firebase-rules-test` to exercise both Authentication and Firestore emulators. The suite covers public reads, denied writes, non-administrators, administrator grants, schema validation, ownership, schedules, placements, atomic publication, logout, and revocation. The CLI is pinned as a local npm dependency; Node.js, npm, and Java are required, and no live project is contacted.
 
-Run `make firebase-repositories-test` to exercise the Swift Firebase repositories against fresh Auth and Firestore emulator state. The test target resets only the demo project and is skipped during ordinary `make test` runs.
+Run `make firebase-repositories-test` to exercise the Swift Firebase repositories against fresh Auth and Firestore emulator state. They run on an iOS Simulator inside a small host app, so they need macOS with Xcode. The test target resets only the demo project and is skipped during ordinary `make test` runs.
 
 See [Firebase Environment Setup](../Docs/FIREBASE_SETUP.md) before creating projects, registering iOS apps, changing aliases, or running any deployment command. See [Administrator Authorization](../Docs/ADMIN_AUTHORIZATION.md) for grant and revocation procedures, and [Firestore Schema](../Docs/FIRESTORE_SCHEMA.md) for document contracts.
