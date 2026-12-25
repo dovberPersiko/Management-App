@@ -274,7 +274,8 @@ struct FirebaseRepositoriesIntegrationTests {
         let other = try makeApplication(id: "other-app", isActive: true)
         try await applications.create(original)
         await #expect(
-            throws: RepositoryError.conflict(resource: .application, id: "other-app")
+            throws: RepositoryError.conflict(
+                resource: .bundleIdentifier, id: other.bundleIdentifier)
         ) {
             try await applications.create(other)
         }
