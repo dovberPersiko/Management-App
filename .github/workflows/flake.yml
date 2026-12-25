@@ -1,0 +1,39 @@
+name: Repeat the Firebase repository tests
+
+on:
+  push:
+    branches: [debug/firebase-flake]
+
+permissions:
+  contents: read
+
+jobs:
+  repeat:
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm --prefix Backend/rules-tests ci
+      - name: Run the tests 15 times
+        run: |
+          failed=0
+          for i in $(seq 1 30); do
+            if make firebase-repositories-test > run.log 2>&1; then
+              echo "run $i passed"
+            else
+              failed=$((failed + 1))
+              echo "run $i FAILED"
+              grep -E "✘|DIAG|returned [0-9]|TEST FAILED" run.log || tail -30 run.log
+              grep -iE "exception|error|denied|warn" firestore-debug.log 2>/dev/null | tail -30 || true
+              xcrun simctl spawn booted log show --style compact --last 3m 2>/dev/null \
+                | grep -E "FirebaseFirestore|I-FST|PERMISSION|permission" | tail -40 || true
+            fi
+          done
+          echo "RESULT: $failed of 30 runs failed"
