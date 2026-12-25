@@ -7,6 +7,7 @@ struct ApplicationDetailsView: View {
     let isDeleting: Bool
     let editApplication: (Application) -> Void
     let deleteApplication: () -> Void
+    let addDedication: () -> Void
 
     @State private var isConfirmingDeletion = false
 
@@ -43,9 +44,7 @@ struct ApplicationDetailsView: View {
                 LabeledContent("applications.count.dedications") {
                     Text(summary.dedicationCount, format: .number)
                 }
-                NavigationLink(value: AdminRoute.dedicationEditor(summary.id)) {
-                    Label("dedication.add", systemImage: "plus")
-                }
+                Button("dedication.add", systemImage: "plus", action: addDedication)
             }
 
             if let errorMessage {
@@ -108,7 +107,8 @@ struct ApplicationDetailsView: View {
                     errorMessage: nil,
                     isDeleting: false,
                     editApplication: { _ in },
-                    deleteApplication: {}
+                    deleteApplication: {},
+                    addDedication: {}
                 )
             }
         }

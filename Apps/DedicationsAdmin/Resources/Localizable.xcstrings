@@ -1128,18 +1128,263 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת הקדשה" } }
       }
     },
-    "dedication.editor.placeholder.description" : {
+    "dedication.archive" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication fields and validation will be implemented in a later task." } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "שדות ההקדשה והאימות ייושמו במשימה עתידית." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Archive" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "העברה לארכיון" } }
       }
     },
-    "dedication.editor.placeholder.title" : {
+    "dedication.details" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication Editor" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "עורך הקדשות" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Description (optional)" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תיאור (לא חובה)" } }
+      }
+    },
+    "dedication.discard.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Discard Changes" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ביטול השינויים" } }
+      }
+    },
+    "dedication.discard.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Discard unsaved changes?" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לבטל את השינויים שלא נשמרו?" } }
+      }
+    },
+    "dedication.display" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Display" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הצגה" } }
+      }
+    },
+    "dedication.editor.new.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Dedication" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשה חדשה" } }
+      }
+    },
+    "dedication.error.defaultRequired %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Publishing needs a name and title in %@." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לפרסום צריך שם וכותרת בשפה: %@." } }
+      }
+    },
+    "dedication.error.incomplete %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add both a name and a title in %@, or clear that language." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "צריך גם שם וגם כותרת בשפה: %@, או למחוק את הטקסט בה." } }
+      }
+    },
+    "dedication.error.invalidDates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The end must be after the start." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מועד הסיום צריך להיות אחרי מועד ההתחלה." } }
+      }
+    },
+    "dedication.error.invalidFields" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check the length of the texts and try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בדקו את אורך הטקסטים ונסו שוב." } }
+      }
+    },
+    "dedication.error.placementRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose where to show the dedication." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בחרו היכן להציג את ההקדשה." } }
+      }
+    },
+    "dedication.error.textRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a name in at least one language." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הזינו שם בשפה אחת לפחות." } }
+      }
+    },
+    "dedication.error.typeRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a dedication type." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בחרו סוג הקדשה." } }
+      }
+    },
+    "dedication.language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שפה" } }
+      }
+    },
+    "dedication.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Name" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שם" } }
+      }
+    },
+    "dedication.placement.list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show in the dedications list" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "להציג ברשימת ההקדשות" } }
+      }
+    },
+    "dedication.placement.splash" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show on the opening screen" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "להציג במסך הפתיחה" } }
+      }
+    },
+    "dedication.publish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Publish" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "פרסום" } }
+      }
+    },
+    "dedication.publishChanges" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Publish Changes" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "פרסום השינויים" } }
+      }
+    },
+    "dedication.reload" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reload" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "טעינה מחדש" } }
+      }
+    },
+    "dedication.saveDraft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save Draft" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "שמירת טיוטה" } }
+      }
+    },
+    "dedication.schedule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Schedule" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תזמון" } }
+      }
+    },
+    "dedication.schedule.end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ends" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מסתיים" } }
+      }
+    },
+    "dedication.schedule.hasEnd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set an end date" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קביעת מועד סיום" } }
+      }
+    },
+    "dedication.schedule.hasStart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set a start date" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קביעת מועד התחלה" } }
+      }
+    },
+    "dedication.schedule.start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Starts" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מתחיל" } }
+      }
+    },
+    "dedication.error.typeArchived" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "That type is archived. Choose another type." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסוג הועבר לארכיון. בחרו סוג אחר." } }
+      }
+    },
+    "dedication.stale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This dedication changed on another device, so your changes were not saved. Reloading shows the other version and replaces what you typed." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ההקדשה השתנתה במכשיר אחר, ולכן השינויים לא נשמרו. טעינה מחדש תציג את הגרסה האחרת ותחליף את מה שהקלדתם." } }
+      }
+    },
+    "dedication.status" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Status" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מצב" } }
+      }
+    },
+    "dedication.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Title" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כותרת" } }
+      }
+    },
+    "dedication.title.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An empty title uses the title of the type." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כותרת ריקה תשתמש בכותרת של הסוג." } }
+      }
+    },
+    "dedication.type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוג" } }
+      }
+    },
+    "dedication.type.choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בחירת סוג" } }
+      }
+    },
+    "dedication.unarchive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to Draft" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "החזרה לטיוטה" } }
+      }
+    },
+    "dedication.unpublish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unpublish" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסרה מפרסום" } }
+      }
+    },
+    "dedication.warning.default %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To publish, add a name in %@." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לפרסום צריך להוסיף שם בשפה: %@." } }
+      }
+    },
+    "dedication.warning.missing %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Readers of %@ will see the default language." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קוראי %@ יראו את שפת ברירת המחדל." } }
       }
     },
     "dedication.editor.title" : {

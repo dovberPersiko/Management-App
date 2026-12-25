@@ -317,13 +317,15 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed three medium: a copy that succeeded was reported as failed when the reload after it failed, which invited a second copy; an application whose dedications could not be read blocked choosing another; dedication counts in the applications list stayed old until a manual refresh.
 
 #### TASK-15 Dedication editor
-- **Status:** Not started (placeholder screen). **Depends on:** 14.
+- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 14.
 - **Work:** build the full editor, with a language tab per supported language.
 - **Accepted when:**
   - [ ] Every item in your editor list works for new and existing dedications.
   - [ ] Publishing is blocked without default-language text, and other missing languages show a warning.
   - [ ] Leaving with unsaved changes asks for confirmation.
   - [ ] If another device changed the record, the save is refused and explained instead of overwriting it.
+- **Note:** ordering is set by dragging in the list, not in the editor. An empty title is stored as the type's own title in that language; names are never filled in. The editor also publishes, unpublishes, archives and returns to draft, which TASK-22 builds on.
+- **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (choosing a type that had been archived meanwhile left the editor asking to reload a record that did not exist) and three medium: a title taken from one type stayed after choosing another; the message for a record changed elsewhere did not say that reloading replaces the typed text; types that failed to load could not be retried.
 
 #### TASK-16A Dedication preview
 - **Status:** Not started. **Depends on:** 15.

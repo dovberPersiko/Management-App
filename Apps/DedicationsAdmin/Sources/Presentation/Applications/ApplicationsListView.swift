@@ -6,9 +6,15 @@ struct ApplicationsListView: View {
     @State private var viewModel: ApplicationsListViewModel
     @State private var path: [AdminRoute] = []
     @State private var editorDestination: ApplicationEditorDestination?
+    @State private var dedicationDestination: DedicationEditorDestination?
+    private let makeDedicationEditor: @MainActor (Application) -> DedicationEditorViewModel
 
-    init(viewModel: ApplicationsListViewModel) {
+    init(
+        viewModel: ApplicationsListViewModel,
+        makeDedicationEditor: @escaping @MainActor (Application) -> DedicationEditorViewModel
+    ) {
         _viewModel = State(initialValue: viewModel)
+        self.makeDedicationEditor = makeDedicationEditor
     }
 
     var body: some View {
@@ -40,6 +46,11 @@ struct ApplicationsListView: View {
                 )
             }
         }
+        .sheet(item: $dedicationDestination, onDismiss: applicationSaved) { destination in
+            NavigationStack {
+                DedicationEditorView(viewModel: makeDedicationEditor(destination.application))
+            }
+        }
         .task {
             // On every visit, since dedications added or removed elsewhere change the counts.
             await viewModel.load()
@@ -56,7 +67,11 @@ struct ApplicationsListView: View {
                     errorMessage: viewModel.actionErrorMessage,
                     isDeleting: viewModel.isDeleting,
                     editApplication: editApplication,
-                    deleteApplication: { deleteApplication(id) }
+                    deleteApplication: { deleteApplication(id) },
+                    addDedication: {
+                        dedicationDestination = DedicationEditorDestination(
+                            application: summary.application, record: nil)
+                    }
                 )
                 .onAppear(perform: viewModel.clearActionError)
             } else {
@@ -66,8 +81,6 @@ struct ApplicationsListView: View {
                     path.removeAll()
                 }
             }
-        case let .dedicationEditor(applicationID):
-            DedicationEditorView(applicationID: applicationID)
         case .dedicationTrash:
             EmptyView()
         }
@@ -115,7 +128,10 @@ struct ApplicationsListView: View {
             viewModel: ApplicationsListViewModel(
                 repository: PreviewApplicationsRepository(),
                 initialState: .content(PreviewFixtures.applicationSummaries)
-            )
+            ),
+            makeDedicationEditor: {
+                PreviewFixtures.dedicationsViewModel().editorViewModel(for: $0, record: nil)
+            }
         )
     }
 
@@ -124,7 +140,10 @@ struct ApplicationsListView: View {
             viewModel: ApplicationsListViewModel(
                 repository: PreviewApplicationsRepository(),
                 initialState: .content(PreviewFixtures.applicationSummaries)
-            )
+            ),
+            makeDedicationEditor: {
+                PreviewFixtures.dedicationsViewModel().editorViewModel(for: $0, record: nil)
+            }
         )
         .environment(\.locale, Locale(identifier: "he"))
         .environment(\.layoutDirection, .rightToLeft)
