@@ -8,6 +8,7 @@ public actor DedicationsClient {
     private let source: any PublishedContentSource
     private let cache: any DedicationsCache
     private let minimumRefreshInterval: Duration
+    private let language: LanguageIdentifier?
 
     private var current: PublishedContent?
     private var didReadCache = false
@@ -21,7 +22,8 @@ public actor DedicationsClient {
             applicationID: configuration.applicationID,
             source: FirestoreRESTSource(configuration: configuration),
             cache: configuration.makeCache(),
-            minimumRefreshInterval: configuration.minimumRefreshInterval
+            minimumRefreshInterval: configuration.minimumRefreshInterval,
+            language: configuration.language
         )
     }
 
@@ -30,12 +32,31 @@ public actor DedicationsClient {
         applicationID: ApplicationID,
         source: any PublishedContentSource,
         cache: any DedicationsCache,
-        minimumRefreshInterval: Duration = .seconds(900)
+        minimumRefreshInterval: Duration = .seconds(900),
+        language: LanguageIdentifier? = nil
     ) {
         self.applicationID = applicationID
         self.source = source
         self.cache = cache
         self.minimumRefreshInterval = minimumRefreshInterval
+        self.language = language
+    }
+
+    /// What to show in `placement` at `date`, from the cached content and without the network.
+    public func selection(
+        for placement: DedicationPlacement,
+        at date: Date = .now
+    ) async -> DedicationSelection {
+        guard let content = await content() else {
+            return .empty
+        }
+        return DedicationsEngine.selection(
+            from: content,
+            placement: placement,
+            language: language
+                ?? Self.language(for: Locale.preferredLanguages, in: content.application),
+            at: date
+        )
     }
 
     /// The content as last fetched, without using the network. `nil` before the first
@@ -82,6 +103,19 @@ public actor DedicationsClient {
         }
         continuation.yield(current)
         return stream
+    }
+
+    /// The first of the reader's languages that the application supports, or its default.
+    static func language(
+        for preferred: [String],
+        in application: PublishedApplication
+    ) -> LanguageIdentifier {
+        preferred.lazy
+            .compactMap { try? LanguageIdentifier($0) }
+            .first {
+                LanguageFallback.language(
+                    requested: $0, default: $0, available: application.supportedLanguages) != nil
+            } ?? application.defaultLanguage
     }
 
     private func fetch() async throws -> PublishedContent? {

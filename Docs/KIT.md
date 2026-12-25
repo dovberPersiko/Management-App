@@ -17,8 +17,28 @@ let cached = await client.content()       // At once, without the network.
 let fresh = try await client.refresh()    // At launch and on returning to the foreground.
 ```
 
-`updates()` gives the current content and then every change. Deciding which dedications to show
-now, and ready-made views, come in later tasks.
+`updates()` gives the current content and then every change. Ready-made views come later.
+
+## What is shown
+
+```swift
+let selection = await client.selection(for: .dedicationsScreen)
+selection.featured     // Shown prominently.
+selection.regular      // Everything else.
+selection.nextChange   // When to select again, because something starts or ends.
+```
+
+- A dedication shows from its start time up to, not including, its end time.
+- Its text is in the requested language, else a broader form of it (`en-US` to `en`), else the
+  application's default. With none of them it is hidden. Without a configured language the Kit
+  uses the first of the device's languages that the application supports.
+- The type label is in the same language as the text. It is left out when the application hides
+  labels, when the type is missing or has no name in that language, and when it only repeats the
+  heading.
+- The order is the administrator's, then the identifier. Featured dedications over the
+  application's limit join the others.
+- Unpublished, archived and deleted dedications are never public. An inactive type keeps its
+  label on the dedications that have it.
 
 ## Refresh behavior
 

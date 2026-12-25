@@ -368,12 +368,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026), with TASK-17:** no critical findings. Fixed one high (one dedication in a newer format stopped all updates in released apps) and two medium (any "not found" answer cleared the cache, not only Firestore's; an updated app kept a cache without the dedications its older Kit had left out).
 - **Open:** that the live service, like the emulator, answers requests without signing in is checked on the staging project.
 #### TASK-19 Dedications engine
-- **Status:** Not started. **Depends on:** 18.
+- **Status:** In progress: criteria verified on Linux; the iOS build follows in CI. **Depends on:** 18.
 - **Accepted when:**
-  - [ ] Every rule in section 3 has tests that use an injected clock.
-  - [ ] The same input always gives the same output order.
-  - [ ] Unknown schema versions, missing types and missing translations behave as documented and never crash.
-  - [ ] It runs without Firebase or UI imports.
+  - [x] Every rule in section 3 has tests that use an injected clock.
+  - [x] The same input always gives the same output order.
+  - [x] Unknown schema versions, missing types and missing translations behave as documented and never crash.
+  - [x] It runs without Firebase or UI imports.
+- **Evidence:** `DedicationsEngineTests`, `LanguageFallbackTests` and `FirestoreRESTSourceTests`. The clock is a parameter. The admin preview decides text and labels with the same `DedicationText`. The rules for shared dedications (rule 9) are tested in TASK-23, which builds them.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a type label could still be in another language than the text; only the first of the device's languages was considered.
 
 #### TASK-21 Scheduled publishing
 - **Status:** Partial (dates are stored and validated). **Depends on:** 19.
