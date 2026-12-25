@@ -8,6 +8,7 @@ struct LanguageFallbackTests {
             (requested: "en-US", available: ["en", "he"], expected: "en"),
             (requested: "fr", available: ["en", "he"], expected: "he"),
             (requested: "fr", available: ["en"], expected: nil),
+            (requested: "zh-Hant-TW", available: ["zh", "zh-Hant"], expected: "zh-Hant"),
         ] as [(requested: String, available: [String], expected: String?)]
     )
     func followsRequestedThenBaseThenDefault(

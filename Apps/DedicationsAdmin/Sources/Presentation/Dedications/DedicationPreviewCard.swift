@@ -1,9 +1,9 @@
-import DedicationsAdminPresentation
+import DedicationsDomain
 import SwiftUI
 
 /// A plain rendering of one dedication. DedicationsKit's components replace it in TASK-20.
 struct DedicationPreviewCard: View {
-    let preview: DedicationPreview
+    let preview: DedicationText
     let isFeatured: Bool
 
     var body: some View {
