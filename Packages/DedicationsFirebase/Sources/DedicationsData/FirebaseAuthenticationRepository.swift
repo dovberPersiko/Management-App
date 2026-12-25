@@ -84,11 +84,16 @@ public final class FirebaseAuthenticationRepository: AuthenticationRepository {
     private func waitForAuthStateDelivery() async throws {
         await withCheckedContinuation { continuation in
             var handle: NSObjectProtocol?
+            // Auth can call a new listener twice when the user changes before its first call.
+            var isResumed = false
             handle = auth.addStateDidChangeListener { [weak auth] _, _ in
                 if let handle {
                     auth?.removeStateDidChangeListener(handle)
                 }
-                continuation.resume()
+                if !isResumed {
+                    isResumed = true
+                    continuation.resume()
+                }
             }
         }
         try Task.checkCancellation()

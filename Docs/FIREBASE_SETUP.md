@@ -108,9 +108,9 @@ That command is documented for future use; do not run it until rules tests exist
 Set it up once, after the staging project exists:
 
 1. In the staging project's Google Cloud console, create a service account for deployment. Grant it **Firebase Rules Admin**, **Cloud Datastore Index Admin**, **Service Usage Consumer** and **Firebase Viewer**. Create no key.
-2. Under **IAM & Admin > Workload Identity Federation**, create a pool with an OpenID Connect provider for `https://token.actions.githubusercontent.com`. Map `google.subject` to `assertion.sub` and `attribute.repository` to `assertion.repository`, and set the condition `assertion.repository == 'dovberPersiko/Management-App'`.
-3. On the service account, grant **Workload Identity User** to the pool's principals for that repository.
-4. In the GitHub repository, create an environment named `staging` and limit it to the default branch.
+2. Under **IAM & Admin > Workload Identity Federation**, create a pool with an OpenID Connect provider for `https://token.actions.githubusercontent.com`. Map `google.subject` to `assertion.sub` and `attribute.repository_id` to `assertion.repository_id`, and set the condition `assertion.repository_id == '1472140743' && assertion.environment == 'staging'`. The number is this repository's ID, which survives a rename.
+3. On the service account, grant **Workload Identity User** to the pool's principals with that `repository_id`.
+4. In the GitHub repository, create an environment named `staging` and limit it to the default branch. Only jobs in this environment can get credentials, so this limit is what keeps other branches out.
 5. Add the repository variables `FIREBASE_STAGING_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER` (the provider's full resource name) and `GCP_DEPLOY_SERVICE_ACCOUNT` (its email). Add `FIREBASE_PRODUCTION_PROJECT_ID` once production exists, so that the workflow can refuse it.
 
 The project ID must contain `staging`, or the workflow stops. Start a deployment from the repository's **Actions** tab, under **Deploy to staging**.
