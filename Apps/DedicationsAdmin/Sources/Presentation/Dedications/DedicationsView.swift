@@ -15,10 +15,13 @@ struct DedicationsView: View {
                 .navigationTitle("dedications.title")
                 .searchable(text: $viewModel.searchText, prompt: "dedications.search")
                 .toolbar {
-                    if viewModel.state == .content {
+                    // Also after a failure, so that another application can be chosen.
+                    if !viewModel.applications.isEmpty {
                         ToolbarItem(placement: .topBarLeading) {
                             DedicationApplicationMenu(viewModel: viewModel)
                         }
+                    }
+                    if viewModel.state == .content {
                         ToolbarItemGroup(placement: .primaryAction) {
                             EditButton()
                                 .disabled(viewModel.isFiltering)

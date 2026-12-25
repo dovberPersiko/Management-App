@@ -34,6 +34,7 @@ struct DedicationTrashView: View {
                 Text("dedications.trash.footer")
             }
         }
+        .onAppear(perform: viewModel.clearActionError)
         .navigationTitle("dedications.trash.title")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(

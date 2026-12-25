@@ -77,9 +77,15 @@ struct DedicationsListView: View {
             }
             .tint(.red)
         }
-        .swipeActions(edge: .leading) {
+        .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button("dedications.duplicate", systemImage: "plus.square.on.square") {
                 duplicate(record)
+            }
+            if !viewModel.copyTargets.isEmpty {
+                Button("dedications.copy", systemImage: "arrow.right.doc.on.clipboard") {
+                    copy(record)
+                }
+                .tint(.blue)
             }
         }
         .contextMenu {

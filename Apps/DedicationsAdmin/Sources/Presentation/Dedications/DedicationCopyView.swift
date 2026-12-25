@@ -62,6 +62,7 @@ struct DedicationCopyView: View {
             }
         }
         .onAppear {
+            viewModel.clearActionError()
             targetID = targetID ?? viewModel.copyTargets.first?.id
         }
     }

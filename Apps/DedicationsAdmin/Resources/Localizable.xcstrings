@@ -466,8 +466,8 @@
     "dedications.filter.prominence" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Placement" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "הבלטה" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Featured" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מובלטת" } }
       }
     },
     "dedications.filter.status" : {

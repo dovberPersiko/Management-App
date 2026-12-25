@@ -26,17 +26,22 @@ final class DedicationsListUITests: XCTestCase {
         app.buttons["Daily Wisdom"].tap()
         XCTAssertTrue(row("David Levi", in: app).waitForExistence(timeout: 30))
 
+        // The field can start hidden above the list.
         let search = app.searchFields.firstMatch
+        if !search.waitForExistence(timeout: 5) {
+            app.swipeDown()
+        }
+        XCTAssertTrue(search.waitForExistence(timeout: 30))
         search.tap()
         search.typeText("Rivka")
         XCTAssertTrue(row("Rivka Mizrahi", in: app).waitForExistence(timeout: 30))
         XCTAssertTrue(row("David Levi", in: app).waitForNonExistence(timeout: 30))
 
         row("Rivka Mizrahi", in: app).swipeLeft()
-        app.buttons["Delete"].tap()
-        app.buttons["Move to Trash"].tap()
+        app.buttons["Delete"].firstMatch.tap()
+        app.buttons["Move to Trash"].firstMatch.tap()
 
-        let trash = row("Trash", in: app)
+        let trash = row("Trash (1)", in: app)
         XCTAssertTrue(trash.waitForExistence(timeout: 30))
         trash.tap()
         let restore = app.buttons["Restore"]

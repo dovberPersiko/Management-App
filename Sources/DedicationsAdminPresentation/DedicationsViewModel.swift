@@ -147,6 +147,11 @@ public final class DedicationsViewModel {
         await load()
     }
 
+    /// Forgets the error of the last action, for a screen that has not shown it yet.
+    public func clearActionError() {
+        actionErrorMessage = nil
+    }
+
     /// Removes the search text and every filter.
     public func clearFilters() {
         searchText = ""
@@ -228,6 +233,8 @@ public final class DedicationsViewModel {
         }
     }
 
+    /// Runs an action and reloads the list. Returns whether the action itself succeeded, so that
+    /// a failed reload does not invite the administrator to repeat it.
     @discardableResult
     private func perform(_ action: () async throws -> Void) async -> Bool {
         guard !isWorking else {
@@ -245,18 +252,19 @@ public final class DedicationsViewModel {
         } catch {
             failure = error
         }
+        let succeeded = failure == nil
         // Also after a failure, which can follow changes that did succeed.
         do {
             try await reloadRecords()
         } catch is CancellationError {
-            return false
+            return succeeded
         } catch {
             failure = failure ?? error
         }
         if let failure {
             actionErrorMessage = errorMessageProvider(failure)
         }
-        return failure == nil
+        return succeeded
     }
 
     private func reloadRecords() async throws {

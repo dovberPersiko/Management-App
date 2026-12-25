@@ -138,6 +138,48 @@ struct DedicationsViewModelTests {
     }
 
     @Test
+    func aCopyThatWasMadeIsReportedEvenIfTheReloadFails() async throws {
+        let target = try application(id: "other")
+        let applications = try InMemoryApplicationsRepository(
+            applications: [application(), target])
+        let source = try record(0)
+        let base = try InMemoryDedicationRecordsRepository(
+            applications: applications, records: [source])
+        let repository = FlakyDedicationRecordsRepository(base: base)
+        let viewModel = DedicationsViewModel(
+            records: repository,
+            applications: applications,
+            types: try InMemoryDedicationTypesRepository()
+        )
+        await viewModel.load()
+        await repository.failReads()
+
+        #expect(await viewModel.copy(source, to: target.id))
+
+        #expect(viewModel.actionErrorMessage != nil)
+        #expect(await base.records(applicationId: target.id).count == 1)
+        #expect(viewModel.visibleRecords == [source])
+    }
+
+    @Test
+    func anotherApplicationCanBeChosenAfterAFailure() async throws {
+        let applications = try InMemoryApplicationsRepository(applications: [application()])
+        let repository = FlakyDedicationRecordsRepository(
+            base: try InMemoryDedicationRecordsRepository(applications: applications))
+        await repository.failReads()
+        let viewModel = DedicationsViewModel(
+            records: repository,
+            applications: applications,
+            types: try InMemoryDedicationTypesRepository()
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .offline)
+        #expect(viewModel.applications.count == 1)
+    }
+
+    @Test
     func withoutApplicationsThereIsNothingToList() async throws {
         let applications = try InMemoryApplicationsRepository()
         let viewModel = DedicationsViewModel(

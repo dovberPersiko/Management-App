@@ -41,9 +41,7 @@ struct ApplicationsListView: View {
             }
         }
         .task {
-            guard case .loading = viewModel.state else {
-                return
-            }
+            // On every visit, since dedications added or removed elsewhere change the counts.
             await viewModel.load()
         }
     }
@@ -133,11 +131,14 @@ struct ApplicationsListView: View {
     }
 
     #Preview("Applications — Empty, Dark, Large Text") {
-        ApplicationsListView(
+        ApplicationsListContentView(
             viewModel: ApplicationsListViewModel(
                 repository: PreviewApplicationsRepository(),
                 initialState: .empty
-            )
+            ),
+            addApplication: {},
+            editApplication: { _ in },
+            toggleActive: { _ in }
         )
         .environment(\.dynamicTypeSize, .accessibility3)
         .preferredColorScheme(.dark)
