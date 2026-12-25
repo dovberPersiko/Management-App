@@ -230,13 +230,13 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no way around authorization or the counters was found. Many validation checks had no test that failed without them. Table-driven tests were added, and removing the conditions one at a time was used to find the gaps. Counter values must now be integers and an archive date must be the server's time.
 
 #### TASK-09 Firebase data layer
-- **Status:** In progress: written, waits for the iOS integration tests. **Depends on:** 08.
+- **Status:** Done (PR #10). **Depends on:** 08, whose staging check is still open.
 - **Work:** move every multi-record change into a transaction; add listeners; remove the type-rename rebuild.
 - **Accepted when:**
-  - [ ] The Firebase versions pass the shared contract suite from TASK-04.
-  - [ ] Two simultaneous saves always leave correct counters.
-  - [ ] Renaming a type never hides published content.
-  - [ ] Cancelling a task stops its listener.
+  - [x] The Firebase versions pass the shared contract suite from TASK-04.
+  - [x] Two simultaneous saves always leave correct counters.
+  - [x] Renaming a type never hides published content.
+  - [x] Cancelling a task stops its listener.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Three medium findings, all fixed: a move did not check that the records it goes between were still in place, a new draft in an unsupported language was refused as unauthorized, and renumbering, type changes and bundle identifier changes had no Firebase test.
 
 ### Phase 3: Admin app
