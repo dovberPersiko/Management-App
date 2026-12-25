@@ -1310,6 +1310,20 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "מתחיל" } }
       }
     },
+    "dedication.error.typeArchived" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "That type is archived. Choose another type." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסוג הועבר לארכיון. בחרו סוג אחר." } }
+      }
+    },
+    "dedication.stale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This dedication changed on another device, so your changes were not saved. Reloading shows the other version and replaces what you typed." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ההקדשה השתנתה במכשיר אחר, ולכן השינויים לא נשמרו. טעינה מחדש תציג את הגרסה האחרת ותחליף את מה שהקלדתם." } }
+      }
+    },
     "dedication.status" : {
       "extractionState" : "manual",
       "localizations" : {

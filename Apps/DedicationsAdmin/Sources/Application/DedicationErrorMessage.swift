@@ -26,6 +26,8 @@ enum DedicationErrorMessage {
             String(localized: "repository.error.forbidden")
         case .unavailable:
             String(localized: "repository.error.unavailable")
+        case .conflict(.dedicationType, _):
+            String(localized: "dedication.error.typeArchived")
         case .conflict:
             String(localized: "dedications.error.changedElsewhere")
         case .notFound:

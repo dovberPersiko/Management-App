@@ -14,7 +14,7 @@ struct DedicationTextSection: View {
         @Bindable var viewModel = viewModel
 
         Section {
-            Picker("dedication.type", selection: $viewModel.form.typeID) {
+            Picker("dedication.type", selection: selectedType) {
                 Text("dedication.type.choose").tag(DedicationTypeID?.none)
                 ForEach(viewModel.selectableTypes) { type in
                     Text(type.title(for: locale)).tag(Optional(type.id))
@@ -65,6 +65,14 @@ struct DedicationTextSection: View {
 
     private var otherMissing: [LanguageIdentifier] {
         viewModel.missingLanguages.filter { $0 != defaultLanguage }
+    }
+
+    private var selectedType: Binding<DedicationTypeID?> {
+        Binding {
+            viewModel.form.typeID
+        } set: {
+            viewModel.chooseType($0)
+        }
     }
 
     private var selectedLanguage: Binding<LanguageIdentifier> {

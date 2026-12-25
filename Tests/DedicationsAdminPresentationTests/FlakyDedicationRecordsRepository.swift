@@ -5,6 +5,7 @@ import DedicationsTestSupport
 actor FlakyDedicationRecordsRepository: DedicationRecordsRepository {
     private let base: InMemoryDedicationRecordsRepository
     private var isFailing = false
+    private var creationFailure: RepositoryError?
 
     init(base: InMemoryDedicationRecordsRepository) {
         self.base = base
@@ -12,6 +13,10 @@ actor FlakyDedicationRecordsRepository: DedicationRecordsRepository {
 
     func failReads() {
         isFailing = true
+    }
+
+    func failCreation(with error: RepositoryError) {
+        creationFailure = error
     }
 
     func records(applicationId: ApplicationID) async throws -> [DedicationRecord] {
@@ -30,7 +35,10 @@ actor FlakyDedicationRecordsRepository: DedicationRecordsRepository {
         id: DedicationID,
         applicationId: ApplicationID
     ) async throws -> DedicationRecord {
-        try await base.create(content, id: id, applicationId: applicationId)
+        if let creationFailure {
+            throw creationFailure
+        }
+        return try await base.create(content, id: id, applicationId: applicationId)
     }
 
     func updateDraft(

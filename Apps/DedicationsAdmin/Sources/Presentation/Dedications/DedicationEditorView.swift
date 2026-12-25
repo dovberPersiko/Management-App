@@ -14,13 +14,19 @@ struct DedicationEditorView: View {
 
     var body: some View {
         Form {
-            if let errorMessage = viewModel.errorMessage {
+            if viewModel.isStale {
+                Section {
+                    Label("dedication.stale", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                    Button("dedication.reload", systemImage: "arrow.clockwise", action: reload)
+                }
+            } else if let errorMessage = viewModel.errorMessage {
                 Section {
                     Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
                         .accessibilityLabel(errorMessage)
-                    if viewModel.isStale {
-                        Button("dedication.reload", systemImage: "arrow.clockwise", action: reload)
+                    if viewModel.types.isEmpty {
+                        Button("state.retry", systemImage: "arrow.clockwise", action: load)
                     }
                 }
             }
@@ -76,6 +82,12 @@ struct DedicationEditorView: View {
             if await viewModel.saveDraft() {
                 dismiss()
             }
+        }
+    }
+
+    private func load() {
+        Task {
+            await viewModel.load()
         }
     }
 

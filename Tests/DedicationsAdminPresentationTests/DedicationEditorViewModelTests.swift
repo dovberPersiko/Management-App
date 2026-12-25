@@ -160,6 +160,44 @@ struct DedicationEditorViewModelTests {
         #expect(new.form.typeID == nil)
     }
 
+    @Test
+    func anArchivedTypeDoesNotLockTheEditor() async throws {
+        let world = try World()
+        let repository = FlakyDedicationRecordsRepository(base: world.records)
+        await repository.failCreation(with: .conflict(resource: .dedicationType, id: "memorial"))
+        let editor = DedicationEditorViewModel(
+            record: nil,
+            application: world.application,
+            records: repository,
+            types: world.types,
+            errorMessageProvider: { "\($0)" }
+        )
+        await editor.load()
+        editor.form.translations[0].name = "Sarah"
+
+        #expect(await !editor.saveDraft())
+
+        #expect(!editor.isStale)
+        #expect(editor.errorMessage != nil)
+        #expect(editor.form.translations[0].name == "Sarah")
+    }
+
+    @Test
+    func aTitleTakenFromTheTypeFollowsTheNextType() async throws {
+        let world = try World()
+        let defaults = try DedicationType.defaults()
+        try await world.types.save(defaults[1])
+        let editor = world.editor()
+        await editor.load()
+        editor.form.translations[0].title = "In memory of"
+        editor.form.translations[1].title = "כותרת משלי"
+
+        editor.chooseType(defaults[1].id)
+
+        #expect(editor.form.translations[0].title.isEmpty)
+        #expect(editor.form.translations[1].title == "כותרת משלי")
+    }
+
     /// One application, one active type and no records.
     private struct World {
         let application: Application

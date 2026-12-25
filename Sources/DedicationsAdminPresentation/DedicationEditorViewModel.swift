@@ -84,8 +84,24 @@ public final class DedicationEditorViewModel {
         baseline = form
     }
 
+    /// Chooses a type. A title that repeats the previous type's own title is cleared, so that it
+    /// follows the new type.
+    public func chooseType(_ id: DedicationTypeID?) {
+        let previous = types.first { $0.id == form.typeID }
+        form.typeID = id
+        for index in form.translations.indices {
+            let language = form.translations[index].language
+            if let inherited = previous?.localizedTitles[language],
+                trimmed(form.translations[index].title) == inherited
+            {
+                form.translations[index].title = ""
+            }
+        }
+    }
+
     /// Loads the types. A new dedication starts with the first active one.
     public func load() async {
+        errorMessage = nil
         do {
             types = try await typesRepository.dedicationTypes()
             if record == nil, form.typeID == nil {
@@ -206,8 +222,14 @@ public final class DedicationEditorViewModel {
         } catch is CancellationError {
             return false
         } catch {
-            if case RepositoryError.conflict = error {
+            switch error {
+            case RepositoryError.conflict(.dedication, _):
                 isStale = true
+            case RepositoryError.conflict(.dedicationType, _):
+                // The type was archived elsewhere. The list of choices is read again.
+                types = (try? await typesRepository.dedicationTypes()) ?? types
+            default:
+                break
             }
             errorMessage = errorMessageProvider(error)
             return false
