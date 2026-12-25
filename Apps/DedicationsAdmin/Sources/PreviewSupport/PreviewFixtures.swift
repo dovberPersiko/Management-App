@@ -64,7 +64,7 @@ import Foundation
                     ),
                     ApplicationSummary(
                         application: applications[1],
-                        dedicationCount: 4
+                        dedicationCount: 0
                     ),
                 ]
             } catch {

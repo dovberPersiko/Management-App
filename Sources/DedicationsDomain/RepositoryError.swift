@@ -2,6 +2,8 @@
 public enum RepositoryResource: String, Equatable, Sendable {
     /// An application record.
     case application
+    /// A bundle identifier, which only one application may use.
+    case bundleIdentifier
     /// A dedication record.
     case dedication
     /// A dedication type record.

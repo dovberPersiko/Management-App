@@ -167,6 +167,47 @@ struct FirebaseRepositoriesIntegrationTests {
         #expect(failures == [.conflict(resource: .dedication, id: "record-1")])
     }
 
+    @Test
+    func twoAdministratorsCannotTakeTheSameIdentifier() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let create: @Sendable (Application) async -> Bool = {
+            (try? await applications.create($0)) != nil
+        }
+
+        let sameID = try makeApplication(isActive: true)
+        async let first = create(sameID)
+        async let second = create(sameID)
+        #expect(await [first, second].filter(\.self).count == 1)
+
+        let left = try makeApplication(
+            id: "left-app", bundleIdentifier: "com.example.shared", isActive: true)
+        let right = try makeApplication(
+            id: "right-app", bundleIdentifier: "com.example.Shared", isActive: true)
+        async let third = create(left)
+        async let fourth = create(right)
+        #expect(await [third, fourth].filter(\.self).count == 1)
+    }
+
+    @Test
+    func anApplicationWithARemovedDedicationCannotBeDeleted() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await applications.create(application)
+        let draft = try await records.create(
+            makeContent(), id: DedicationID("removed-dedication"), applicationId: application.id)
+        _ = try await records.delete(draft.reference)
+
+        await #expect(
+            throws: RepositoryError.conflict(resource: .application, id: application.id.value)
+        ) {
+            try await applications.deleteApplication(id: application.id)
+        }
+    }
+
     /// Moving the last record to the front leaves no gap, so the whole list is renumbered in
     /// more than one transaction.
     @Test
@@ -233,7 +274,8 @@ struct FirebaseRepositoriesIntegrationTests {
         let other = try makeApplication(id: "other-app", isActive: true)
         try await applications.create(original)
         await #expect(
-            throws: RepositoryError.conflict(resource: .application, id: "other-app")
+            throws: RepositoryError.conflict(
+                resource: .bundleIdentifier, id: other.bundleIdentifier)
         ) {
             try await applications.create(other)
         }

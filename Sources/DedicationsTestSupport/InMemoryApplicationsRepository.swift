@@ -61,6 +61,7 @@ public actor InMemoryApplicationsRepository: ApplicationsObserving {
         guard storage[application.id] == nil else {
             throw RepositoryError.conflict(resource: .application, id: application.id.value)
         }
+        try requireFreeBundleIdentifier(of: application)
         storage[application.id] = try ApplicationSummary(
             application: application,
             dedicationCount: 0
@@ -70,6 +71,7 @@ public actor InMemoryApplicationsRepository: ApplicationsObserving {
 
     /// Creates or replaces an in-memory application.
     public func save(_ application: Application) async throws {
+        try requireFreeBundleIdentifier(of: application)
         let previous = storage[application.id]
         storage[application.id] = try ApplicationSummary(
             application: application,
@@ -97,6 +99,17 @@ public actor InMemoryApplicationsRepository: ApplicationsObserving {
         continuation.onTermination = { _ in Task { await self.removeObserver(token) } }
         continuation.yield(orderedSummaries())
         return stream
+    }
+
+    private func requireFreeBundleIdentifier(of application: Application) throws {
+        let identifier = application.bundleIdentifier.lowercased()
+        let isTaken = storage.values.contains {
+            $0.id != application.id && $0.application.bundleIdentifier.lowercased() == identifier
+        }
+        guard !isTaken else {
+            throw RepositoryError.conflict(
+                resource: .bundleIdentifier, id: application.bundleIdentifier)
+        }
     }
 
     private func orderedSummaries() -> [ApplicationSummary] {

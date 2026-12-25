@@ -21,6 +21,8 @@ public final class ApplicationsListViewModel {
     public var searchText = ""
     /// A non-blocking error produced by a row action.
     public private(set) var actionErrorMessage: String?
+    /// Whether an application is being deleted.
+    public private(set) var isDeleting = false
 
     /// Summaries matching the current search query.
     public var visibleSummaries: [ApplicationSummary] {
@@ -64,20 +66,62 @@ public final class ApplicationsListViewModel {
         self.errorMessageProvider = errorMessageProvider
     }
 
-    /// Loads application summaries using one repository query.
+    /// Loads application summaries using one repository query. A list that is already shown
+    /// stays on screen, also when the reload fails.
     public func load() async {
-        state = .loading
+        let isReload: Bool
+        if case .content = state {
+            isReload = true
+        } else {
+            isReload = false
+            state = .loading
+        }
         actionErrorMessage = nil
         do {
             let summaries = try await repository.applicationSummaries()
             state = summaries.isEmpty ? .empty : .content(summaries)
         } catch is CancellationError {
             return
-        } catch RepositoryError.unavailable {
-            state = .offline
         } catch {
-            state = .failure(errorMessageProvider(error))
+            if isReload {
+                actionErrorMessage = errorMessageProvider(error)
+            } else if error as? RepositoryError == .unavailable {
+                state = .offline
+            } else {
+                state = .failure(errorMessageProvider(error))
+            }
         }
+    }
+
+    /// Deletes an application that has no dedications. Returns whether it was deleted.
+    public func delete(id: ApplicationID) async -> Bool {
+        guard !isDeleting, case let .content(summaries) = state else {
+            return false
+        }
+        isDeleting = true
+        actionErrorMessage = nil
+        defer { isDeleting = false }
+
+        do {
+            try await repository.deleteApplication(id: id)
+            let remaining = summaries.filter { $0.id != id }
+            state = remaining.isEmpty ? .empty : .content(remaining)
+            return true
+        } catch is CancellationError {
+            return false
+        } catch RepositoryError.conflict {
+            // Someone added a dedication since the list was loaded.
+            actionErrorMessage = errorMessageProvider(ApplicationActionError.hasDedications)
+            return false
+        } catch {
+            actionErrorMessage = errorMessageProvider(error)
+            return false
+        }
+    }
+
+    /// Forgets the error of the last action, for a screen that has not shown it yet.
+    public func clearActionError() {
+        actionErrorMessage = nil
     }
 
     /// Toggles an application's active state while preserving its counts.
@@ -122,12 +166,29 @@ public final class ApplicationsListViewModel {
     public func editorViewModel(application: Application?) -> ApplicationEditorViewModel {
         ApplicationEditorViewModel(
             application: application,
+            isDefaultLanguageLocked: dedicationCount(of: application?.id) > 0,
             repository: repository,
             errorMessageProvider: errorMessageProvider
         )
     }
 
+    private func dedicationCount(of id: ApplicationID?) -> Int {
+        guard case let .content(summaries) = state else {
+            return 0
+        }
+        return summaries.first { $0.id == id }?.dedicationCount ?? 0
+    }
+
     private static func defaultMessage(for error: Error) -> String {
+        if let actionError = error as? ApplicationActionError {
+            switch actionError {
+            case .hasDedications:
+                return "This application has dedications, so it cannot be deleted."
+            case .defaultLanguageLocked:
+                return "The default language cannot change while the application has dedications."
+            }
+        }
+
         switch error as? RepositoryError {
         case .unauthorized:
             return "Sign in to manage applications."

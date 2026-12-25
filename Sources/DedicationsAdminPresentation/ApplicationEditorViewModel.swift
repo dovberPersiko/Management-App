@@ -30,6 +30,9 @@ public final class ApplicationEditorViewModel {
         originalApplication != nil
     }
 
+    /// Whether the application has dedications, whose texts fall back to the default language.
+    public let isDefaultLanguageLocked: Bool
+
     private let originalApplication: Application?
     private let repository: any ApplicationsRepository
     private let errorMessageProvider: @MainActor (Error) -> String
@@ -37,10 +40,12 @@ public final class ApplicationEditorViewModel {
     /// Creates an editor with default user-facing error messages.
     public convenience init(
         application: Application?,
+        isDefaultLanguageLocked: Bool = false,
         repository: any ApplicationsRepository
     ) {
         self.init(
             application: application,
+            isDefaultLanguageLocked: isDefaultLanguageLocked,
             repository: repository,
             errorMessageProvider: Self.defaultMessage(for:)
         )
@@ -49,10 +54,12 @@ public final class ApplicationEditorViewModel {
     /// Creates an editor with an injectable error-message mapper.
     public init(
         application: Application?,
+        isDefaultLanguageLocked: Bool = false,
         repository: any ApplicationsRepository,
         errorMessageProvider: @escaping @MainActor (Error) -> String
     ) {
         originalApplication = application
+        self.isDefaultLanguageLocked = isDefaultLanguageLocked
         self.repository = repository
         self.errorMessageProvider = errorMessageProvider
         applicationID = application?.id.value ?? ""
@@ -95,6 +102,10 @@ public final class ApplicationEditorViewModel {
 
     /// Removes a language and keeps the default selection valid when possible.
     public func removeLanguage(_ language: String) {
+        guard !isDefaultLanguageLocked || language != defaultLanguage else {
+            errorMessage = errorMessageProvider(ApplicationActionError.defaultLanguageLocked)
+            return
+        }
         supportedLanguages.removeAll { $0 == language }
         if defaultLanguage == language {
             defaultLanguage = supportedLanguages.first ?? ""
@@ -128,6 +139,11 @@ public final class ApplicationEditorViewModel {
             }
             return true
         } catch is CancellationError {
+            return false
+        } catch RepositoryError.conflict(.application, _) where isEditing {
+            // The only such conflict for a stored application: someone added a dedication and
+            // the default language was changed here.
+            errorMessage = errorMessageProvider(ApplicationActionError.defaultLanguageLocked)
             return false
         } catch {
             errorMessage = errorMessageProvider(error)
@@ -203,6 +219,10 @@ public final class ApplicationEditorViewModel {
             }
         }
 
+        if error as? ApplicationActionError == .defaultLanguageLocked {
+            return "The default language cannot change while the application has dedications."
+        }
+
         if let validationError = error as? DomainValidationError {
             switch validationError {
             case .invalidIdentifier:
@@ -229,6 +249,8 @@ public final class ApplicationEditorViewModel {
         }
 
         switch error as? RepositoryError {
+        case .conflict(.bundleIdentifier, _):
+            return "Another application already uses this bundle identifier."
         case .conflict:
             return "An application with this ID already exists."
         case .unauthorized:

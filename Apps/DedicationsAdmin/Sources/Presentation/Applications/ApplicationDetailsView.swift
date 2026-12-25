@@ -3,7 +3,12 @@ import SwiftUI
 
 struct ApplicationDetailsView: View {
     let summary: ApplicationSummary
+    let errorMessage: String?
+    let isDeleting: Bool
     let editApplication: (Application) -> Void
+    let deleteApplication: () -> Void
+
+    @State private var isConfirmingDeletion = false
 
     var body: some View {
         Form {
@@ -42,6 +47,39 @@ struct ApplicationDetailsView: View {
                     Label("dedication.add", systemImage: "plus")
                 }
             }
+
+            if let errorMessage {
+                Section {
+                    Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                        .accessibilityLabel(errorMessage)
+                }
+            }
+
+            Section {
+                Button("application.delete", role: .destructive) {
+                    isConfirmingDeletion = true
+                }
+                .disabled(isDeleting || summary.dedicationCount > 0)
+                .frame(minHeight: AdminDesign.minimumTapTarget)
+                .confirmationDialog(
+                    "application.delete.confirmTitle",
+                    isPresented: $isConfirmingDeletion,
+                    titleVisibility: .visible
+                ) {
+                    Button(
+                        "application.delete.confirm",
+                        role: .destructive,
+                        action: deleteApplication
+                    )
+                } message: {
+                    Text("application.delete.confirmMessage")
+                }
+            } footer: {
+                if summary.dedicationCount > 0 {
+                    Text("application.delete.blocked")
+                }
+            }
         }
         .navigationTitle("application.details.title")
         .navigationBarTitleDisplayMode(.inline)
@@ -65,7 +103,13 @@ struct ApplicationDetailsView: View {
     #Preview("Application Details") {
         NavigationStack {
             if let summary = PreviewFixtures.applicationSummaries.first {
-                ApplicationDetailsView(summary: summary, editApplication: { _ in })
+                ApplicationDetailsView(
+                    summary: summary,
+                    errorMessage: nil,
+                    isDeleting: false,
+                    editApplication: { _ in },
+                    deleteApplication: {}
+                )
             }
         }
     }
