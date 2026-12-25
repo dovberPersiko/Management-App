@@ -4,3 +4,4 @@ API breakage: func DedicationsCache.cachedContent(applicationId:) has been added
 API breakage: func DedicationsCache.removeContent(applicationId:) has been added as a protocol requirement
 API breakage: func DedicationsCache.cachedDedications(applicationId:) has been removed
 API breakage: func DedicationsCache.removeDedications(applicationId:) has been removed
+API breakage: constructor DedicationsClient.init(applicationID:source:cache:minimumRefreshInterval:) has been removed

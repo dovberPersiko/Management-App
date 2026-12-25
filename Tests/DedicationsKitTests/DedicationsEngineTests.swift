@@ -1,7 +1,8 @@
 import DedicationsDomain
-import DedicationsKit
 import Foundation
 import Testing
+
+@testable import DedicationsKit
 
 struct DedicationsEngineTests {
     private let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -88,6 +89,29 @@ struct DedicationsEngineTests {
 
         #expect(shown.text.typeTitle == nil)
         #expect(shown.text.name == "שם")
+    }
+
+    @Test
+    func aTypeWithoutATitleInTheLanguageOfTheTextHasNoLabel() throws {
+        let content = try content([dedication("english", languages: ["en"])])
+
+        let shown = try #require(select(content, language: "en").regular.first)
+
+        #expect(shown.text.typeTitle == nil)
+    }
+
+    @Test(
+        arguments: [
+            (["fr-FR", "en-GB", "he"], "en-GB"), (["he-IL"], "he-IL"), (["fr"], "he"), ([], "he"),
+        ] as [([String], String)]
+    )
+    func usesTheFirstDeviceLanguageTheApplicationSupports(
+        preferred: [String], expected: String
+    ) throws {
+        let application = try content([]).application
+
+        #expect(
+            DedicationsClient.language(for: preferred, in: application).value == expected)
     }
 
     @Test

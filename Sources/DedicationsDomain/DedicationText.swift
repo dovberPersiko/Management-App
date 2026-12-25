@@ -31,9 +31,10 @@ public struct DedicationText: Equatable, Sendable {
         else {
             return nil
         }
-        // The label is in the language of the text, so that one card does not mix languages.
+        // The label is in the language of the text or a broader form of it, or else left out, so
+        // that one card does not mix languages.
         let label = LanguageFallback.language(
-            requested: language, default: defaultLanguage, available: typeTitles.keys
+            requested: language, default: language, available: typeTitles.keys
         )
         .flatMap { typeTitles[$0] }
 

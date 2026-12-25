@@ -50,11 +50,11 @@ public actor DedicationsClient {
         guard let content = await content() else {
             return .empty
         }
-        let device = Locale.preferredLanguages.first.flatMap { try? LanguageIdentifier($0) }
         return DedicationsEngine.selection(
             from: content,
             placement: placement,
-            language: language ?? device ?? content.application.defaultLanguage,
+            language: language
+                ?? Self.language(for: Locale.preferredLanguages, in: content.application),
             at: date
         )
     }
@@ -103,6 +103,19 @@ public actor DedicationsClient {
         }
         continuation.yield(current)
         return stream
+    }
+
+    /// The first of the reader's languages that the application supports, or its default.
+    static func language(
+        for preferred: [String],
+        in application: PublishedApplication
+    ) -> LanguageIdentifier {
+        preferred.lazy
+            .compactMap { try? LanguageIdentifier($0) }
+            .first {
+                LanguageFallback.language(
+                    requested: $0, default: $0, available: application.supportedLanguages) != nil
+            } ?? application.defaultLanguage
     }
 
     private func fetch() async throws -> PublishedContent? {
