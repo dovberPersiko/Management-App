@@ -7,10 +7,10 @@ public actor DedicationsClient {
     private let applicationID: ApplicationID
     private let source: any PublishedContentSource
     private let cache: any DedicationsCache
-    private let minimumRefreshInterval: Duration
+    let minimumRefreshInterval: Duration
     private let language: LanguageIdentifier?
     private let currentDate: @Sendable () -> Date
-    private let pause: @Sendable (Duration) async throws -> Void
+    let pause: @Sendable (Duration) async throws -> Void
 
     private var current: PublishedContent?
     private var didReadCache = false

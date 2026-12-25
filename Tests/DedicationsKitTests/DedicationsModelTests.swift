@@ -1,6 +1,7 @@
 import DedicationsDomain
-import DedicationsKit
 import Testing
+
+@testable import DedicationsKit
 
 @MainActor
 struct DedicationsModelTests {
@@ -28,6 +29,33 @@ struct DedicationsModelTests {
 
         #expect(!model.isLoading)
         #expect(model.selection.isEmpty)
+    }
+
+    @Test
+    func anOpenScreenAsksAgainAfterTheInterval() async throws {
+        let source = ScriptedContentSource()
+        let clock = ManualClock(.now)
+        let client = DedicationsClient(
+            applicationID: try ApplicationID("app"),
+            source: source,
+            cache: MemoryDedicationsCache(),
+            minimumRefreshInterval: .zero,
+            language: nil,
+            currentDate: { clock.now() },
+            pause: { await clock.pause($0) }
+        )
+        let model = DedicationsModel(client: client, placement: .splash)
+        let task = Task { await model.keepRefreshing() }
+
+        await clock.finishPause()
+        await clock.finishPause()
+        // Cancelled only once the third refresh is done and waiting.
+        await clock.waitForPause()
+        task.cancel()
+        await clock.finishPause()
+        await task.value
+
+        #expect(await source.reads["application"] == 3)
     }
 
     @Test

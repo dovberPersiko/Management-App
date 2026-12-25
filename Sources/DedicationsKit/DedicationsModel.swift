@@ -30,6 +30,19 @@ public final class DedicationsModel {
         }
     }
 
+    /// Refreshes now, and then each time the client's minimum interval has passed (at least a
+    /// minute), until the task is cancelled.
+    public func keepRefreshing() async {
+        while !Task.isCancelled {
+            await refresh()
+            do {
+                try await client.pause(max(client.minimumRefreshInterval, .seconds(60)))
+            } catch {
+                return
+            }
+        }
+    }
+
     /// Asks the server for changes. A failure leaves what is shown as it was.
     public func refresh() async {
         // Without a connection there is nothing to tell the reader: the cache is shown.

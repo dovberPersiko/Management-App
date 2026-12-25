@@ -396,6 +396,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] VoiceOver reads each dedication as one clear sentence.
   - [ ] An app can use the data API without the components.
 - **Note:** `Examples/KitSample` also serves the first criterion of TASK-17. The administrator preview draws with `DedicationRow`.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed one medium: a screen left open refreshed only on returning to the foreground, although decision D2 promises an interval.
 
 ### Phase 6: Several applications
 

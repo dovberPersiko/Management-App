@@ -37,7 +37,7 @@
                 }
             }
             .task { await model.follow() }
-            .task { await model.refresh() }
+            .task { await model.keepRefreshing() }
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
                     Task { await model.refresh() }

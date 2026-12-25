@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 
 /// Chosen with launch arguments, such as `-language en -style card -dark YES -largest YES`.
 struct SampleOptions {

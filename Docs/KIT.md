@@ -50,8 +50,8 @@ DedicationsContainer(client: client, placement: .dedicationsScreen)
     .dedicationRowStyle(.card)
 ```
 
-- `DedicationsContainer` loads, refreshes on returning to the foreground, and follows starts and
-  ends. Give it your own views for the dedications and for having none, or use its list.
+- `DedicationsContainer` loads, refreshes on returning to the foreground and while it stays open,
+  and follows starts and ends. Give it your own views for the dedications and for having none, or use its list.
 - `DedicationsListView`, `FeaturedDedicationsView` and `DedicationRow` are the parts.
 - A `DedicationRowStyle` changes the look, including fonts and colors. `.plain` and `.card` are
   built in. The row itself sets the direction and reads as one VoiceOver sentence.

@@ -3,7 +3,7 @@ FIREBASE_LOCAL_PROJECT ?= demo-dedications-local
 CONFIGURATION ?= Debug
 SIMULATOR ?= iPhone 17
 # Listed folders, so that the formatter never walks a package build folder.
-SWIFT_SOURCES = Sources Tests Apps Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
+SWIFT_SOURCES = Sources Tests Apps Examples Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
 
 .PHONY: admin-build admin-ui-test boundaries kit-api-check kit-integration-test samples scripts-test build check firebase-dev firebase-emulators firebase-measure-schema firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
