@@ -26,9 +26,7 @@ enum AdminAuthenticationErrorMessage {
             String(localized: "auth.error.sessionExpired")
         case .unavailable:
             String(localized: "auth.error.unavailable")
-        case let .operationFailed(reason):
-            reason
-        case nil:
+        case .operationFailed, nil:
             String(localized: "auth.error.generic")
         }
     }

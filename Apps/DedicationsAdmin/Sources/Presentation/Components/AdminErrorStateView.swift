@@ -17,3 +17,7 @@ struct AdminErrorStateView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
+
+#Preview("Error") {
+    AdminErrorStateView(message: String(localized: "repository.error.generic")) {}
+}

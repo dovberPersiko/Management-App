@@ -52,6 +52,8 @@ public final class AuthenticationViewModel {
 
         do {
             session = try await repository.currentSession()
+        } catch is CancellationError {
+            return
         } catch {
             session = nil
             errorMessage = errorMessageProvider(error)
@@ -107,6 +109,8 @@ public final class AuthenticationViewModel {
                 email: normalizedEmail,
                 password: submittedPassword
             )
+        } catch is CancellationError {
+            return
         } catch {
             session = nil
             errorMessage = errorMessageProvider(error)
@@ -128,6 +132,8 @@ public final class AuthenticationViewModel {
             session = nil
             email = ""
             password = ""
+        } catch is CancellationError {
+            return
         } catch {
             errorMessage = errorMessageProvider(error)
         }

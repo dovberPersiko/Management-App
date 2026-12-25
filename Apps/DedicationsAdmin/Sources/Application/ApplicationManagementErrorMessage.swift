@@ -61,8 +61,8 @@ enum ApplicationManagementErrorMessage {
             return String(localized: "repository.error.unavailable")
         case .invalidData:
             return String(localized: "repository.error.invalidData")
-        case let .operationFailed(reason):
-            return reason
+        case .operationFailed:
+            return String(localized: "repository.error.generic")
         case .notFound:
             return String(localized: "application.error.notFound")
         case nil:

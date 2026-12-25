@@ -36,6 +36,22 @@ import Foundation
             }
         }()
 
+        static let dedicationTypes: [DedicationType] = {
+            do {
+                return [
+                    try DedicationType(
+                        id: DedicationTypeID("memorial"),
+                        localizedTitles: [LanguageIdentifier("he"): "לעילוי נשמת"],
+                        sortOrder: 0,
+                        isActive: true
+                    )
+                ]
+            } catch {
+                assertionFailure("Invalid preview type: \(error)")
+                return []
+            }
+        }()
+
         static let applicationSummaries: [ApplicationSummary] = {
             guard applications.count == 2 else {
                 return []

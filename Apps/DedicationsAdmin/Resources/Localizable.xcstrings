@@ -1,6 +1,111 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "dashboard.activeApplications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישומים פעילים" } }
+      }
+    },
+    "dashboard.applications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Applications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יישומים" } }
+      }
+    },
+    "dashboard.dedications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות" } }
+      }
+    },
+    "dashboard.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add an application in the Applications section." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הוסיפו יישום באזור היישומים." } }
+      }
+    },
+    "dashboard.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nothing to show yet" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין עדיין מה להציג" } }
+      }
+    },
+    "dashboard.loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading the dashboard…" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "טוען את לוח הבקרה…" } }
+      }
+    },
+    "dashboard.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dashboard" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לוח בקרה" } }
+      }
+    },
+    "dashboard.types" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication types" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "סוגי הקדשות" } }
+      }
+    },
+    "dedications.placeholder.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedication management will appear here." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ניהול ההקדשות יופיע כאן." } }
+      }
+    },
+    "dedications.placeholder.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No dedication list yet" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "רשימת ההקדשות עוד לא זמינה" } }
+      }
+    },
+    "dedications.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות" } }
+      }
+    },
+    "state.offline.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check your internet connection and try again." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "בדקו את החיבור לאינטרנט ונסו שוב." } }
+      }
+    },
+    "state.offline.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Can’t reach the server" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין חיבור לשרת" } }
+      }
+    },
+    "tab.dashboard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dashboard" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לוח בקרה" } }
+      }
+    },
+    "tab.dedications" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות" } }
+      }
+    },
     "admin.title" : {
       "extractionState" : "manual",
       "localizations" : {
