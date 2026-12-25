@@ -328,36 +328,36 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (choosing a type that had been archived meanwhile left the editor asking to reload a record that did not exist) and three medium: a title taken from one type stayed after choosing another; the message for a record changed elsewhere did not say that reloading replaces the typed text; types that failed to load could not be retried.
 
 #### TASK-16A Dedication preview
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 15.
+- **Status:** Done (PR #19). PR #23 adds the test that changes every option. **Depends on:** 15.
 - **Work:** preview language, direction, placement, appearance, text size and fallback. In TASK-20 it switches to the real Kit components.
 - **Accepted when:**
-  - [ ] Each option in your list can be changed in the preview.
-  - [ ] Missing translations look the same as they will in a client app.
-  - [ ] Unsaved changes can be previewed without publishing them.
+  - [x] Each option in your list can be changed in the preview.
+  - [x] Missing translations look the same as they will in a client app.
+  - [x] Unsaved changes can be previewed without publishing them.
 - **Note:** the preview draws its own plain card until TASK-20. The fallback rule (requested language, its base language, the app default) is in the domain, so the Kit will use the same code. Direction follows the language of the text shown unless the preview overrides it. The type label is in the same language as the text, and is left out when it repeats the heading: TASK-19 and TASK-20 must do the same.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium (no way to change the direction; a type label could be in another language than the text, or repeat the heading) and one low (the preview started light on a dark device).
 
 #### TASK-22 Draft and publish workflow
-- **Status:** In progress: built across 08, 09, 14 and 15; waits for the iOS tests. **Depends on:** 15, 16A.
+- **Status:** Done, built across TASK-08, 09, 14 and 15 and verified by the iOS run of PR #19. **Depends on:** 15, 16A.
 - **Accepted when:**
-  - [ ] Editing a published dedication leaves the public version unchanged until you publish again.
-  - [ ] Publish, unpublish and archive each update private and public records together.
-  - [ ] The app shows when a published dedication has unpublished changes.
-  - [ ] Drafts cannot be read publicly.
+  - [x] Editing a published dedication leaves the public version unchanged until you publish again.
+  - [x] Publish, unpublish and archive each update private and public records together.
+  - [x] The app shows when a published dedication has unpublished changes.
+  - [x] Drafts cannot be read publicly.
 - **Evidence:** rules tests refuse public reads of private records, a public copy that differs from the published version, and a withdrawal that leaves the public copy; the repository contract covers unpublished changes, and the list marks them.
 
 ### Phase 5: DedicationsKit
 
 #### TASK-17 Swift package setup
-- **Status:** In progress: API and checks written; sample apps follow TASK-20. **Depends on:** 22.
+- **Status:** Done (PR #20, with the sample apps in PR #23). **Depends on:** 22.
 - **Work:** define the public API and configuration; support iOS 17 and newer, which matches the lowest version I found in your apps; add semantic versioning.
 - **Accepted when:**
-  - [ ] A sample SwiftUI app and a sample UIKit app integrate it using only the public API.
+  - [x] A sample SwiftUI app and a sample UIKit app integrate it using only the public API.
   - [x] Adding the Kit does not add Firebase to a client app. If it does, the Kit moves to its own repository.
-  - [ ] CI detects breaking changes to the public API.
+  - [x] CI detects breaking changes to the public API.
 - **Note:** the public API and use are in [Docs/KIT.md](Docs/KIT.md). The root package has no dependencies, so the Kit adds no Firebase. The API check compares each pull request with its base branch.
 #### TASK-18 Fetching and caching
-- **Status:** In progress: criteria verified on Linux; the iOS build follows in CI. **Depends on:** 17.
+- **Status:** Done (PR #20), verified by the iOS run of PR #23, which contains it. **Depends on:** 17.
 - **Accepted when:**
   - [x] Cached content appears at launch with no connection.
   - [x] A failed or invalid refresh never removes valid content.
@@ -368,7 +368,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026), with TASK-17:** no critical findings. Fixed one high (one dedication in a newer format stopped all updates in released apps) and two medium (any "not found" answer cleared the cache, not only Firestore's; an updated app kept a cache without the dedications its older Kit had left out).
 - **Open:** that the live service, like the emulator, answers requests without signing in is checked on the staging project.
 #### TASK-19 Dedications engine
-- **Status:** In progress: criteria verified on Linux; the iOS build follows in CI. **Depends on:** 18.
+- **Status:** Done (PR #21), verified by the iOS run of PR #23, which contains it. **Depends on:** 18.
 - **Accepted when:**
   - [x] Every rule in section 3 has tests that use an injected clock.
   - [x] The same input always gives the same output order.

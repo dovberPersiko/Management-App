@@ -8,7 +8,10 @@ final class KitSampleUITests: XCTestCase {
 
     @MainActor
     func testHebrewPlain() {
-        show(name: "kit-hebrew-plain", arguments: [], reading: "ישראל ישראלי")
+        // VoiceOver reads the whole dedication as one sentence.
+        show(
+            name: "kit-hebrew-plain", arguments: [],
+            reading: "לעילוי נשמת, לזכר יקירנו, ישראל ישראלי, תהא נשמתו צרורה בצרור החיים")
     }
 
     @MainActor

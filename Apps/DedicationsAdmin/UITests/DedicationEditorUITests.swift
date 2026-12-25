@@ -75,6 +75,18 @@ final class DedicationEditorUITests: XCTestCase {
         keepScreenshot("preview-fallback", of: app)
     }
 
+    @MainActor
+    func testChosenDatesSayWhichTimeZoneTheyUse() {
+        let app = openNewDedication()
+        flip("Set a start date", in: app)
+
+        let note = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "Dates and times are in ")
+        ).firstMatch
+        scroll(to: note, in: app)
+        keepScreenshot("schedule", of: app)
+    }
+
     /// Picks `option` from the menu of the picker named `title`, which now shows `value`.
     @MainActor
     private func choose(
