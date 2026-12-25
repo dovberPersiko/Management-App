@@ -73,10 +73,13 @@ final class SignInUITests: XCTestCase {
     /// Every control and error must have a description that VoiceOver can read.
     @MainActor
     func testSignInScreenDescribesEveryElement() throws {
-        for language in ["en", "he"] {
+        let errors = [
+            "en": "Enter a valid email address.", "he": "הזינו כתובת דוא״ל תקינה.",
+        ]
+        for (language, error) in errors {
             let app = launch(signedIn: false, language: language)
             signIn(app, email: "not-an-email", password: "correct-password")
-            XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 30))
+            expectText(error, in: app)
             try app.performAccessibilityAudit(for: .sufficientElementDescription)
             app.terminate()
         }

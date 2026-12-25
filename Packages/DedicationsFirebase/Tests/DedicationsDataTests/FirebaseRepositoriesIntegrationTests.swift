@@ -414,6 +414,19 @@ struct FirebaseRepositoriesIntegrationTests {
         }
     }
 
+    /// A new repository stands for the app opening again: only what Firebase keeps is left.
+    @Test
+    func returningAdministratorIsStillSignedIn() async throws {
+        let authentication = try await authorizeAdministrator()
+        let session = try await authentication.signIn(
+            email: Self.adminEmail,
+            password: Self.password
+        )
+
+        let reopened = FirebaseAuthenticationRepository()
+        #expect(try await reopened.currentSession() == session)
+    }
+
     @Test
     func disabledAccountIsRefused() async throws {
         let credential = try await Auth.auth().createUser(

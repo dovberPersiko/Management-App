@@ -259,6 +259,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] UI tests cover success, wrong password, invalid input, unauthorized account and logout.
   - [ ] A returning administrator is not asked to sign in again.
   - [ ] VoiceOver labels exist for every control and error.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Three medium ones fixed: the VoiceOver check could run before the error appeared, restoring a session was not tested against Firebase, and VoiceOver did not read a new error out.
 
 #### TASK-12 Applications management
 - **Status:** Partial. **Depends on:** 10, 11.

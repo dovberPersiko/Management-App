@@ -45,6 +45,12 @@ struct AdminSignInView: View {
             }
             .navigationTitle("admin.title")
         }
+        .onChange(of: viewModel.errorMessage) { _, message in
+            // VoiceOver stays on the field or button, so the new message has to be read out.
+            if let message {
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
     }
 
     private func signIn() {
