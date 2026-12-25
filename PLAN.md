@@ -237,6 +237,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] Two simultaneous saves always leave correct counters.
   - [ ] Renaming a type never hides published content.
   - [ ] Cancelling a task stops its listener.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Three medium findings, all fixed: a move did not check that the records it goes between were still in place, a new draft in an unsupported language was refused as unauthorized, and renumbering, type changes and bundle identifier changes had no Firebase test.
 
 ### Phase 3: Admin app
 

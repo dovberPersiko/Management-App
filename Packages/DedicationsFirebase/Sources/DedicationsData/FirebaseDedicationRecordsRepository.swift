@@ -51,7 +51,8 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
         }
     }
 
-    /// Creates a draft at the end of the application's list.
+    /// Creates a draft at the end of the application's list. Text in a language the
+    /// application does not support is dropped.
     public func create(
         _ content: DedicationContent,
         id: DedicationID,
@@ -61,10 +62,12 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
             let position = try await positionAtEnd(applicationId)
             let firestore = self.firestore
             try await firestore.performTransaction { transaction in
-                _ = try Self.application(applicationId, in: transaction, firestore: firestore)
+                let application = try Self.application(
+                    applicationId, in: transaction, firestore: firestore)
+                let draft = try content.restricted(to: application.supportedLanguages)
                 try Self.insertDraft(
-                    FirestoreDocumentData.content(content),
-                    typeId: content.typeId,
+                    FirestoreDocumentData.content(draft),
+                    typeId: draft.typeId,
                     at: position,
                     id: id,
                     applicationId: applicationId,
@@ -395,15 +398,18 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
             in: ordered.map { (id: $0.id, position: $0.sortOrder) }
         )
         let previous = Dictionary(uniqueKeysWithValues: ordered.map { ($0.id, $0.sortOrder) })
+        var target = ordered.map(\.id).filter { $0 != id }
+        let index = anchor.flatMap { target.firstIndex(of: $0) }.map { $0 + 1 } ?? 0
+        // A move to the middle of a gap is right only while the gap's two sides stay put.
+        let neighbors = [index - 1, index].filter(target.indices.contains).map { target[$0] }
         if changes.count <= Self.renumberingBatchSize {
-            try await write(changes, expecting: previous, applicationId: applicationId)
+            try await write(
+                changes, between: neighbors, expecting: previous, applicationId: applicationId)
             return
         }
 
         // The whole list is renumbered above its highest position, from the last record to the
         // first, so that every step keeps the order.
-        var target = ordered.map(\.id).filter { $0 != id }
-        let index = anchor.flatMap { target.firstIndex(of: $0) }.map { $0 + 1 } ?? 0
         target.insert(id, at: index)
         let start = DisplayOrder.positionAtEnd(of: ordered.map(\.sortOrder))
         var remaining = Array(target.enumerated())
@@ -415,14 +421,18 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
                     uniqueKeysWithValues: batch.map {
                         ($0.element, start + $0.offset * DisplayOrder.spacing)
                     }),
+                between: [],
                 expecting: previous,
                 applicationId: applicationId
             )
         }
     }
 
+    /// Writes new positions, unless one of the records, or of the neighbors it goes between,
+    /// has moved since `previous` was read.
     private func write(
         _ positions: [DedicationID: Int],
+        between neighbors: [DedicationID],
         expecting previous: [DedicationID: Int],
         applicationId: ApplicationID
     ) async throws {
@@ -434,7 +444,7 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
             let application = try Self.application(
                 applicationId, in: transaction, firestore: firestore)
             var moved: [(DedicationRecord, DocumentSnapshot, Int)] = []
-            for (id, position) in positions {
+            for id in Set(positions.keys).union(neighbors) {
                 let snapshot = try transaction.getDocument(
                     firestore.recordDocument(id, applicationId: applicationId))
                 guard snapshot.exists else {
@@ -444,7 +454,9 @@ public final class FirebaseDedicationRecordsRepository: DedicationRecordsReposit
                 guard record.deletedAt == nil, record.sortOrder == previous[id] else {
                     throw OrderChanged()
                 }
-                moved.append((record, snapshot, position))
+                if let position = positions[id] {
+                    moved.append((record, snapshot, position))
+                }
             }
 
             var changesPublicData = false

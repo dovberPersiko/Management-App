@@ -65,16 +65,23 @@ public actor InMemoryDedicationRecordsRepository: DedicationRecordsRepository {
         id: DedicationID,
         applicationId: ApplicationID
     ) async throws -> DedicationRecord {
-        _ = try await applications.application(id: applicationId)
-        return try insertDraft(content, id: id, applicationId: applicationId)
+        let application = try await applications.application(id: applicationId)
+        return try insertDraft(
+            content.restricted(to: application.supportedLanguages),
+            id: id,
+            applicationId: applicationId
+        )
     }
 
     /// Replaces the draft.
     public func updateDraft(
         _ content: DedicationContent,
         of reference: DedicationRecordReference
-    ) throws -> DedicationRecord {
-        try change(reference) { try $0.editingDraft(content, at: now()) }
+    ) async throws -> DedicationRecord {
+        // Read the application first: the change itself must run without suspending.
+        let application = try await applications.application(id: reference.applicationId)
+        let draft = try content.restricted(to: application.supportedLanguages)
+        return try change(reference) { try $0.editingDraft(draft, at: now()) }
     }
 
     /// Makes the draft public.

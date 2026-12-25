@@ -167,6 +167,82 @@ struct FirebaseRepositoriesIntegrationTests {
         #expect(failures == [.conflict(resource: .dedication, id: "record-1")])
     }
 
+    /// Moving the last record to the front leaves no gap, so the whole list is renumbered in
+    /// more than one transaction.
+    @Test
+    func renumberingALongListKeepsItsOrder() async throws {
+        _ = try await signInAdministrator()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await FirebaseApplicationsRepository().create(application)
+        var ids: [DedicationID] = []
+        for number in 1...12 {
+            let record = try await records.create(
+                makeContent(), id: DedicationID("record-\(number)"),
+                applicationId: application.id)
+            _ = try await records.publish(record.reference)
+            ids.append(record.id)
+        }
+
+        try await records.move(ids[11], after: nil, applicationId: application.id)
+
+        let expected = [ids[11]] + ids.dropLast()
+        #expect(
+            try await records.records(applicationId: application.id).map(\.id) == expected)
+        #expect(
+            try await FirebasePublishedDedicationsRepository()
+                .publishedDedications(applicationId: application.id).map(\.id) == expected)
+    }
+
+    @Test
+    func changingTheTypeOfADedicationMovesItsReference() async throws {
+        _ = try await signInAdministrator()
+        let types = FirebaseDedicationTypesRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await types.save(makeDedicationType(title: "Memorial"))
+        try await types.save(makeDedicationType(id: "merit", title: "Merit"))
+        try await FirebaseApplicationsRepository().create(application)
+        let draft = try await records.create(
+            makeContent(), id: DedicationID("integration-dedication"),
+            applicationId: application.id)
+        let published = try await records.publish(draft.reference)
+
+        let edited = try await records.updateDraft(
+            makeContent(typeId: "merit"), of: published.reference)
+        #expect(try await Self.referenceCount(of: "memorial") == 1)
+        #expect(try await Self.referenceCount(of: "merit") == 1)
+
+        _ = try await records.publish(edited.reference)
+        #expect(try await Self.referenceCount(of: "memorial") == 0)
+        #expect(try await Self.referenceCount(of: "merit") == 1)
+        try await types.deleteDedicationType(id: DedicationTypeID("memorial"))
+        await #expect(
+            throws: RepositoryError.conflict(resource: .dedicationType, id: "merit")
+        ) {
+            try await types.deleteDedicationType(id: DedicationTypeID("merit"))
+        }
+    }
+
+    @Test
+    func changingABundleIdentifierReleasesTheOldOne() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let original = try makeApplication(isActive: true)
+        let other = try makeApplication(id: "other-app", isActive: true)
+        try await applications.create(original)
+        await #expect(
+            throws: RepositoryError.conflict(resource: .application, id: "other-app")
+        ) {
+            try await applications.create(other)
+        }
+
+        try await applications.save(
+            makeApplication(bundleIdentifier: "com.example.renamed", isActive: true))
+        try await applications.create(other)
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func cancellingATaskStopsItsListener() async throws {
         _ = try await signInAdministrator()
@@ -384,14 +460,18 @@ struct FirebaseRepositoriesIntegrationTests {
         return FirebaseAuthenticationRepository()
     }
 
-    private func makeApplication(isActive: Bool) throws -> Application {
+    private func makeApplication(
+        id: String = "integration-app",
+        bundleIdentifier: String = "com.example.integration",
+        isActive: Bool
+    ) throws -> Application {
         let english = try LanguageIdentifier("en")
         let hebrew = try LanguageIdentifier("he")
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         return try Application(
-            id: ApplicationID("integration-app"),
+            id: ApplicationID(id),
             name: "Integration App",
-            bundleIdentifier: "com.example.integration",
+            bundleIdentifier: bundleIdentifier,
             supportedLanguages: [english, hebrew],
             defaultLanguage: english,
             isActive: isActive,
@@ -400,22 +480,28 @@ struct FirebaseRepositoriesIntegrationTests {
         )
     }
 
-    private func makeDedicationType(title: String) throws -> DedicationType {
+    private func makeDedicationType(
+        id: String = "memorial",
+        title: String
+    ) throws -> DedicationType {
         let english = try LanguageIdentifier("en")
         let hebrew = try LanguageIdentifier("he")
         return try DedicationType(
-            id: DedicationTypeID("memorial"),
+            id: DedicationTypeID(id),
             localizedTitles: [english: title, hebrew: "לעילוי נשמת"],
             sortOrder: 0,
             isActive: true
         )
     }
 
-    private func makeContent(name: String = "Example Person") throws -> DedicationContent {
+    private func makeContent(
+        typeId: String = "memorial",
+        name: String = "Example Person"
+    ) throws -> DedicationContent {
         let english = try LanguageIdentifier("en")
         let hebrew = try LanguageIdentifier("he")
         return try DedicationContent(
-            typeId: DedicationTypeID("memorial"),
+            typeId: DedicationTypeID(typeId),
             translations: [
                 english: try DedicationTranslation(title: "In memory", name: name),
                 hebrew: try DedicationTranslation(title: "לעילוי נשמת", name: "ישראל ישראלי"),
