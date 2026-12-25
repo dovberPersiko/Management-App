@@ -105,7 +105,7 @@ service cloud.firestore {
     function publicRecordFollows(appId, dedicationId, data) {
       let path = /databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId);
       return isVisible(data)
-        ? existsAfter(path) && mirrorsRecord(getAfter(path).data, data)
+        ? mirrorsRecord(getAfter(path).data, data)
         : !existsAfter(path);
     }
 
@@ -286,8 +286,7 @@ service cloud.firestore {
       function publicWriteMatches(appId, dedicationId) {
         let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
         let record = getAfter(path).data;
-        return existsAfter(path)
-          && isVisible(record)
+        return isVisible(record)
           && mirrorsRecord(request.resource.data, record);
       }
 

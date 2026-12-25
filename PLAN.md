@@ -205,6 +205,8 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [x] The largest planned transaction is shown to fit the limits, with the measurements recorded.
   - [x] The maximum number of languages per app is confirmed (five today).
 - **Carried to TASK-08:** check the tightest transaction and a renumbering batch on the staging project, because the emulator may count limits differently.
+- **For TASK-23:** public shared dedications expose the application IDs in their audiences. Confirm this before building.
+- **Review (Opus 5.6, 25 December 2026):** three important findings, all fixed: shared dedications were not specified, removing a language with text was allowed against TASK-13, and renumbering touched the whole list against TASK-13.1. Also fixed: redundant document reads in the prototype, an overstated claim about the expression limit, and how client transactions work without queries.
 
 #### TASK-07 Authentication
 - **Status:** Partial. **Depends on:** 06.
