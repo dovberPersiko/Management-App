@@ -5,6 +5,7 @@ import SwiftUI
 struct DedicationsListView: View {
     let viewModel: DedicationsViewModel
     let copy: (DedicationRecord) -> Void
+    let edit: (DedicationRecord) -> Void
 
     @State private var recordToDelete: DedicationRecord?
 
@@ -64,13 +65,18 @@ struct DedicationsListView: View {
     }
 
     private func row(_ record: DedicationRecord) -> some View {
-        NavigationLink(value: AdminRoute.dedicationEditor(record.applicationId)) {
+        Button {
+            edit(record)
+        } label: {
             DedicationRowView(
                 record: record,
                 language: viewModel.selectedApplication?.defaultLanguage,
                 type: viewModel.types.first { $0.id == record.draft.typeId }
             )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
         }
+        .foregroundStyle(.primary)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("dedications.delete", systemImage: "trash") {
                 recordToDelete = record

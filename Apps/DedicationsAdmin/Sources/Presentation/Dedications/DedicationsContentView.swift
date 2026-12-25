@@ -5,6 +5,7 @@ import SwiftUI
 struct DedicationsContentView: View {
     let viewModel: DedicationsViewModel
     let copy: (DedicationRecord) -> Void
+    let edit: (DedicationRecord) -> Void
 
     var body: some View {
         switch viewModel.state {
@@ -17,7 +18,7 @@ struct DedicationsContentView: View {
                 description: "dedications.noApplications.description"
             )
         case .content:
-            DedicationsListView(viewModel: viewModel, copy: copy)
+            DedicationsListView(viewModel: viewModel, copy: copy, edit: edit)
         case .offline:
             AdminOfflineStateView(retry: retry)
         case let .failure(message):

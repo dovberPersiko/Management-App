@@ -6,12 +6,13 @@ struct DedicationsView: View {
     let viewModel: DedicationsViewModel
 
     @State private var recordToCopy: DedicationRecord?
+    @State private var editorDestination: DedicationEditorDestination?
 
     var body: some View {
         @Bindable var viewModel = viewModel
 
         NavigationStack {
-            DedicationsContentView(viewModel: viewModel, copy: startCopying)
+            DedicationsContentView(viewModel: viewModel, copy: startCopying, edit: startEditing)
                 .navigationTitle("dedications.title")
                 .searchable(text: $viewModel.searchText, prompt: "dedications.search")
                 .toolbar {
@@ -26,11 +27,7 @@ struct DedicationsView: View {
                             EditButton()
                                 .disabled(viewModel.isFiltering)
                             DedicationFilterMenu(viewModel: viewModel)
-                            if let id = viewModel.selectedApplicationID {
-                                NavigationLink(value: AdminRoute.dedicationEditor(id)) {
-                                    Label("dedication.add", systemImage: "plus")
-                                }
-                            }
+                            Button("dedication.add", systemImage: "plus", action: startAdding)
                         }
                     }
                 }
@@ -41,6 +38,16 @@ struct DedicationsView: View {
                 DedicationCopyView(viewModel: viewModel, record: record)
             }
         }
+        .sheet(item: $editorDestination, onDismiss: reload) { destination in
+            NavigationStack {
+                DedicationEditorView(
+                    viewModel: viewModel.editorViewModel(
+                        for: destination.application,
+                        record: destination.record
+                    )
+                )
+            }
+        }
         .task {
             await viewModel.load()
         }
@@ -49,8 +56,6 @@ struct DedicationsView: View {
     @ViewBuilder
     private func destination(for route: AdminRoute) -> some View {
         switch route {
-        case let .dedicationEditor(applicationID):
-            DedicationEditorView(applicationID: applicationID)
         case .dedicationTrash:
             DedicationTrashView(viewModel: viewModel)
         case .applicationDetails:
@@ -60,6 +65,25 @@ struct DedicationsView: View {
 
     private func startCopying(_ record: DedicationRecord) {
         recordToCopy = record
+    }
+
+    private func startAdding() {
+        if let application = viewModel.selectedApplication {
+            editorDestination = DedicationEditorDestination(application: application, record: nil)
+        }
+    }
+
+    private func startEditing(_ record: DedicationRecord) {
+        if let application = viewModel.selectedApplication {
+            editorDestination = DedicationEditorDestination(
+                application: application, record: record)
+        }
+    }
+
+    private func reload() {
+        Task {
+            await viewModel.load()
+        }
     }
 }
 

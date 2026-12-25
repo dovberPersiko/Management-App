@@ -54,7 +54,9 @@ struct AuthenticatedAdminView: View {
             }
 
             Tab("tab.applications", systemImage: "square.grid.2x2") {
-                ApplicationsListView(viewModel: applicationsViewModel)
+                ApplicationsListView(viewModel: applicationsViewModel) { application in
+                    dedicationsViewModel.editorViewModel(for: application, record: nil)
+                }
             }
 
             Tab("tab.dedications", systemImage: "text.document") {

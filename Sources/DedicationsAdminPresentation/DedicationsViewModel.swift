@@ -152,6 +152,20 @@ public final class DedicationsViewModel {
         actionErrorMessage = nil
     }
 
+    /// Creates an editor for one of an application's dedications, or for a new one.
+    public func editorViewModel(
+        for application: Application,
+        record: DedicationRecord?
+    ) -> DedicationEditorViewModel {
+        DedicationEditorViewModel(
+            record: record,
+            application: application,
+            records: recordsRepository,
+            types: typesRepository,
+            errorMessageProvider: errorMessageProvider
+        )
+    }
+
     /// Removes the search text and every filter.
     public func clearFilters() {
         searchText = ""
