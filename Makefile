@@ -5,7 +5,7 @@ SIMULATOR ?= iPhone 17
 # Listed folders, so that the formatter never walks a package build folder.
 SWIFT_SOURCES = Sources Tests Apps Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
 
-.PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-dev firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-dev firebase-emulators firebase-measure-schema firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -75,6 +75,13 @@ firebase-validate:
 
 firebase-rules-install:
 	npm --prefix Backend/rules-tests install
+
+firebase-measure-schema:
+	$(FIREBASE_CLI) emulators:exec \
+		--config firebase.json \
+		--project $(FIREBASE_LOCAL_PROJECT) \
+		--only firestore \
+		'npm --prefix Backend/rules-tests run measure'
 
 firebase-rules-test:
 	$(FIREBASE_CLI) emulators:exec \

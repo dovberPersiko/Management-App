@@ -197,13 +197,16 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] The production job cannot run without a separate approval.
 
 #### TASK-06 Database schema
-- **Status:** Partial (V1 exists). **Depends on:** 05.
+- **Status:** Done (PR #7): design in [Docs/FIRESTORE_SCHEMA_V2.md](Docs/FIRESTORE_SCHEMA_V2.md). **Depends on:** 05.
 - **Work:** specify every V2 field, limit, index and transaction, including shared dedications. First measure a prototype against Firestore's limits: [10 or 20 record lookups and 1,000 expressions per request](https://firebase.google.com/docs/firestore/quotas).
 - **Accepted when:**
-  - [ ] Every requirement in your schema list maps to a documented field or collection.
-  - [ ] Public records contain no private fields, and dedications reference types only by `typeId`.
-  - [ ] The largest planned transaction is shown to fit the limits, with the measurements recorded.
-  - [ ] The maximum number of languages per app is confirmed (five today).
+  - [x] Every requirement in your schema list maps to a documented field or collection.
+  - [x] Public records contain no private fields, and dedications reference types only by `typeId`.
+  - [x] The largest planned transaction is shown to fit the limits, with the measurements recorded.
+  - [x] The maximum number of languages per app is confirmed (five today).
+- **Carried to TASK-08:** check the tightest transaction and a renumbering batch on the staging project, because the emulator may count limits differently.
+- **For TASK-23:** public shared dedications expose the application IDs in their audiences. Confirm this before building.
+- **Review (Opus 5.6, 25 December 2026):** three important findings, all fixed: shared dedications were not specified, removing a language with text was allowed against TASK-13, and renumbering touched the whole list against TASK-13.1. Also fixed: redundant document reads in the prototype, an overstated claim about the expression limit, and how client transactions work without queries.
 
 #### TASK-07 Authentication
 - **Status:** Partial. **Depends on:** 06.

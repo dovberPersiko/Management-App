@@ -1,5 +1,7 @@
 # Firestore Schema
 
+This is schema V1, which the checked-in rules enforce today. [Schema V2](FIRESTORE_SCHEMA_V2.md) replaces it in TASK-08 and TASK-09, and this document is removed then.
+
 ## Principles
 
 - Document IDs are the domain IDs; IDs are not duplicated as fields.

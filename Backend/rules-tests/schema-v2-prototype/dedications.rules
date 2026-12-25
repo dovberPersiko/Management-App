@@ -1,0 +1,299 @@
+rules_version = '2';
+
+// Prototype of the Schema V2 dedication transactions, written to measure them against the
+// Security Rules limits (TASK-06). It is never deployed. TASK-08 writes the real rules.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // measure.mjs replaces this body to find how much headroom each transaction has left.
+    function padding() {
+      return true;
+    }
+
+    function isActiveAdministrator() {
+      let grant = get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+      return request.auth != null && grant.role == "administrator" && grant.isActive == true;
+    }
+
+    function hasExactFields(data, required, optional) {
+      return data.keys().hasAll(required) && data.keys().hasOnly(required.concat(optional));
+    }
+
+    // Every translation costs about the same, so the functions below are kept as flat as possible:
+    // a single write may evaluate at most 1,000 expressions.
+    function isStableIdentifier(value) {
+      return value is string && value.matches('^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$');
+    }
+
+    function isText(value, maximumLength) {
+      return value.size() <= maximumLength && value.matches('(?s).*[^\\s\\p{Z}].*');
+    }
+
+    function isTranslation(data) {
+      // Reading a missing title or name is an error, which refuses the write.
+      return data.keys().hasOnly(["title", "name", "description"])
+        && isText(data.title, 200)
+        && isText(data.name, 200)
+        && isText(data.get("description", "-"), 2000);
+    }
+
+    // The application's languages were validated as BCP 47 tags when the application was saved,
+    // so a translation key only has to be one of them.
+    function areTranslationsValid(translations, supported) {
+      let languages = translations.keys();
+      return languages.size() > 0
+        && supported.hasAll(languages)
+        && (languages.size() <= 0 || isTranslation(translations[languages[0]]))
+        && (languages.size() <= 1 || isTranslation(translations[languages[1]]))
+        && (languages.size() <= 2 || isTranslation(translations[languages[2]]))
+        && (languages.size() <= 3 || isTranslation(translations[languages[3]]))
+        && (languages.size() <= 4 || isTranslation(translations[languages[4]]));
+    }
+
+    function isContent(appId, content) {
+      return content.keys().hasAll(["typeId", "translations", "isFeatured", "placements"])
+        && content.keys().hasOnly(["typeId", "translations", "isFeatured", "placements", "startDate", "endDate"])
+        && content.typeId is string
+        && areTranslationsValid(
+          content.translations,
+          getAfter(/databases/$(database)/documents/apps/$(appId)).data.supportedLanguages
+        )
+        && content.isFeatured is bool
+        && content.placements is list
+        && content.placements.size() > 0
+        && content.placements.size() == content.placements.toSet().size()
+        && content.placements.toSet().hasOnly(["splash", "dedicationsScreen"])
+        && content.get("startDate", request.time) is timestamp
+        && content.get("endDate", request.time) is timestamp
+        && (!("startDate" in content) || !("endDate" in content) || content.startDate < content.endDate);
+    }
+
+    function isRecordShape(data) {
+      return hasExactFields(
+          data,
+          ["status", "draft", "sortOrder", "revision", "createdAt", "updatedAt"],
+          ["published", "deletedAt"]
+        )
+        && data.status in ["draft", "published", "unpublished", "archived"]
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.revision is int
+        && data.updatedAt == request.time;
+    }
+
+    function isVisible(data) {
+      return data.status == "published" && !("deletedAt" in data);
+    }
+
+    function typeRefs(data) {
+      return [data.draft.typeId, data.get("published", data.draft).typeId].toSet();
+    }
+
+    // The public document is the published content plus its position, and nothing else.
+    function mirrorsRecord(publicData, data) {
+      return publicData.diff(data.published).affectedKeys()
+          .hasOnly(["schemaVersion", "sortOrder", "publishedAt"])
+        && publicData.schemaVersion == 2
+        && publicData.sortOrder == data.sortOrder;
+    }
+
+    function gateIsCurrent(appId) {
+      let gate = /databases/$(database)/documents/publishedApps/$(appId);
+      return !existsAfter(gate) || getAfter(gate).data.revision == request.time;
+    }
+
+    function publicRecordFollows(appId, dedicationId, data) {
+      let path = /databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId);
+      return isVisible(data)
+        ? mirrorsRecord(getAfter(path).data, data)
+        : !existsAfter(path);
+    }
+
+    function dedicationCounted(appId, dedicationId, delta) {
+      let path = /databases/$(database)/documents/apps/$(appId);
+      let after = getAfter(path).data;
+      return after.dedicationCount == get(path).data.dedicationCount + delta
+        && after.lastDedication == dedicationId;
+    }
+
+    function typeCounted(typeId, delta, appId, dedicationId) {
+      let path = /databases/$(database)/documents/dedicationTypes/$(typeId);
+      let after = getAfter(path).data;
+      return after.referenceCount == get(path).data.referenceCount + delta
+        && after.lastReference == {"appId": appId, "dedicationId": dedicationId};
+    }
+
+    // Only two changes can alter which types a record uses, and they never happen together.
+    // `kept` is the type of the published version, which stays in use while a draft changes.
+    function draftTypeRecounted(previous, data, kept, appId, dedicationId) {
+      return (data.draft.typeId == kept || typeCounted(data.draft.typeId, 1, appId, dedicationId))
+        && (previous.draft.typeId == kept || typeCounted(previous.draft.typeId, -1, appId, dedicationId));
+    }
+
+    function publishedTypeReleased(previous, data, appId, dedicationId) {
+      return !("published" in previous)
+        || previous.published.typeId == data.published.typeId
+        || previous.published.typeId == data.draft.typeId
+        || typeCounted(previous.published.typeId, -1, appId, dedicationId);
+    }
+
+    function referencesCounted(previous, data, appId, dedicationId) {
+      return data.draft.typeId == previous.draft.typeId
+        ? publishedTypeReleased(previous, data, appId, dedicationId)
+        : draftTypeRecounted(previous, data, data.get("published", {"typeId": ""}).typeId, appId, dedicationId);
+    }
+
+    function isAllowedTransition(from, to) {
+      return from == to
+        || (from == "draft" && to in ["published", "archived"])
+        || (from == "published" && to in ["unpublished", "archived"])
+        || (from == "unpublished" && to in ["published", "archived"])
+        || (from == "archived" && to == "draft");
+    }
+
+    function publishesDraft(appId, previous, data) {
+      let app = getAfter(/databases/$(database)/documents/apps/$(appId)).data;
+      return data.status == "published"
+        && data.published == data.draft
+        && app.defaultLanguage in data.draft.translations
+        && data.draft == previous.draft;
+    }
+
+    function isContentChange(appId, previous, data) {
+      return data.revision == previous.revision + 1
+        && !("deletedAt" in previous)
+        && !("deletedAt" in data)
+        && data.sortOrder == previous.sortOrder
+        && isAllowedTransition(previous.status, data.status)
+        && (data.draft == previous.draft || (data.status == previous.status && isContent(appId, data.draft)))
+        && ((data.get("published", null) == previous.get("published", null)
+              && (data.status == previous.status || data.status != "published"))
+            || publishesDraft(appId, previous, data));
+    }
+
+    function isDeletionChange(previous, data) {
+      return data.revision == previous.revision + 1
+        && data.diff(previous).affectedKeys().hasOnly(["deletedAt", "status", "revision", "updatedAt"])
+        && ("deletedAt" in data
+          ? !("deletedAt" in previous) && data.deletedAt == request.time && data.status == previous.status
+          : "deletedAt" in previous
+            && data.status == (previous.status == "published" ? "unpublished" : previous.status));
+    }
+
+    function isMove(previous, data) {
+      return data.diff(previous).affectedKeys().hasOnly(["sortOrder", "updatedAt"])
+        && !("deletedAt" in data);
+    }
+
+    function publicDataChanges(previous, data) {
+      return isVisible(previous) != isVisible(data)
+        || (isVisible(data)
+          && (data.published != previous.published || data.sortOrder != previous.sortOrder));
+    }
+
+    match /admins/{userId} {
+      allow read, write: if false;
+    }
+
+    match /apps/{appId} {
+      allow read: if isActiveAdministrator();
+      // Only the counter path is prototyped here.
+      allow update: if isActiveAdministrator()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["dedicationCount", "lastDedication"])
+        && appCounterMatches(appId, request.resource.data.lastDedication,
+          request.resource.data.dedicationCount - resource.data.dedicationCount);
+
+      function appCounterMatches(appId, dedicationId, delta) {
+        let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
+        return (delta == 1 && !exists(path) && existsAfter(path))
+          || (delta == -1 && exists(path) && !existsAfter(path));
+      }
+
+      match /dedications/{dedicationId} {
+        allow read: if isActiveAdministrator();
+        allow create: if isActiveAdministrator()
+          && isStableIdentifier(dedicationId)
+          && isRecordShape(request.resource.data)
+          && request.resource.data.status == "draft"
+          && request.resource.data.revision == 0
+          && request.resource.data.createdAt == request.time
+          && !("published" in request.resource.data)
+          && !("deletedAt" in request.resource.data)
+          && isContent(appId, request.resource.data.draft)
+          && dedicationCounted(appId, dedicationId, 1)
+          && typeCounted(request.resource.data.draft.typeId, 1, appId, dedicationId)
+          && padding();
+        allow update: if isActiveAdministrator()
+          && isRecordShape(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && (isMove(resource.data, request.resource.data)
+              ? request.resource.data.revision == resource.data.revision
+              : isDeletionChange(resource.data, request.resource.data)
+                || isContentChange(appId, resource.data, request.resource.data))
+          && referencesCounted(resource.data, request.resource.data, appId, dedicationId)
+          // A change that leaves the public data alone cannot break the public copy, and every
+          // write to the public copy is checked against the record by its own rule.
+          && (!publicDataChanges(resource.data, request.resource.data)
+              || (publicRecordFollows(appId, dedicationId, request.resource.data) && gateIsCurrent(appId)))
+          && padding();
+        allow delete: if isActiveAdministrator()
+          && "deletedAt" in resource.data
+          && dedicationCounted(appId, dedicationId, -1)
+          && typeCounted(resource.data.draft.typeId, -1, appId, dedicationId)
+          && typeCounted(resource.data.get("published", resource.data.draft).typeId, -1, appId, dedicationId)
+          && !existsAfter(/databases/$(database)/documents/publishedApps/$(appId)/dedications/$(dedicationId))
+          && padding();
+      }
+    }
+
+    match /dedicationTypes/{typeId} {
+      allow read: if isActiveAdministrator();
+      // Only the counter path is prototyped here.
+      allow update: if isActiveAdministrator()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["referenceCount", "lastReference"])
+        && typeCounterMatches(typeId, request.resource.data.lastReference,
+          request.resource.data.referenceCount - resource.data.referenceCount);
+
+      function typeCounterMatches(typeId, reference, delta) {
+        let path = /databases/$(database)/documents/apps/$(reference.appId)/dedications/$(reference.dedicationId);
+        let heldBefore = exists(path) && typeId in typeRefs(get(path).data);
+        let heldAfter = existsAfter(path) && typeId in typeRefs(getAfter(path).data);
+        return (delta == 1 && !heldBefore && heldAfter && resource.data.isActive)
+          || (delta == -1 && heldBefore && !heldAfter);
+      }
+    }
+
+    match /publishedApps/{appId} {
+      allow get: if true;
+      // Only the revision path is prototyped here.
+      allow update: if isActiveAdministrator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["revision"])
+        && request.resource.data.revision == request.time;
+
+      match /dedications/{dedicationId} {
+        allow read: if exists(/databases/$(database)/documents/publishedApps/$(appId));
+        allow create, update: if isActiveAdministrator()
+          && publicWriteMatches(appId, dedicationId)
+          && request.resource.data.publishedAt == request.time
+          && gateIsCurrent(appId);
+        allow delete: if isActiveAdministrator()
+          && publicDeleteMatches(appId, dedicationId)
+          && gateIsCurrent(appId);
+      }
+
+      function publicWriteMatches(appId, dedicationId) {
+        let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
+        let record = getAfter(path).data;
+        return isVisible(record)
+          && mirrorsRecord(request.resource.data, record);
+      }
+
+      function publicDeleteMatches(appId, dedicationId) {
+        let path = /databases/$(database)/documents/apps/$(appId)/dedications/$(dedicationId);
+        return !existsAfter(path) || !isVisible(getAfter(path).data);
+      }
+    }
+  }
+}
