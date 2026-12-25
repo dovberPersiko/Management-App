@@ -82,7 +82,7 @@ Dependencies are passed through initializers. There is no service locator and no
 
 Screens show loading, empty and error states from shared views, and an error state offers retry where repeating the action is safe.
 
-A repository that cannot reach the server throws `unavailable`, and the dashboard and the applications list then show the offline state with a retry. View models treat `CancellationError` as no result, not as a failure. UI tests open the signed-in app on sample data with the Debug-only `-UITestSignedIn` launch argument.
+A repository that cannot reach the server throws `unavailable`, and the dashboard and the applications list then show the offline state with a retry. View models treat `CancellationError` as no result, not as a failure. A session that cannot be revalidated at launch shows the same offline state instead of the sign-in screen, because the administrator is still signed in on the device. UI tests run the app on sample data with the Debug-only `-UITestSignedIn` launch argument.
 
 **Planned:** DedicationsKit keeps showing cached content when a refresh fails (TASK-18).
 

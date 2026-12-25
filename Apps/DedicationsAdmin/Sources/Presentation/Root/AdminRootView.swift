@@ -20,6 +20,8 @@ struct AdminRootView: View {
                     viewModel: viewModel,
                     dependencies: dependencies
                 )
+            } else if viewModel.isRestoreOffline {
+                AdminOfflineStateView(retry: retryRestoring)
             } else {
                 AdminSignInView(viewModel: viewModel)
             }
@@ -29,6 +31,12 @@ struct AdminRootView: View {
         }
         .task {
             await viewModel.observeAuthenticationState()
+        }
+    }
+
+    private func retryRestoring() {
+        Task {
+            await viewModel.restoreSession()
         }
     }
 }
