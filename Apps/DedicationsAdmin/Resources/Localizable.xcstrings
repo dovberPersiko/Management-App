@@ -1520,6 +1520,41 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "תצוגה מקדימה" } }
       }
     },
+    "dedication.schedule.timeZone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Time zone" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אזור זמן" } }
+      }
+    },
+    "dedication.schedule.timeZoneNote %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dates and times are in %@." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "התאריכים והשעות לפי %@." } }
+      }
+    },
+    "dedications.ended %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ended %@" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הסתיימה: %@" } }
+      }
+    },
+    "dedications.endsAt %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shown until %@" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מוצגת עד %@" } }
+      }
+    },
+    "dedications.startsAt %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shown from %@" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תוצג החל מ-%@" } }
+      }
+    },
     "repository.error.forbidden" : {
       "extractionState" : "manual",
       "localizations" : {

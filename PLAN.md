@@ -378,12 +378,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a type label could still be in another language than the text; only the first of the device's languages was considered.
 
 #### TASK-21 Scheduled publishing
-- **Status:** Partial (dates are stored and validated). **Depends on:** 19.
+- **Status:** In progress: written; the editor and list changes wait for the iOS build. **Depends on:** 19.
 - **Accepted when:**
-  - [ ] Tests cover the exact start, the exact end and one millisecond on either side.
-  - [ ] Tests cover both daylight-saving changes in Israel and New York.
-  - [ ] An open app updates at the next start or end time without a refresh.
+  - [x] Tests cover the exact start, the exact end and one millisecond on either side.
+  - [x] Tests cover both daylight-saving changes in Israel and New York.
+  - [x] An open app updates at the next start or end time without a refresh.
   - [ ] The editor always shows which time zone its dates use.
+- **Evidence:** `DedicationsEngineTests` (boundaries, the four 2026 changes, and a followed selection on a manual clock) and `DedicationTimingTests`. The editor shows a time zone, which can be changed, and the list says when a published dedication starts or ended.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a suggested start kept the current seconds, which the picker does not show; the test of an open screen did not prove that the dedication appears at its start.
 
 #### TASK-20 SwiftUI components
 - **Status:** Not started. **Depends on:** 19, 21.
