@@ -288,8 +288,9 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
   - [ ] An interrupted operation leaves either the old state or the new state, never a mixture.
   - [ ] A copied dedication contains no text absent from its source.
-- **Note:** rebalancing moves at most eight neighbors. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
+- **Note:** rebalancing moves at most eight records, the moved one included. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
 - **Open:** twice, a write made right after signing in reported a conflict or a refusal although nothing else had written. Seen in the emulator tests only. The likely cause is that Firestore sends it again after the sign-in reaches it. The tests now keep Firestore's log, so that the next time shows what happened.
+- **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings.
 
 ### Phase 4: Dedication management
 
