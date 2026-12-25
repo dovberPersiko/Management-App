@@ -1,3 +1,4 @@
+import DedicationsDomain
 import Foundation
 
 /// Firestore fields stored at `admins/{userId}`.

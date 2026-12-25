@@ -94,14 +94,32 @@ public struct Application: Codable, Identifiable, Equatable, Sendable {
         )
     }
 
-    /// Validates that a dedication belongs to this application and covers its languages.
+    /// Validates that a dedication belongs to this application and has text in its default
+    /// language. Other supported languages are optional (decision D4).
     public func validate(dedication: Dedication) throws {
-        guard dedication.applicationId == id else {
-            throw DomainValidationError.applicationMismatch(
-                expected: id,
-                actual: dedication.applicationId
-            )
+        try validateOwnership(dedication.applicationId)
+        try dedication.validateTranslations(requiredLanguages: [defaultLanguage])
+    }
+
+    /// Validates that a version of a dedication can be published in this application.
+    public func validate(content: DedicationContent, of applicationId: ApplicationID) throws {
+        try validateOwnership(applicationId)
+        guard content.translations[defaultLanguage] != nil else {
+            throw DomainValidationError.missingTranslations([defaultLanguage])
         }
-        try dedication.validateTranslations(requiredLanguages: supportedLanguages)
+    }
+
+    /// Supported languages that have no text, in the application's order. Administrators are
+    /// warned about them, and readers of those languages see the default language.
+    public func missingLanguages<Text>(
+        in translations: [LanguageIdentifier: Text]
+    ) -> [LanguageIdentifier] {
+        supportedLanguages.filter { translations[$0] == nil }
+    }
+
+    private func validateOwnership(_ applicationId: ApplicationID) throws {
+        guard applicationId == id else {
+            throw DomainValidationError.applicationMismatch(expected: id, actual: applicationId)
+        }
     }
 }

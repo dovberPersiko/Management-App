@@ -63,12 +63,7 @@ public struct PublishedDedication: Codable, Identifiable, Equatable, Sendable {
         guard !placements.isEmpty else {
             throw DomainValidationError.placementsEmpty
         }
-        if let startDate, let endDate, startDate >= endDate {
-            throw DomainValidationError.invalidSchedule(
-                startDate: startDate,
-                endDate: endDate
-            )
-        }
+        _ = try PublicationSchedule(startDate: startDate, endDate: endDate)
         try DomainValidation.validateSortOrder(sortOrder)
 
         self.id = id

@@ -159,7 +159,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] Each major decision is recorded with its trade-off.
 
 #### TASK-03 Domain models
-- **Status:** Partial. **Depends on:** 02.
+- **Status:** In progress. **Depends on:** 02.
 - **Exists:** Application, Dedication, DedicationType, translations, placement and validation.
 - **Work:** add publication status, schedule, draft and published versions, soft deletion, administrator, and presentation settings; apply decision D4.
 - **Accepted when:**

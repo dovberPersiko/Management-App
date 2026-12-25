@@ -218,7 +218,9 @@ public final class ApplicationEditorViewModel {
                 return "An application can support at most five languages."
             case .emptyValue, .valueTooLong, .invalidAuditDates, .invalidSchedule,
                 .placementsEmpty, .negativeSortOrder, .negativeCount, .translationsEmpty,
-                .localizedTitlesEmpty, .missingTranslations, .applicationMismatch:
+                .localizedTitlesEmpty, .missingTranslations, .applicationMismatch,
+                .forbiddenStatusTransition, .publishedVersionMissing, .dedicationDeleted,
+                .dedicationNotDeleted, .invalidFeaturedLimit:
                 return "Check the application fields and try again."
             }
         }
