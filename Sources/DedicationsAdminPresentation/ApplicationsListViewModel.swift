@@ -41,15 +41,18 @@ public final class ApplicationsListViewModel {
     }
 
     private let repository: any ApplicationsRepository
+    private let records: (any DedicationRecordsRepository)?
     private let errorMessageProvider: @MainActor (Error) -> String
 
     /// Creates a list model with default user-facing error messages.
     public convenience init(
         repository: any ApplicationsRepository,
+        records: (any DedicationRecordsRepository)? = nil,
         initialState: State = .loading
     ) {
         self.init(
             repository: repository,
+            records: records,
             initialState: initialState,
             errorMessageProvider: Self.defaultMessage(for:)
         )
@@ -58,10 +61,12 @@ public final class ApplicationsListViewModel {
     /// Creates a list model with an injectable error-message mapper.
     public init(
         repository: any ApplicationsRepository,
+        records: (any DedicationRecordsRepository)?,
         initialState: State = .loading,
         errorMessageProvider: @escaping @MainActor (Error) -> String
     ) {
         self.repository = repository
+        self.records = records
         state = initialState
         self.errorMessageProvider = errorMessageProvider
     }
@@ -168,6 +173,7 @@ public final class ApplicationsListViewModel {
             application: application,
             isDefaultLanguageLocked: dedicationCount(of: application?.id) > 0,
             repository: repository,
+            records: records,
             errorMessageProvider: errorMessageProvider
         )
     }
@@ -186,6 +192,8 @@ public final class ApplicationsListViewModel {
                 return "This application has dedications, so it cannot be deleted."
             case .defaultLanguageLocked:
                 return "The default language cannot change while the application has dedications."
+            case let .languageInUse(language):
+                return "Dedications, including removed ones, still have text in \(language)."
             }
         }
 

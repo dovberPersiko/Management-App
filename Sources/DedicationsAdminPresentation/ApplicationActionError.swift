@@ -4,4 +4,6 @@ public enum ApplicationActionError: Error, Equatable, Sendable {
     case hasDedications
     /// Stored texts fall back to the default language, so it cannot change while there are any.
     case defaultLanguageLocked
+    /// A dedication still has text in this language, so it cannot be removed.
+    case languageInUse(String)
 }

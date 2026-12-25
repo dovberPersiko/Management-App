@@ -42,6 +42,8 @@ struct ApplicationEditorView: View {
 
             ApplicationLanguagesEditor(viewModel: viewModel)
 
+            ApplicationPresentationEditor(viewModel: viewModel)
+
             Section("application.editor.availability") {
                 Toggle("application.active", isOn: $viewModel.isActive)
                     .disabled(viewModel.isSaving)
@@ -61,6 +63,9 @@ struct ApplicationEditorView: View {
                 : Text("application.editor.new.title")
         )
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await viewModel.loadLanguagesInUse()
+        }
         .interactiveDismissDisabled(viewModel.isSaving)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

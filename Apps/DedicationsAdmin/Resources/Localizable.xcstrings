@@ -1,6 +1,48 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "application.editor.presentation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Display" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תצוגה" } }
+      }
+    },
+    "application.error.languageInUse %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications, including removed ones, still have text in %@." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יש הקדשות, כולל כאלה שהוסרו, שעדיין יש בהן טקסט בשפה %@." } }
+      }
+    },
+    "application.presentation.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show description" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הצגת תיאור" } }
+      }
+    },
+    "application.presentation.featuredLimit %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Featured at once: %lld" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מובלטות בו זמנית: %lld" } }
+      }
+    },
+    "application.presentation.limitFeatured" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Limit featured dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הגבלת הקדשות מובלטות" } }
+      }
+    },
+    "application.presentation.typeTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show dedication type" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הצגת סוג ההקדשה" } }
+      }
+    },
     "application.delete" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -148,6 +148,61 @@ struct ApplicationsManagementViewModelTests {
     }
 
     @Test
+    func aLanguageThatHasTextCannotBeRemoved() async throws {
+        let english = try LanguageIdentifier("en")
+        let hebrew = try LanguageIdentifier("he")
+        let application = try makeApplication(additionalLanguages: [hebrew])
+        let repository = try InMemoryApplicationsRepository(applications: [application])
+        let records = try InMemoryDedicationRecordsRepository(applications: repository)
+        let content = try DedicationContent(
+            typeId: DedicationTypeID("memorial"),
+            translations: [
+                english: DedicationTranslation(title: "In memory of", name: "Example"),
+                hebrew: DedicationTranslation(title: "לעילוי נשמת", name: "דוגמה"),
+            ],
+            isFeatured: false,
+            placements: [.splash],
+            schedule: .permanent
+        )
+        let editor = ApplicationEditorViewModel(
+            application: application, repository: repository, records: records)
+        // A text added after the editor opened is still found when saving.
+        _ = try await records.create(
+            content, id: DedicationID("dedication"), applicationId: application.id)
+        let removed = hebrew.value
+        editor.removeLanguage(removed)
+
+        #expect(!(await editor.save()))
+        #expect(editor.errorMessage?.contains(removed) == true)
+
+        let reopened = ApplicationEditorViewModel(
+            application: application, repository: repository, records: records)
+        await reopened.loadLanguagesInUse()
+        reopened.removeLanguage(removed)
+
+        #expect(reopened.supportedLanguages.contains(removed))
+        #expect(reopened.errorMessage != nil)
+    }
+
+    @Test
+    func editorSavesPresentationSettings() async throws {
+        let application = try makeApplication()
+        let repository = try InMemoryApplicationsRepository(applications: [application])
+        let editor = ApplicationEditorViewModel(application: application, repository: repository)
+        #expect(!editor.limitsFeatured)
+
+        editor.showsDescription = false
+        editor.limitsFeatured = true
+        editor.featuredLimit = 5
+        #expect(await editor.save())
+
+        let saved = try await repository.application(id: application.id).presentation
+        #expect(saved.showsTypeTitle)
+        #expect(!saved.showsDescription)
+        #expect(saved.featuredLimit == 5)
+    }
+
+    @Test
     func editorCreatesApplicationWithSupportedDefaultLanguage() async throws {
         let repository = try InMemoryApplicationsRepository()
         let viewModel = ApplicationEditorViewModel(application: nil, repository: repository)
@@ -235,14 +290,15 @@ struct ApplicationsManagementViewModelTests {
     private func makeApplication(
         id: String = "sample-app",
         name: String = "Sample App",
-        bundleIdentifier: String = "com.example.sample"
+        bundleIdentifier: String = "com.example.sample",
+        additionalLanguages: [LanguageIdentifier] = []
     ) throws -> Application {
         let english = try LanguageIdentifier("en")
         return try Application(
             id: ApplicationID(id),
             name: name,
             bundleIdentifier: bundleIdentifier,
-            supportedLanguages: [english],
+            supportedLanguages: [english] + additionalLanguages,
             defaultLanguage: english,
             isActive: true,
             createdAt: Date(timeIntervalSince1970: 1_700_000_000),
