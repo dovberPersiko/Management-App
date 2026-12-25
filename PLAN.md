@@ -328,20 +328,23 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (choosing a type that had been archived meanwhile left the editor asking to reload a record that did not exist) and three medium: a title taken from one type stayed after choosing another; the message for a record changed elsewhere did not say that reloading replaces the typed text; types that failed to load could not be retried.
 
 #### TASK-16A Dedication preview
-- **Status:** Not started. **Depends on:** 15.
+- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 15.
 - **Work:** preview language, direction, placement, appearance, text size and fallback. In TASK-20 it switches to the real Kit components.
 - **Accepted when:**
   - [ ] Each option in your list can be changed in the preview.
   - [ ] Missing translations look the same as they will in a client app.
   - [ ] Unsaved changes can be previewed without publishing them.
+- **Note:** the preview draws its own plain card until TASK-20. The fallback rule (requested language, its base language, the app default) is in the domain, so the Kit will use the same code. Direction follows the language of the text shown unless the preview overrides it. The type label is in the same language as the text, and is left out when it repeats the heading: TASK-19 and TASK-20 must do the same.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium (no way to change the direction; a type label could be in another language than the text, or repeat the heading) and one low (the preview started light on a dark device).
 
 #### TASK-22 Draft and publish workflow
-- **Status:** Not started. **Depends on:** 15, 16A.
+- **Status:** In progress: built across 08, 09, 14 and 15; waits for the iOS tests. **Depends on:** 15, 16A.
 - **Accepted when:**
   - [ ] Editing a published dedication leaves the public version unchanged until you publish again.
   - [ ] Publish, unpublish and archive each update private and public records together.
   - [ ] The app shows when a published dedication has unpublished changes.
   - [ ] Drafts cannot be read publicly.
+- **Evidence:** rules tests refuse public reads of private records, a public copy that differs from the published version, and a withdrawal that leaves the public copy; the repository contract covers unpublished changes, and the list marks them.
 
 ### Phase 5: DedicationsKit
 

@@ -1394,6 +1394,132 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "עורך הקדשות" } }
       }
     },
+    "preview.dark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dark appearance" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מצב כהה" } }
+      }
+    },
+    "preview.direction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Direction" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "כיוון" } }
+      }
+    },
+    "preview.direction.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "By language" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "לפי השפה" } }
+      }
+    },
+    "preview.direction.leftToRight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Left to right" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "משמאל לימין" } }
+      }
+    },
+    "preview.direction.rightToLeft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Right to left" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מימין לשמאל" } }
+      }
+    },
+    "preview.fallback %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No text in this language, so %@ is shown." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "אין טקסט בשפה הזאת, ולכן מוצגת: %@." } }
+      }
+    },
+    "preview.hidden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Readers of this language will not see the dedication: it has no text for them." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קוראי השפה הזאת לא יראו את ההקדשה, כי אין בה טקסט עבורם." } }
+      }
+    },
+    "preview.notPlaced" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The dedication is not shown on this screen." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "ההקדשה לא מוצגת במסך הזה." } }
+      }
+    },
+    "preview.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תצוגה מקדימה" } }
+      }
+    },
+    "preview.placement" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Screen" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מסך" } }
+      }
+    },
+    "preview.placement.list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications list" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "רשימת ההקדשות" } }
+      }
+    },
+    "preview.placement.splash" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Opening screen" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "מסך הפתיחה" } }
+      }
+    },
+    "preview.textSize" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Text size" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "גודל טקסט" } }
+      }
+    },
+    "preview.textSize.accessibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "נגישות" } }
+      }
+    },
+    "preview.textSize.large" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Large" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "גדול" } }
+      }
+    },
+    "preview.textSize.small" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Small" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "קטן" } }
+      }
+    },
+    "preview.textSize.standard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Standard" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "רגיל" } }
+      }
+    },
+    "preview.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "תצוגה מקדימה" } }
+      }
+    },
     "repository.error.forbidden" : {
       "extractionState" : "manual",
       "localizations" : {

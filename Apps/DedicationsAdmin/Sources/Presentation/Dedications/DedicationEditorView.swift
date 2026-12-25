@@ -34,6 +34,13 @@ struct DedicationEditorView: View {
             DedicationTextSection(viewModel: viewModel)
             DedicationDisplaySection(viewModel: viewModel)
             DedicationScheduleSection(viewModel: viewModel)
+            Section {
+                NavigationLink {
+                    DedicationPreviewView(viewModel: viewModel)
+                } label: {
+                    Label("preview.open", systemImage: "eye")
+                }
+            }
             DedicationActionsSection(viewModel: viewModel, close: dismiss.callAsFunction)
         }
         .disabled(viewModel.isWorking)

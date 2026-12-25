@@ -99,6 +99,48 @@ public final class DedicationEditorViewModel {
         }
     }
 
+    /// What a reader of `language` would see if the fields were published as they are, or `nil`
+    /// when the dedication would be hidden for want of text.
+    public func preview(language requested: LanguageIdentifier) -> DedicationPreview? {
+        let complete = form.translations.filter {
+            !trimmed($0.name).isEmpty && !title(for: $0).isEmpty
+        }
+        guard
+            let language = LanguageFallback.language(
+                requested: requested,
+                default: application.defaultLanguage,
+                available: complete.map(\.language)
+            ),
+            let entry = complete.first(where: { $0.language == language })
+        else {
+            return nil
+        }
+
+        // The label is in the language of the text, so that one card does not mix languages.
+        var typeTitle: String?
+        if application.presentation.showsTypeTitle,
+            let titles = types.first(where: { $0.id == form.typeID })?.localizedTitles,
+            let shown = LanguageFallback.language(
+                requested: language,
+                default: application.defaultLanguage,
+                available: titles.keys
+            ),
+            titles[shown] != title(for: entry)
+        {
+            typeTitle = titles[shown]
+        }
+        let details = trimmed(entry.details)
+
+        return DedicationPreview(
+            typeTitle: typeTitle,
+            title: title(for: entry),
+            name: trimmed(entry.name),
+            details: application.presentation.showsDescription && !details.isEmpty
+                ? details : nil,
+            language: language
+        )
+    }
+
     /// Loads the types. A new dedication starts with the first active one.
     public func load() async {
         errorMessage = nil
