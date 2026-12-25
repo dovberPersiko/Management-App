@@ -50,7 +50,9 @@ Repository protocols live in Domain, are `Sendable`, use `async throws`, and exp
 - `copy` keeps only the languages the target application supports and always creates a draft.
 - `recordChanges` emits the current list and then each new one.
 
-`ApplicationsObserving`, `DedicationTypesObserving` and `AuthenticationStateObserving` extend the older contracts with live updates, so that the Firebase adapters can adopt them in TASK-07 and TASK-09.
+`ApplicationsObserving`, `DedicationTypesObserving` and `AuthenticationStateObserving` extend the older contracts with live updates. The Firebase authentication adapter adopted its contract in TASK-07, and the others follow in TASK-09.
+
+While a session is open, the authentication adapter listens to the administrator's own `admins/{uid}` document. The rules stop allowing that read as soon as the grant is removed, and the adapter then signs out. A disabled account keeps its token for up to an hour, so revoking access always goes through the grant.
 
 Each contract in `DedicationsRepositoryContracts` is an enum of scenarios that takes a repository factory. The in-memory implementations run them now, and the Firebase ones must run the same scenarios.
 

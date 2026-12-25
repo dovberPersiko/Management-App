@@ -165,6 +165,49 @@ struct AuthenticationViewModelTests {
         #expect(viewModel.errorMessage == "Authentication is temporarily unavailable. Try again.")
     }
 
+    @Test
+    func returnsToSignInWhenAccessIsRevoked() async throws {
+        let session = try makeSession()
+        let repository = InMemoryAuthenticationRepository(currentSession: session)
+        let viewModel = AuthenticationViewModel(repository: repository)
+        await viewModel.restoreSession()
+        let observation = Task { await viewModel.observeAuthenticationState() }
+        defer { observation.cancel() }
+
+        await repository.revokeAccess()
+        try await waitUntil { viewModel.session == nil }
+
+        let message = "This account is not authorized to administer dedications."
+        #expect(viewModel.errorMessage == message)
+    }
+
+    @Test
+    func followsSignInMadeOutsideTheViewModel() async throws {
+        let session = try makeSession()
+        let repository = InMemoryAuthenticationRepository(
+            expectedEmail: "admin@example.com",
+            expectedPassword: "correct-password",
+            signInSession: session
+        )
+        let viewModel = AuthenticationViewModel(repository: repository)
+        let observation = Task { await viewModel.observeAuthenticationState() }
+        defer { observation.cancel() }
+
+        _ = try await repository.signIn(email: "admin@example.com", password: "correct-password")
+        try await waitUntil { viewModel.session == session }
+
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    /// Waits for an observed change to arrive, for at most five seconds.
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            try #require(ContinuousClock.now < deadline, "The change did not arrive.")
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
     private func makeSession() throws -> AuthenticationSession {
         try AuthenticationSession(
             id: "admin-user",

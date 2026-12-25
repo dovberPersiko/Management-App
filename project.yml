@@ -101,6 +101,8 @@ targets:
         product: DedicationsData
       - package: DedicationsManagement
         product: DedicationsDomain
+      - package: DedicationsManagement
+        product: DedicationsRepositoryContracts
       - package: Firebase
         product: FirebaseAuth
       - package: Firebase

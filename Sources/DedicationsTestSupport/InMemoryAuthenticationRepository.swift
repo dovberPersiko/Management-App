@@ -10,6 +10,7 @@ public actor InMemoryAuthenticationRepository: AuthenticationStateObserving {
     private let signInError: AuthenticationError?
     private let signOutError: AuthenticationError?
     private var session: AuthenticationSession?
+    private var signedOutReason: AuthenticationError?
     private var observers = ObserverRegistry<Bool, AuthenticationState>()
 
     /// Creates an authentication repository with optional accepted credentials.
@@ -52,6 +53,7 @@ public actor InMemoryAuthenticationRepository: AuthenticationStateObserving {
             throw AuthenticationError.invalidCredentials
         }
         session = signInSession
+        signedOutReason = nil
         observers.send(.signedIn(signInSession), to: true)
         return signInSession
     }
@@ -62,12 +64,14 @@ public actor InMemoryAuthenticationRepository: AuthenticationStateObserving {
             throw signOutError
         }
         session = nil
+        signedOutReason = nil
         observers.send(.signedOut(reason: nil), to: true)
     }
 
     /// Ends the session the way a removed administrator grant does.
     public func revokeAccess() {
         session = nil
+        signedOutReason = .notAuthorized
         observers.send(.signedOut(reason: .notAuthorized), to: true)
     }
 
@@ -78,7 +82,7 @@ public actor InMemoryAuthenticationRepository: AuthenticationStateObserving {
         let token = UUID()
         observers.add(token, key: true) { continuation.yield($0) }
         continuation.onTermination = { _ in Task { await self.removeObserver(token) } }
-        continuation.yield(session.map { .signedIn($0) } ?? .signedOut(reason: nil))
+        continuation.yield(session.map { .signedIn($0) } ?? .signedOut(reason: signedOutReason))
         return stream
     }
 

@@ -456,6 +456,34 @@ test("administrator revocation applies immediately", async () => {
   await assertFails(database.doc("apps/sample-app").get());
 });
 
+test("an open listener on the grant ends when the grant is removed", async () => {
+  // The admin app relies on this to return to the sign-in screen.
+  const database = adminDatabase();
+  const events = [];
+  let notify;
+  const next = () => new Promise((resolve) => {
+    if (events.length > 0) resolve(events.shift());
+    else notify = () => resolve(events.shift());
+  });
+  const push = (event) => {
+    events.push(event);
+    notify?.();
+    notify = undefined;
+  };
+  const stop = database.doc("admins/admin-user").onSnapshot(
+    (snapshot) => push(snapshot.data().isActive ? "active" : "inactive"),
+    (error) => push(error.code),
+  );
+  assert.equal(await next(), "active");
+
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await context.firestore().doc("admins/admin-user").update({ isActive: false });
+  });
+
+  assert.equal(await next(), "permission-denied");
+  stop();
+});
+
 test("email-password emulator identity works only while signed in", async () => {
   const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const app = initializeApp(
