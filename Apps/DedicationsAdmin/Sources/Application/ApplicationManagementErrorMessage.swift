@@ -31,6 +31,8 @@ enum ApplicationManagementErrorMessage {
                 return String(localized: "application.error.hasDedications")
             case .defaultLanguageLocked:
                 return String(localized: "application.error.defaultLanguageLocked")
+            case let .languageInUse(language):
+                return String(localized: "application.error.languageInUse \(language)")
             }
         }
 

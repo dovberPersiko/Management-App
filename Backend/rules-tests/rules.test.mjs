@@ -266,6 +266,22 @@ describe("applications", () => {
     await assertFails(createApplication(administrator(), { overrides: { secret: true } }));
   });
 
+  test("publish changed display settings in the same commit", async () => {
+    const database = administrator();
+    const changed = { ...presentation, showsDescription: !presentation.showsDescription };
+    const change = (publicSettings) => {
+      const batch = database.batch();
+      batch.update(database.doc(`apps/${appId}`), { presentation: changed, updatedAt: serverTimestamp() });
+      if (publicSettings) {
+        batch.update(database.doc(`publishedApps/${appId}`), { presentation: publicSettings, revision: serverTimestamp() });
+      }
+      return batch.commit();
+    };
+    await assertFails(change(null));
+    await assertFails(change(presentation));
+    await assertSucceeds(change(changed));
+  });
+
   test("move their reservation when the bundle identifier changes", async () => {
     const database = administrator();
     const change = (releaseOld) => {

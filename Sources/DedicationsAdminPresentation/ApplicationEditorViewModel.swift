@@ -30,23 +30,37 @@ public final class ApplicationEditorViewModel {
         originalApplication != nil
     }
 
+    /// Whether the dedication type title is shown.
+    public var showsTypeTitle: Bool
+    /// Whether the optional description is shown.
+    public var showsDescription: Bool
+    /// Whether only some featured dedications are shown at once.
+    public var limitsFeatured: Bool
+    /// Most featured dedications shown at once, when `limitsFeatured` is on.
+    public var featuredLimit: Int
+    /// Languages in which a dedication of this application has text.
+    public private(set) var languagesInUse: Set<String> = []
+
     /// Whether the application has dedications, whose texts fall back to the default language.
     public let isDefaultLanguageLocked: Bool
 
     private let originalApplication: Application?
     private let repository: any ApplicationsRepository
+    private let records: (any DedicationRecordsRepository)?
     private let errorMessageProvider: @MainActor (Error) -> String
 
     /// Creates an editor with default user-facing error messages.
     public convenience init(
         application: Application?,
         isDefaultLanguageLocked: Bool = false,
-        repository: any ApplicationsRepository
+        repository: any ApplicationsRepository,
+        records: (any DedicationRecordsRepository)? = nil
     ) {
         self.init(
             application: application,
             isDefaultLanguageLocked: isDefaultLanguageLocked,
             repository: repository,
+            records: records,
             errorMessageProvider: Self.defaultMessage(for:)
         )
     }
@@ -56,11 +70,13 @@ public final class ApplicationEditorViewModel {
         application: Application?,
         isDefaultLanguageLocked: Bool = false,
         repository: any ApplicationsRepository,
+        records: (any DedicationRecordsRepository)?,
         errorMessageProvider: @escaping @MainActor (Error) -> String
     ) {
         originalApplication = application
         self.isDefaultLanguageLocked = isDefaultLanguageLocked
         self.repository = repository
+        self.records = records
         self.errorMessageProvider = errorMessageProvider
         applicationID = application?.id.value ?? ""
         name = application?.name ?? ""
@@ -68,6 +84,25 @@ public final class ApplicationEditorViewModel {
         supportedLanguages = application?.supportedLanguages.map(\.value) ?? []
         defaultLanguage = application?.defaultLanguage.value ?? ""
         isActive = application?.isActive ?? true
+        let presentation = application?.presentation ?? .standard
+        showsTypeTitle = presentation.showsTypeTitle
+        showsDescription = presentation.showsDescription
+        limitsFeatured = presentation.featuredLimit != nil
+        featuredLimit = presentation.featuredLimit ?? Self.suggestedFeaturedLimit
+    }
+
+    /// The limit offered when limiting is first turned on.
+    private static let suggestedFeaturedLimit = 3
+
+    /// Reads which languages have text, so that removing one of them is refused at once.
+    public func loadLanguagesInUse() async {
+        do {
+            languagesInUse = try await readLanguagesInUse()
+        } catch is CancellationError {
+            return
+        } catch {
+            errorMessage = errorMessageProvider(error)
+        }
     }
 
     /// Validates and adds one normalized BCP 47 language tag.
@@ -106,6 +141,10 @@ public final class ApplicationEditorViewModel {
             errorMessage = errorMessageProvider(ApplicationActionError.defaultLanguageLocked)
             return
         }
+        guard !languagesInUse.contains(language) else {
+            errorMessage = errorMessageProvider(ApplicationActionError.languageInUse(language))
+            return
+        }
         supportedLanguages.removeAll { $0 == language }
         if defaultLanguage == language {
             defaultLanguage = supportedLanguages.first ?? ""
@@ -135,10 +174,14 @@ public final class ApplicationEditorViewModel {
             if originalApplication == nil {
                 try await repository.create(application)
             } else {
+                try await requireNoText(inLanguagesRemovedBy: application)
                 try await repository.save(application)
             }
             return true
         } catch is CancellationError {
+            return false
+        } catch let error as ApplicationActionError {
+            errorMessage = errorMessageProvider(error)
             return false
         } catch RepositoryError.conflict(.application, _) where isEditing {
             // The only such conflict for a stored application: someone added a dedication and
@@ -148,6 +191,38 @@ public final class ApplicationEditorViewModel {
         } catch {
             errorMessage = errorMessageProvider(error)
             return false
+        }
+    }
+
+    /// Every language of every record's texts, removed records included, since they can be
+    /// restored.
+    private func readLanguagesInUse() async throws -> Set<String> {
+        guard let records, let originalApplication else {
+            return []
+        }
+        let stored = try await records.records(applicationId: originalApplication.id)
+        return Set(
+            stored.flatMap { record in
+                [record.draft, record.published].compactMap(\.self)
+                    .flatMap { $0.translations.keys.map(\.value) }
+            }
+        )
+    }
+
+    /// Reads again before saving, because a text may have been added since the editor opened.
+    private func requireNoText(inLanguagesRemovedBy application: Application) async throws {
+        guard let originalApplication else {
+            return
+        }
+        let removed = Set(originalApplication.supportedLanguages)
+            .subtracting(application.supportedLanguages)
+            .map(\.value)
+        guard !removed.isEmpty else {
+            return
+        }
+        let inUse = try await readLanguagesInUse()
+        if let language = removed.sorted().first(where: inUse.contains) {
+            throw ApplicationActionError.languageInUse(language)
         }
     }
 
@@ -191,7 +266,11 @@ public final class ApplicationEditorViewModel {
             supportedLanguages: try supportedLanguages.map(LanguageIdentifier.init),
             defaultLanguage: try LanguageIdentifier(defaultLanguage),
             isActive: isActive,
-            presentation: originalApplication?.presentation ?? .standard,
+            presentation: try PresentationSettings(
+                showsTypeTitle: showsTypeTitle,
+                showsDescription: showsDescription,
+                featuredLimit: limitsFeatured ? featuredLimit : nil
+            ),
             createdAt: createdAt,
             updatedAt: updatedAt
         )
@@ -219,8 +298,15 @@ public final class ApplicationEditorViewModel {
             }
         }
 
-        if error as? ApplicationActionError == .defaultLanguageLocked {
-            return "The default language cannot change while the application has dedications."
+        if let actionError = error as? ApplicationActionError {
+            switch actionError {
+            case .hasDedications:
+                return "This application has dedications, so it cannot be deleted."
+            case .defaultLanguageLocked:
+                return "The default language cannot change while the application has dedications."
+            case let .languageInUse(language):
+                return "Dedications still have text in \(language). Remove that text first."
+            }
         }
 
         if let validationError = error as? DomainValidationError {

@@ -43,6 +43,7 @@
 		AFFBEB335B8A45F5705D59CD /* DedicationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DCE7ADE1945EDC0B273F0E0 /* DedicationsView.swift */; };
 		B2D240C0C450D181A7F53749 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = E067C0C535CA90D4D389D4C3 /* FirebaseCore */; };
 		B98ED56C804F0D7B7866684B /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A6A9987267E95B6EB8E5C61D /* FirebaseFirestore */; };
+		C0BCE3413C96C5CE1019F187 /* ApplicationPresentationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937B10AAA6F9EE6D8796FACA /* ApplicationPresentationEditor.swift */; };
 		C3D80F1FA5839E48C6A14FAC /* DedicationsAdminApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926BB10D158873718FD2A4F /* DedicationsAdminApp.swift */; };
 		C61DE24793BCE785F6536BF9 /* ApplicationDeletionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 652AF892A09DCBD062244F6D /* ApplicationDeletionUITests.swift */; };
 		CD4DA4415579009CD7AF8070 /* PreviewApplicationsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A80E1A7A929F64DD6E27 /* PreviewApplicationsRepository.swift */; };
@@ -106,6 +107,7 @@
 		8C8783950ABC2097B07073DB /* ApplicationEditorDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationEditorDestination.swift; sourceTree = "<group>"; };
 		8F0B82A9C32031EF493B1956 /* ApplicationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationEditorView.swift; sourceTree = "<group>"; };
 		91207E5F037F66DA34BEF858 /* SignInUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInUITests.swift; sourceTree = "<group>"; };
+		937B10AAA6F9EE6D8796FACA /* ApplicationPresentationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationPresentationEditor.swift; sourceTree = "<group>"; };
 		941E4E83798552ACD04C5872 /* PreviewDedicationTypesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewDedicationTypesRepository.swift; sourceTree = "<group>"; };
 		9DFCF5315B21A76CABC476CB /* FirebaseRepositoriesIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseRepositoriesIntegrationTests.swift; sourceTree = "<group>"; };
 		9F3574C41FB6412E60F3653F /* ApplicationsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationsListView.swift; sourceTree = "<group>"; };
@@ -306,6 +308,7 @@
 				8C8783950ABC2097B07073DB /* ApplicationEditorDestination.swift */,
 				8F0B82A9C32031EF493B1956 /* ApplicationEditorView.swift */,
 				C4DA5D9CA68D4F85EF2A222D /* ApplicationLanguagesEditor.swift */,
+				937B10AAA6F9EE6D8796FACA /* ApplicationPresentationEditor.swift */,
 				51C407758C99FE86C2B4CB36 /* ApplicationRowView.swift */,
 				4E61803176B3DB475936BFB3 /* ApplicationsListContentView.swift */,
 				9F3574C41FB6412E60F3653F /* ApplicationsListView.swift */,
@@ -620,6 +623,7 @@
 				ED2881CC270B1C15A750A405 /* ApplicationEditorView.swift in Sources */,
 				3F8ECC86D0EE6514CB72E09A /* ApplicationLanguagesEditor.swift in Sources */,
 				F20C0BF9F1D73205F5918EEE /* ApplicationManagementErrorMessage.swift in Sources */,
+				C0BCE3413C96C5CE1019F187 /* ApplicationPresentationEditor.swift in Sources */,
 				8970D07FBEBE0EB8BB18F724 /* ApplicationRowView.swift in Sources */,
 				E0B7C1D56EF9EAA40BD4A47A /* ApplicationsListContentView.swift in Sources */,
 				52466AB8460B9577A688FFA4 /* ApplicationsListView.swift in Sources */,

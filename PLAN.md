@@ -271,7 +271,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium fixed: the delete UI test did not scroll to the button. Low, open: of two creates that collide, the loser may be told it lacks permission instead of that the identifier is taken.
 
 #### TASK-13 Application settings
-- **Status:** Partial. **Depends on:** 12.
+- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 12.
 - **Work:** add presentation settings and safe language changes.
 - **Accepted when:**
   - [ ] The app and the rules both block a default-language change while dedications exist.
