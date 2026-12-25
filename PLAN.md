@@ -227,6 +227,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [x] Draft, archived and deleted content cannot be read publicly.
   - [ ] The rules also pass on staging, where limits are enforced for real.
 - **Not active yet:** `firebase.json` loads the V1 rules until TASK-09 moves the data layer to V2 and switches the file.
+- **Review (Opus 5.6, 25 December 2026):** no way around authorization or the counters was found. Many validation checks had no test that failed without them. Table-driven tests were added, and removing the conditions one at a time was used to find the gaps. Counter values must now be integers and an archive date must be the server's time.
 
 #### TASK-09 Firebase data layer
 - **Status:** Partial. **Depends on:** 08.

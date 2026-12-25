@@ -8,13 +8,14 @@ export function createApplication(database, {
   bundleIdentifier = "com.example.app-two",
   isActive = true,
   reserve = true,
+  reservationFields = {},
   publish = isActive,
   overrides = {},
 } = {}) {
-  const shared = { supportedLanguages: languages, defaultLanguage: "en", presentation };
-  const batch = database.batch();
-  batch.set(database.doc(`apps/${id}`), {
-    ...shared,
+  const application = {
+    supportedLanguages: languages,
+    defaultLanguage: "en",
+    presentation,
     name: "App two",
     bundleIdentifier,
     isActive,
@@ -22,10 +23,21 @@ export function createApplication(database, {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     ...overrides,
-  });
-  if (reserve) batch.set(database.doc(`bundleIdentifiers/${bundleIdentifier.toLowerCase()}`), { appId: id });
+  };
+  const batch = database.batch();
+  batch.set(database.doc(`apps/${id}`), application);
+  if (reserve) {
+    batch.set(database.doc(`bundleIdentifiers/${String(application.bundleIdentifier).toLowerCase()}`), { appId: id, ...reservationFields });
+  }
   if (publish) {
-    batch.set(database.doc(`publishedApps/${id}`), { ...shared, schemaVersion: 2, revision: serverTimestamp() });
+    // The public document mirrors the application, so that only the application's own checks can refuse it.
+    batch.set(database.doc(`publishedApps/${id}`), {
+      supportedLanguages: application.supportedLanguages,
+      defaultLanguage: application.defaultLanguage,
+      presentation: application.presentation,
+      schemaVersion: 2,
+      revision: serverTimestamp(),
+    });
   }
   return batch.commit();
 }
@@ -36,14 +48,14 @@ export function saveType(database, typeId, fields, { create = false, publish = f
   const path = database.doc(`dedicationTypes/${typeId}`);
   if (create) {
     batch.set(path, {
-      ...fields,
       isActive: true,
       referenceCount: 0,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
+      ...fields,
     });
   } else {
-    batch.update(path, { ...fields, updatedAt: serverTimestamp() });
+    batch.update(path, { updatedAt: serverTimestamp(), ...fields });
   }
   if (publish) {
     batch.set(database.doc(`publishedDedicationTypes/${typeId}`), { ...publish, schemaVersion: 2 });

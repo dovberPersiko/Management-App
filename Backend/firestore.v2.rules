@@ -356,7 +356,8 @@ service cloud.firestore {
       allow update: if isActiveAdministrator()
         && (changedOnly(["dedicationCount", "lastDedication"])
           && !changedOnly([])
-          ? appCounterMatches(appId, request.resource.data.lastDedication,
+          ? request.resource.data.dedicationCount is int
+            && appCounterMatches(appId, request.resource.data.lastDedication,
               request.resource.data.dedicationCount - resource.data.dedicationCount)
           : isApplicationEdit(appId));
       allow delete: if isActiveAdministrator()
@@ -428,15 +429,20 @@ service cloud.firestore {
         && hasCreateAudit(request.resource.data)
         && request.resource.data.referenceCount == 0
         && !("lastReference" in request.resource.data)
+        && request.resource.data.get("archivedAt", request.time) == request.time
         && typePublicationMatches(typeId, request.resource.data);
       allow update: if isActiveAdministrator()
         && (changedOnly(["referenceCount", "lastReference"])
           && !changedOnly([])
-          ? typeCounterMatches(typeId, request.resource.data.lastReference,
+          ? request.resource.data.referenceCount is int
+            && typeCounterMatches(typeId, request.resource.data.lastReference,
               request.resource.data.referenceCount - resource.data.referenceCount)
           : isDedicationType(request.resource.data)
             && changedOnly(["localizedTitles", "sortOrder", "isActive", "archivedAt", "updatedAt"])
             && request.resource.data.updatedAt == request.time
+            // Archiving records the server's time, which later edits keep.
+            && (!("archivedAt" in request.resource.data)
+              || request.resource.data.archivedAt == resource.data.get("archivedAt", request.time))
             && typePublicationMatches(typeId, request.resource.data));
       allow delete: if isActiveAdministrator()
         && resource.data.referenceCount == 0
