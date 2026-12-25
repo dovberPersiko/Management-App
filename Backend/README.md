@@ -12,7 +12,7 @@ make firebase-emulators
 
 The Emulator Suite UI runs at `http://127.0.0.1:4000`, Firestore at port `8080`, and Authentication at port `9099`.
 
-In another terminal, run `make firebase-seed` to clear and load the safe demo Firestore instance. The seed command refuses live project IDs and remote hosts.
+`make firebase-dev` starts the emulators with the demo data loaded. With emulators already running, `make firebase-seed` reloads it. The seed command refuses any project but `demo-dedications-local`, and any remote host.
 
 Run `make firebase-rules-install` once and `make firebase-rules-test` to exercise both Authentication and Firestore emulators. The suite covers public reads, denied writes, non-administrators, administrator grants, schema validation, ownership, schedules, placements, atomic publication, logout, and revocation. The CLI is pinned as a local npm dependency; Node.js, npm, and Java are required, and no live project is contacted.
 

@@ -18,7 +18,7 @@ packages:
     path: Packages/DedicationsFirebase
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk.git
-    exactVersion: 12.5.0
+    exactVersion: 13.3.0
 targets:
   DedicationsAdmin:
     type: application

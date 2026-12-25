@@ -148,6 +148,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Fixed during this task:** the admin app had no launch screen, so it ran in a 320x480 window. `XCUIDevice.appearance` had no effect under `xcodebuild`, so UI tests now set the appearance through a Debug-only launch argument.
 - **Open:** `repositoriesMapAuthorizationAndConflictFailures` failed once (commit `e590cac`): one of its three administrator writes was refused as `forbidden`. It passed on the next run. Each write now has its own expectation so a repeat identifies it. The cause is not known.
 - **Seen again (25 December 2026):** on commit `a5b16e5` the integration test's emulator request got a non-success response. A temporary job that repeated the three tests failed in 3 of the first 14 runs: twice with a refused administrator write right after a user change, once on the emulator request. This points to the test setup, which is not yet proven.
+- **Cause found (25 December 2026):** after a refused write the document existed and the same save succeeded three seconds later. The likely cause is a write sent again when Firestore restarted its streams after sign-in. Sign-in now waits for that notification (PR #5). A 30-run repeat is checking it.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two medium findings, both fixed: the unedited placeholder in `.firebaserc` let a staging file that named the production project through, and CI never built the `Staging` configuration. Accepted low findings: actions are pinned to version tags rather than commit hashes, and the dark mode UI test forces the appearance instead of using the system setting.
 
 #### TASK-02 Architecture design
@@ -186,13 +187,13 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 2: Firebase
 
 #### TASK-05 Firebase setup
-- **Status:** Partial. **Depends on:** 04.
-- **Exists:** emulators, indexes and seed data. Firebase SDK is pinned to 12.5.0.
+- **Status:** In progress: the staging deployment waits for the staging project. **Depends on:** 04.
+- **Exists:** emulators, indexes, demo data for two applications, a one-command start, guards against other projects and a manual staging deployment workflow. Firebase SDK is pinned to 13.3.0.
 - **Work:** move to Firebase 13 ([13.3.0 was the latest in the release notes I read](https://firebase.google.com/support/release-notes/ios), and it needs Xcode 26.2 or newer); add the staging deployment job using short-lived credentials instead of a key file; seed Demo Prayers (Hebrew and English) and Hebrew Community (Hebrew only).
 - **Accepted when:**
-  - [ ] Emulators start and seed with one command.
-  - [ ] Tests and the seed script refuse any project that is not the demo project, and a test proves it.
-  - [ ] Rules and indexes deploy to staging from CI, once you have created the project.
+  - [x] Emulators start and seed with one command. (`make firebase-dev`, run in the cloud container)
+  - [x] Tests and the seed script refuse any project that is not the demo project, and a test proves it.
+  - [ ] Rules and indexes deploy to staging from CI, once you have created the project. (steps in `Docs/FIREBASE_SETUP.md`)
   - [ ] The production job cannot run without a separate approval.
 
 #### TASK-06 Database schema

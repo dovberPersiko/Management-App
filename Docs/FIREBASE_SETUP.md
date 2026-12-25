@@ -49,13 +49,15 @@ make firebase-rules-install
 make firebase-rules-test
 ```
 
-With the emulators running, load deterministic Firestore examples in another terminal:
+To start the emulators with the demo data already loaded, in one command:
 
 ```sh
-make firebase-seed
+make firebase-dev
 ```
 
-This clears and reseeds only the local demo database. It does not create an Authentication emulator user; `admins/local-admin` is a Firestore schema fixture whose document ID demonstrates the required UID relationship.
+With emulators that are already running, `make firebase-seed` reloads the data.
+
+The seed holds two applications: Demo Prayers (English and Hebrew) and Hebrew Community (Hebrew only). Seeding clears and reloads only the local demo database. The seed script, the rules tests and the Swift integration tests refuse any project other than `demo-dedications-local`. It does not create an Authentication emulator user; `admins/local-admin` is a Firestore schema fixture whose document ID demonstrates the required UID relationship.
 
 Debug builds use a non-secret `demo-dedications-local` configuration and connect both SDKs to the local emulators before their first use. No `GoogleService-Info.plist` is needed for this default local mode:
 
@@ -99,6 +101,20 @@ firebase deploy --only firestore --project staging
 
 That command is documented for future use; do not run it until rules tests exist and deployment is approved. A production deployment would use `--project production` and requires separate explicit approval.
 
+## Deploy to Staging From CI
+
+`.github/workflows/deploy-staging.yml` deploys the Firestore rules and indexes to staging. It is started by hand, runs the rules tests first, and uses Workload Identity Federation, so no service-account key exists. There is no production deployment workflow.
+
+Set it up once, after the staging project exists:
+
+1. In the staging project's Google Cloud console, create a service account for deployment. Grant it **Firebase Rules Admin**, **Cloud Datastore Index Admin**, **Service Usage Consumer** and **Firebase Viewer**. Create no key.
+2. Under **IAM & Admin > Workload Identity Federation**, create a pool with an OpenID Connect provider for `https://token.actions.githubusercontent.com`. Map `google.subject` to `assertion.sub` and `attribute.repository_id` to `assertion.repository_id`, and set the condition `assertion.repository_id == '1472140743' && assertion.environment == 'staging'`. The number is this repository's ID, which survives a rename.
+3. On the service account, grant **Workload Identity User** to the pool's principals with that `repository_id`.
+4. In the GitHub repository, create an environment named `staging` and limit it to the default branch. Only jobs in this environment can get credentials, so this limit is what keeps other branches out.
+5. Add the repository variables `FIREBASE_STAGING_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER` (the provider's full resource name) and `GCP_DEPLOY_SERVICE_ACCOUNT` (its email). Add `FIREBASE_PRODUCTION_PROJECT_ID` once production exists, so that the workflow can refuse it.
+
+The project ID must contain `staging`, or the workflow stops. Start a deployment from the repository's **Actions** tab, under **Deploy to staging**.
+
 ## Register Apple Applications
 
 Register every bundle identifier separately in both Firebase projects:
@@ -109,7 +125,7 @@ Register every bundle identifier separately in both Firebase projects:
 4. Register each consumer iOS application in each environment using its published bundle identifier.
 5. Download the distinct `GoogleService-Info.plist` for every app/environment pair.
 6. Store plists outside Git, in the folder of their environment under `Config/Firebase/` for the admin app. Never copy a production plist into the staging folder.
-7. The package pins Firebase Apple SDK `12.5.0` and links only Core, Authentication, and Firestore into `DedicationsData`.
+7. The package pins Firebase Apple SDK `13.3.0` and links only Core, Authentication, and Firestore into `DedicationsData`.
 
 No Apple applications were registered during this task because project access and final bundle identifiers were unavailable.
 

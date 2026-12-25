@@ -17,7 +17,7 @@ public enum FirebaseBootstrap {
                     gcmSenderID: "1234567890"
                 )
                 options.apiKey = "demo-api-key"
-                options.projectID = "demo-dedications-local"
+                options.projectID = FirebaseBackendEnvironment.emulatorProjectID
                 FirebaseApp.configure(options: options)
             }
         }
