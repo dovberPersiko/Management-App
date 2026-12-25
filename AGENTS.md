@@ -21,10 +21,11 @@ Use the checked-in Xcode project for normal work:
 - `make test`: run package tests.
 - `make admin-build`: build the admin app for a generic iOS Simulator (`CONFIGURATION=Release` for production settings).
 - `make admin-ui-test`: run the UI tests on a Simulator and keep their screenshots.
-- `make scripts-test`: test the Firebase configuration build script.
+- `make scripts-test`: test the build and boundary check scripts.
+- `make boundaries`: check that each module imports only what `Docs/ARCHITECTURE.md` allows.
 - `make lint`: check Swift formatting without modifying files.
 - `make format`: apply the repository's `swift-format` rules.
-- `make check`: run lint, package tests, and the admin build.
+- `make check`: run the boundary check, lint, package tests, and the admin build.
 - `make project`: regenerate the Xcode project with XcodeGen after changing `project.yml`.
 - `make firebase-emulators`: start local Auth and Firestore against the safe demo project.
 - `make firebase-seed`: clear and load deterministic demo Firestore documents.

@@ -150,7 +150,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two medium findings, both fixed: the unedited placeholder in `.firebaserc` let a staging file that named the production project through, and CI never built the `Staging` configuration. Accepted low findings: actions are pinned to version tags rather than commit hashes, and the dark mode UI test forces the appearance instead of using the system setting.
 
 #### TASK-02 Architecture design
-- **Status:** Partial. **Depends on:** 01.
+- **Status:** In progress. **Depends on:** 01. Started while TASK-01 has two open criteria, as Dov allowed for long-running checks.
 - **Exists:** architecture document and compiler-enforced module boundaries.
 - **Work:** record decisions D1 to D6, error handling, concurrency, navigation and the Kit's transport.
 - **Accepted when:**

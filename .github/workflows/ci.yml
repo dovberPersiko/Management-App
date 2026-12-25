@@ -44,6 +44,7 @@ jobs:
       - run: npm --prefix Backend/rules-tests ci
       - run: make firebase-rules-test
       - run: make scripts-test
+      - run: make boundaries
 
   linux:
     name: Swift tests (Linux)

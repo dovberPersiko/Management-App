@@ -3,7 +3,7 @@ FIREBASE_LOCAL_PROJECT ?= demo-dedications-local
 CONFIGURATION ?= Debug
 SIMULATOR ?= iPhone 17
 
-.PHONY: admin-build admin-ui-test scripts-test build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -31,6 +31,10 @@ admin-ui-test:
 
 scripts-test:
 	bash Scripts/test-copy-firebase-config.sh
+	bash Scripts/test-check-module-boundaries.sh
+
+boundaries:
+	bash Scripts/check-module-boundaries.sh
 
 lint:
 	xcrun swift-format lint --strict --recursive Sources Tests Apps
@@ -82,4 +86,4 @@ firebase-seed:
 		FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 \
 		node Backend/seed/seed-firestore.mjs
 
-check: lint test admin-build
+check: boundaries lint test admin-build

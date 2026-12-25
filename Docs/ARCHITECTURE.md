@@ -2,83 +2,109 @@
 
 ## Scope
 
-This document defines the system boundaries. The Firestore schema, administrator authorization policy, repository adapters, and administration shell are established; complete editing workflows and public SDK behavior remain future work.
+This document defines the layers, the dependencies each may have, and the decisions behind them. Tasks and their status are in [PLAN.md](../PLAN.md); document paths are in [FIRESTORE_SCHEMA.md](FIRESTORE_SCHEMA.md). Sections marked **Planned** describe a decision that a later task implements.
 
 ## System Context
 
 ```text
-Administrator -> DedicationsAdmin -> Firebase Authentication
-                              \----> Cloud Firestore
-
-Consumer iOS app -> DedicationsKit -> Cloud Firestore
+Administrator -> DedicationsAdmin --Firebase SDK--> Authentication, Cloud Firestore
+                                                         |
+Consumer iOS app -> DedicationsKit --HTTPS (planned)-----+  public content only
 ```
 
-Each consumer app is identified independently. Firestore will be the remote source of truth; exact document paths and authorization claims remain deliberately undecided until access requirements are confirmed.
+Cloud Firestore is the remote source of truth. Consumer apps are identified independently and can read only the public projections.
 
-## Module Boundaries
+## Layers and Modules
 
-| Module | Responsibility | Allowed dependencies |
+| Layer | Module or folder | Responsibility | May import |
+| --- | --- | --- | --- |
+| Domain | `Sources/DedicationsDomain` | Entities, value objects, validation, repository contracts, errors | Foundation |
+| Data | `Sources/DedicationsData` | Firebase adapters, document mapping, error mapping | Foundation, Domain, FirebaseAuth, FirebaseCore, FirebaseFirestore |
+| Presentation (logic) | `Sources/DedicationsAdminPresentation` | View models and the admin dependency container | Foundation, Observation, Domain |
+| Presentation (views) | `Apps/DedicationsAdmin/Sources/Presentation`, `PreviewSupport` | SwiftUI screens, navigation and previews | Foundation, SwiftUI, CoreGraphics, AdminPresentation, Domain |
+| Composition | `Apps/DedicationsAdmin/Sources/Application` | Builds concrete dependencies, localizes error messages | Foundation, SwiftUI, AdminPresentation, Data, Domain |
+| Consumer SDK | `Sources/DedicationsKit` | Public facade, and later caching, rules and reusable views | Foundation, SwiftUI, Domain |
+| Test support | `Sources/DedicationsTestSupport` | In-memory repositories and cache | Foundation, Domain |
+| Infrastructure | `Backend/`, `Scripts/`, `.github/`, `Config/` | Security rules, indexes, emulators, build and CI scripts | Not imported by Swift code |
+
+Dependencies point inward. Domain imports no Firebase and no UI framework. Views never import Data, so a screen cannot reach Firebase directly.
+
+`make boundaries` (`Scripts/check-module-boundaries.sh`) enforces the "May import" column and runs in CI. A new source folder fails the check until it has a rule. When a rule changes, change the script and this table together.
+
+## Repository Pattern
+
+Repository protocols live in Domain, are `Sendable`, use `async throws`, and expose only domain models and domain errors.
+
+- `ApplicationsRepository`, `DedicationsRepository`, `DedicationTypesRepository`: administrative reads and writes. A dedication is identified by application ID and dedication ID together, because document IDs are unique only within an application.
+- `AuthenticationRepository`: sign-in, session restoration and sign-out.
+- `PublishedDedicationsRepository`: read-only `PublishedDedication` projections. It never invents administrative timestamps or activation state that public documents do not hold.
+- `DedicationsCache`: local copy of the public projection. It cannot change the remote source.
+
+Firebase implementations are in Data. Actor-backed implementations in Test Support keep unit tests offline and show that Firebase is replaceable.
+
+## Dependency Injection
+
+Dependencies are passed through initializers. There is no service locator and no DI framework.
+
+`AdminCompositionRoot` configures Firebase once, creates the concrete repositories, and hands them to `AdminDependencies`. `DedicationsKitDependencies` does the same for a consumer app with a public repository and a cache. Views and view models never construct a repository. The cost is that composition roots grow with the system.
+
+## Navigation
+
+`AdminRootView` switches between restoring, signed out and signed in. The signed-in shell is a `TabView` with one `NavigationStack` per tab that needs it. Destinations are typed `AdminRoute` values resolved with `navigationDestination(for:)`. Creation and editing use sheets.
+
+## Error Handling
+
+| Where | Error | Rule |
 | --- | --- | --- |
-| `DedicationsDomain` | Entities, value objects, use cases, repository protocols | Swift standard library/Foundation only |
-| `DedicationsData` | Firebase adapters, DTOs, mapping, repository implementations | Domain and Firebase SDKs |
-| `DedicationsKit` | Stable consumer facade and reusable SwiftUI presentation | Domain only |
-| `DedicationsAdminPresentation` | Admin dependency container and presentation contracts | Domain only |
-| `DedicationsAdmin` | Native app, admin workflows, and final dependency composition | Presentation, Domain, and Data |
-| `DedicationsTestSupport` | In-memory actors for tests and previews | Domain only |
-| `Backend` | Firestore rules, indexes, emulator/deployment configuration | Firebase tooling |
+| Domain | `DomainValidationError` | Models validate in their throwing initializers, and decoding goes through the same initializers. |
+| Repositories | `RepositoryError`, `AuthenticationError` | Data maps every Firebase error to one of these before it leaves the module. |
+| Any async work | `CancellationError` | Repositories pass it through unchanged instead of reporting a failure. |
+| View models | user-facing `String` | An injected `errorMessageProvider` turns errors into localized text, so view models stay free of string catalogs. |
 
-Dependencies point inward: Presentation and Data depend on Domain; Domain never imports Firebase or SwiftUI. `DedicationsKit` depends on contracts rather than Data, so a consumer can supply any backend implementation. Protocols belong to the layer that consumes the capability, normally Domain. Concrete implementations are assembled at app or SDK composition roots.
+Screens show loading, empty and error states from shared views, and an error state offers retry where repeating the action is safe. One exception to localized text exists today: `operationFailed(reason:)` shows its reason as received, which can be a raw backend message.
 
-## Architectural Decisions and Trade-offs
+**Planned:** TASK-10 replaces that raw reason with a localized message. Only the applications list treats `CancellationError` separately from a failure today; the other view models follow in TASK-10. DedicationsKit keeps showing cached content when a refresh fails (TASK-18).
 
-### One repository, multiple build products
+## Concurrency
 
-A local Swift package holds reusable modules while a native Xcode target hosts the admin app. This makes boundaries compiler-enforced and lets consumer apps depend only on `DedicationsKit`. The cost is coordinating package and app build settings in one repository.
+- Swift 6 with complete strict concurrency checking.
+- View models are `@MainActor` and `@Observable`. Views start async work with `.task` or `Task`.
+- Domain values are immutable `Sendable` types.
+- Repository methods check for cancellation before and after backend calls. Current reads are one-shot server reads.
+- Shared mutable state outside the main actor belongs in an actor. No Grand Central Dispatch.
+- The Firebase repositories are `@unchecked Sendable`: they hold only immutable references to Firebase objects, which the SDK documents as thread-safe. Do not add mutable state to them.
 
-The admin app links Domain, Data, and AdminPresentation products. `AdminCompositionRoot` configures Firebase once, creates all concrete repositories, and injects them into root view models; no view constructs a repository. Debug builds select the emulator environment by default so a clean checkout does not require a committed Firebase plist.
+**Planned:** live updates are exposed as `AsyncSequence` values that remove their listener when iteration ends (TASK-09).
 
-### MVVM with explicit dependency injection
+## Decisions
 
-SwiftUI views own `@MainActor`, `@Observable` view models. Dependencies enter through protocols and initializers, with no service locator or DI framework. This is easy to test and trace, but composition roots become more verbose as the system grows.
+Dov approved D1 to D6 on 25 December 2026.
 
-`AdminDependencies` groups administrative repositories for presentation. `DedicationsKitDependencies` groups the public repository and cache. Both store `Sendable` protocol existentials and are created explicitly by their composition roots.
+| # | Decision | Trade-off |
+| --- | --- | --- |
+| D1 | Continue the existing repository instead of starting over. | Keeps working code, and also inherits schema V1 gaps that TASK-06, 08 and 13.1 must close. |
+| D2 | DedicationsKit reads Firestore through its public REST API, with no Firebase dependency. | Consumer apps stay free of the SDK and Kit logic is testable on Linux. Content refreshes on launch, on foreground and at an interval instead of by live push. |
+| D3 | Future-dated dedications may be downloaded and are hidden until their start. | They appear on time offline. Someone inspecting network traffic can see them early. |
+| D4 | Only an application's default language is required to publish. | Nobody is pushed to invent translations. Some readers see default-language text. |
+| D5 | iOS builds and tests run on GitHub Actions macOS runners, other tests on Linux. | No Mac is needed. macOS jobs are slower, and billed if the repository is private. |
+| D6 | No Android client now. | Less work. The data format stays platform-neutral for a later reader. |
+| D7 | One repository holds a Swift package and the admin app target. | The compiler enforces module boundaries. Package and app settings are maintained together. |
+| D8 | MVVM with initializer injection. | Easy to test and trace, more wiring code. |
+| D9 | Firebase types stay inside Data. | Domain is backend-independent, at the cost of mapping code. |
+| D10 | Package modules support iOS 17 while the admin app targets iOS 26. | The Kit fits older published apps but cannot use the newest APIs. The floor is confirmed before the Kit's API is frozen (TASK-17). |
+| D11 | Session restoration reloads the user, refreshes the token and reads the administrator record from the server. | Stale local identity is never treated as authorization. Restoring a session needs the network. |
+| D12 | A change to a type's titles hides affected applications, rebuilds their public content and restores them. | Public content is never mixed, but can be unavailable if the rebuild is interrupted. **Planned** replacement: a public type catalog (TASK-06 and 09). |
 
-The app root switches between session restoration, login, and authenticated shells. The authenticated shell uses native `TabView` and feature-owned `NavigationStack` paths. Typed `AdminRoute` values keep application details and dedication-editor navigation explicit. Application creation and editing use a sheet with immutable IDs after creation; list rows consume denormalized dedication counts from the application query instead of reading each dedication subcollection. Shared loading, empty, error, and placeholder views provide consistent state presentation without introducing a custom component framework. English and Hebrew live in a string catalog; layouts rely on semantic leading/trailing alignment so system right-to-left behavior remains authoritative.
+## Data and Security
 
-### Firebase isolated in Data
+Administrative writes require Firebase Authentication and an active `admins/{uid}` record, checked by Security Rules. Clients cannot write administrator records. Public reads are limited to `publishedApps`, whose documents omit operational metadata. A public application document is the visibility gate for its dedications: private and public changes are written atomically, and bulk rebuilds stage children while the parent is absent. App Check is evaluated in TASK-25. Secrets and production identifiers stay outside Git.
 
-Firestore snapshots, timestamps, authentication objects, and errors must be mapped before crossing into Domain. This prevents vendor lock-in from contaminating business rules and tests. It adds mapping code, which is intentional rather than accidental duplication.
+Local development and automated tests use emulators with the non-live `demo-dedications-local` project. Staging and production are separate Firebase projects. See [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Nothing is deployed to production without explicit approval.
 
-### Structured concurrency
-
-Repository APIs use `async throws` and check cancellation before and after Firebase operations. The current adapters use one-shot server reads rather than listeners; future live updates will use `AsyncSequence` with explicit listener cleanup. Firebase objects remain inside `DedicationsData`, whose stateless repository adapters are safe to inject through `Sendable` protocols.
-
-### Administrative and public repositories
-
-`ApplicationsRepository`, `DedicationsRepository`, and `DedicationTypesRepository` expose administrative reads and writes. Dedication identity operations require both application and dedication IDs because Firestore document IDs are only unique within an application's subcollection. `AuthenticationRepository` owns session operations. `PublishedDedicationsRepository` returns the dedicated `PublishedDedication` projection and has no write methods; it never fabricates administrative timestamps or activation state absent from public documents. `DedicationsCache` stores the same public projection locally, but it cannot modify the remote published source.
-
-All repository protocols are `Sendable`, use `async throws`, and expose only domain models and domain errors. Actor-backed implementations in `DedicationsTestSupport` prove that Firebase is replaceable and keep unit tests offline.
-
-Concrete Firebase repositories perform deterministic server reads and use write batches for every private/public mutation. Active dedication projections remain staged under an absent public application parent, so deactivation hides content immediately and reactivation is a single atomic parent write. Type-title changes hide affected parents, rebuild staged projections, and restore visibility only after successful completion. This fail-closed rebuild trades temporary unavailability for avoiding mixed public content.
-
-### Conservative consumer compatibility
-
-The new admin app targets iOS 26. Package modules temporarily target iOS 17 because they must enter already-published apps. Supporting older systems limits use of the newest APIs; the deployment floor must be confirmed before freezing `DedicationsKit`'s public surface.
-
-## Data and Security Direction
-
-Admin writes require Firebase Authentication and an active `admins/{uid}` record checked by Firestore rules. Authentication and authorization are deliberately separate: a valid Firebase user without the grant cannot read private data. Clients cannot write administrator records, preventing self-promotion. Public reads are restricted to `publishedApps`; App Check remains a future hardening decision. Secrets and production identifiers stay outside Git.
-
-Firebase persists the authenticated user. On launch, the repository waits for Auth initialization, reloads the user, forces an ID-token refresh, and verifies the administrator document from the Firestore server. This adds a network dependency to session restoration, but avoids treating stale local identity state as authorization. Rules still enforce every data request if the UI or repository is bypassed.
-
-Local development uses Authentication and Firestore emulators with the non-live `demo-dedications-local` project ID. Staging and production are separate Firebase projects selected through explicit CLI aliases. Configuration is checked in, but environment plists, CLI authentication, and service-account material are not. No production deployment is part of the repository setup task.
-
-Firestore stores private administration data under `apps`, `dedicationTypes`, and `admins`. Consumer-visible projections live under `publishedApps`, carry a schema version, and omit operational metadata. A public app parent document is the visibility gate for its dedication subcollection. Administrative mutations and public projections are written atomically; bulk rebuilds stage children while the parent is absent, then publish by creating the parent. See `Docs/FIRESTORE_SCHEMA.md` for the complete contract.
-
-Multilingual content, schedule evaluation, ordering, activation, and placement are domain concerns. Firebase documents should be treated as transport records rather than domain models. Time-based decisions should use an injected clock and UTC instants so they are deterministic in tests.
+Schedules, ordering, placement and language fallback are domain concerns. Stored instants are UTC, and time-based logic takes an injected clock.
 
 ## Domain Validation
 
-Domain models use throwing initializers, and decoding calls the same initializers so persisted data cannot bypass invariants. Identifiers are typed stable ASCII keys and use the same 128-character path contract as Firestore. Language identifiers are normalized and validated as canonical BCP 47 tags, with the same five-language and 35-character limits enforced by the backend. Text limits also mirror Firestore: 200 characters for application names and dedication titles/names, 100 for localized type titles, 2,000 for descriptions, and 255 for bundle identifiers. Bundle identifiers use reverse-DNS syntax; sort orders are nonnegative; audit timestamps are chronological; translations and placements are nonempty; and a bounded schedule requires its end to be later than its start.
+Identifiers are typed ASCII keys with the same 128-character path contract as Firestore. Language identifiers are canonical BCP 47 tags, with the backend's limits of five languages and 35 characters. Text limits mirror Firestore: 200 characters for application names and dedication titles and names, 100 for localized type titles, 2,000 for descriptions and 255 for bundle identifiers. Bundle identifiers use reverse-DNS syntax, sort orders are nonnegative, audit timestamps are chronological, translations and placements are nonempty, and a bounded schedule ends after it starts.
 
-Required translations depend on an application's supported languages, so they cannot be validated by `Dedication` construction alone. `Application.validate(dedication:)` checks ownership and requires a translation for every supported language. Extra translations are allowed to support staged localization changes.
+`Application.validate(dedication:)` checks ownership and, today, requires a translation for every supported language. **Planned:** TASK-03 applies D4 and requires only the default language.
