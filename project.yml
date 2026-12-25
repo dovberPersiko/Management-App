@@ -37,6 +37,8 @@ targets:
       base:
         CURRENT_PROJECT_VERSION: 1
         GENERATE_INFOPLIST_FILE: true
+        # Without a launch screen iOS runs the app in a 320x480 compatibility window.
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
         MARKETING_VERSION: 0.1.0
         PRODUCT_NAME: DedicationsAdmin
         OTHER_LDFLAGS: "$(inherited) -ObjC"

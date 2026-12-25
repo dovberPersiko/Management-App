@@ -26,7 +26,7 @@ Docs/                     Architecture decisions
 
 ## Requirements
 
-- Xcode 27 or newer
+- Xcode 26 or newer; CI uses the default Xcode of the GitHub `macos-26` runner
 - Swift 6.2 or newer
 - XcodeGen 2.45 or newer only when regenerating the checked-in project
 - Node.js, npm, and Java only when validating backend configuration locally
@@ -47,7 +47,7 @@ Run `make firebase-emulators` for local Authentication and Firestore, then `make
 
 Run `make firebase-rules-install` once to install the pinned local Firebase CLI and test SDK, then `make firebase-rules-test` to verify login identity, administrator grants, public reads, denied writes, schema validation, application ownership, atomic publication, logout, and revocation.
 
-Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
+Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. They need macOS with Xcode, because they run on an iOS Simulator. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
 
 The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, denormalized dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a staging project.
 
