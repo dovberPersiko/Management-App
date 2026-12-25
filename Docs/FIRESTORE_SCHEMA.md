@@ -132,7 +132,7 @@ Security Rules enforce matching private/public application fields and exact dedi
 
 Firestore supplies the final document-path ordering through `__name__`, which makes equal `sortOrder` values deterministic. Schedule eligibility is evaluated client-side after the placement query because both dates are optional and a two-sided schedule query would complicate indexes and exclude missing fields. Translation maps and localized type-title maps, including public `typeTitles`, are exempt from indexing.
 
-The emulator does not enforce composite indexes. Validate these queries against the development project before production release.
+The emulator does not enforce composite indexes. Validate these queries against the staging project before production release.
 
 ## Emulator Seed
 

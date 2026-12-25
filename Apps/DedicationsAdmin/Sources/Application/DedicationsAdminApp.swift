@@ -18,17 +18,23 @@ struct DedicationsAdminApp: App {
                 viewModel: compositionRoot.authenticationViewModel,
                 dependencies: compositionRoot.dependencies
             )
+            #if DEBUG
+                .preferredColorScheme(UITestAppearance.colorScheme)
+            #endif
         }
     }
 
     private static var backendEnvironment: FirebaseBackendEnvironment {
+        .resolve(buildKind: buildKind, processEnvironment: ProcessInfo.processInfo.environment)
+    }
+
+    private static var buildKind: AdminBuildKind {
         #if DEBUG
-            if ProcessInfo.processInfo.environment["DEDICATIONS_USE_CONFIGURED_FIREBASE"] == "1" {
-                return .configuredProject
-            }
-            return .emulators()
+            .debug
+        #elseif STAGING
+            .staging
         #else
-            return .configuredProject
+            .production
         #endif
     }
 }

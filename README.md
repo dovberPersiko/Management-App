@@ -12,7 +12,7 @@ Foundation for centrally managing text-only dedications across multiple publishe
 - **DedicationsAdminPresentation** — explicit admin dependency composition.
 - **DedicationsTestSupport** — in-memory actors implementing every repository contract.
 
-See [Architecture](Docs/ARCHITECTURE.md) for dependency rules and trade-offs, and [Roadmap](Docs/ROADMAP.md) for the planned delivery sequence.
+See [Architecture](Docs/ARCHITECTURE.md) for dependency rules and trade-offs, and [the plan](PLAN.md) for tasks, acceptance criteria and status.
 
 ## Repository Layout
 
@@ -21,12 +21,12 @@ Apps/DedicationsAdmin/    SwiftUI app and MVVM presentation
 Sources/                  Domain, Data, presentation, SDK, and test-support targets
 Tests/                    Swift Testing targets for each package module
 Backend/                  Firestore rules, indexes, and Firebase guidance
-Docs/                     Architecture decisions and delivery roadmap
+Docs/                     Architecture decisions
 ```
 
 ## Requirements
 
-- Xcode 27 or newer
+- Xcode 26 or newer; CI uses the default Xcode of the GitHub `macos-26` runner
 - Swift 6.2 or newer
 - XcodeGen 2.45 or newer only when regenerating the checked-in project
 - Node.js, npm, and Java only when validating backend configuration locally
@@ -47,10 +47,10 @@ Run `make firebase-emulators` for local Authentication and Firestore, then `make
 
 Run `make firebase-rules-install` once to install the pinned local Firebase CLI and test SDK, then `make firebase-rules-test` to verify login identity, administrator grants, public reads, denied writes, schema validation, application ownership, atomic publication, logout, and revocation.
 
-Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
+Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. They need macOS with Xcode, because they run on an iOS Simulator. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
 
-The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, denormalized dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a configured development project.
+The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, denormalized dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a staging project.
 
 ## Configuration
 
-Firebase is isolated to `DedicationsData`; Domain and Presentation remain vendor-independent. Keep `GoogleService-Info.plist`, service-account keys, and CLI tokens out of version control. Copy `.firebaserc.example` to `.firebaserc` locally and replace the development and production placeholders. Follow [Administrator Authorization](Docs/ADMIN_AUTHORIZATION.md) to grant or revoke access without exposing privileged credentials.
+Firebase is isolated to `DedicationsData`; Domain and Presentation remain vendor-independent. Keep `GoogleService-Info.plist`, service-account keys, and CLI tokens out of version control. Copy `.firebaserc.example` to `.firebaserc` locally and replace the staging and production placeholders. Follow [Administrator Authorization](Docs/ADMIN_AUTHORIZATION.md) to grant or revoke access without exposing privileged credentials.

@@ -40,6 +40,17 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "967A6B88041E4A866B29C1BB"
+               BuildableName = "DedicationsAdminUITests.xctest"
+               BlueprintName = "DedicationsAdminUITests"
+               ReferencedContainer = "container:DedicationsManagement.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

@@ -176,9 +176,10 @@ struct FirebaseRepositoriesIntegrationTests {
         let dedication = try makeDedication(applicationID: application.id, sortOrder: 0)
         let types = FirebaseDedicationTypesRepository()
         let dedications = FirebaseDedicationsRepository()
-        try await types.save(type)
-        try await applications.save(application)
-        try await dedications.save(dedication)
+        // One expectation per write, so that a failure names the write that was refused.
+        await #expect(throws: Never.self) { try await types.save(type) }
+        await #expect(throws: Never.self) { try await applications.save(application) }
+        await #expect(throws: Never.self) { try await dedications.save(dedication) }
 
         await #expect(
             throws: RepositoryError.conflict(resource: .application, id: application.id.value)
@@ -301,10 +302,25 @@ struct FirebaseRepositoriesIntegrationTests {
         if body != nil {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (responseBody, response) = try await URLSession.shared.data(for: request)
         let httpResponse = try #require(response as? HTTPURLResponse)
         guard (200..<300).contains(httpResponse.statusCode) else {
-            throw URLError(.badServerResponse)
+            throw EmulatorRequestError(
+                request: "\(method) \(url)",
+                status: httpResponse.statusCode,
+                body: String(decoding: responseBody, as: UTF8.self)
+            )
+        }
+    }
+
+    /// An emulator administration request that failed, with what the emulator answered.
+    private struct EmulatorRequestError: Error, CustomStringConvertible {
+        let request: String
+        let status: Int
+        let body: String
+
+        var description: String {
+            "\(request) returned \(status): \(body)"
         }
     }
 }
