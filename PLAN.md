@@ -271,23 +271,23 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. One medium fixed: the delete UI test did not scroll to the button. Low, open: of two creates that collide, the loser may be told it lacks permission instead of that the identifier is taken.
 
 #### TASK-13 Application settings
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 12.
+- **Status:** Done (PR #14), verified by the iOS run of PR #18, which contains it. **Depends on:** 12.
 - **Work:** add presentation settings and safe language changes.
 - **Accepted when:**
-  - [ ] The app and the rules both block a default-language change while dedications exist.
-  - [ ] Removing a language that has content is blocked with a clear explanation.
-  - [ ] Published settings reach the public record in the same transaction.
+  - [x] The app and the rules both block a default-language change while dedications exist.
+  - [x] Removing a language that has content is blocked with a clear explanation.
+  - [x] Published settings reach the public record in the same transaction.
 - **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. Low, fixed: the message did not say that removed dedications count. Low, open for TASK-14: the app's sample mode for UI tests has no sample dedication records yet.
 
 #### TASK-13.1 Data integrity hardening
-- **Status:** In progress: written, waits for the iOS integration tests. **Depends on:** 08, 09, 12, 13.
+- **Status:** Done (PR #15), verified by the iOS run of PR #18, which contains it. **Depends on:** 08, 09, 12, 13.
 - **Work:** finish and stress-test counters, soft deletion, guarded permanent deletion, reordering and copying.
 - **Accepted when:**
-  - [ ] Concurrency tests for create, delete, retype and reorder end with exact counters and matching public records.
-  - [ ] Permanent deletion works only on a soft-deleted record.
-  - [ ] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
-  - [ ] An interrupted operation leaves either the old state or the new state, never a mixture.
-  - [ ] A copied dedication contains no text absent from its source.
+  - [x] Concurrency tests for create, delete, retype and reorder end with exact counters and matching public records.
+  - [x] Permanent deletion works only on a soft-deleted record.
+  - [x] When no space is left between two items, rebalancing touches a bounded number of records and keeps the order.
+  - [x] An interrupted operation leaves either the old state or the new state, never a mixture.
+  - [x] A copied dedication contains no text absent from its source.
 - **Note:** rebalancing moves at most eight records, the moved one included. Only when no eight neighbors have room, which takes a long run of positions with no gap, is the whole list renumbered in its current order before the move.
 - **Found by the tests:** when two writes update the same counters at the same moment, the rules can refuse the slower one as not permitted before Firestore sees the collision, and Firestore does not retry a refusal. The app now reads and tries again, up to six times. Reproduced in the emulator with the web client: without it four of five simultaneous writes were refused, with it none.
 - **Open:** twice, a write made right after signing in reported a conflict or a refusal although nothing else had written. Seen in the emulator tests only. The likely cause is that Firestore sends it again after the sign-in reaches it. The tests now keep Firestore's log, so that the next time shows what happened.
@@ -296,34 +296,34 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 4: Dedication management
 
 #### TASK-16B Dedication types
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 13.1.
+- **Status:** Done (PR #16), verified by the iOS run of PR #18, which contains it. **Depends on:** 13.1.
 - **Work:** build type management. Seed In memory of, For recovery, For success and For blessings, and keep the existing "In merit of" (לזכות) as a fifth type.
 - **Accepted when:**
-  - [ ] A new type can be created and used without an app update.
-  - [ ] A type with references can be archived but not permanently deleted.
-  - [ ] Reference counts and order stay correct when two devices edit.
+  - [x] A new type can be created and used without an app update.
+  - [x] A type with references can be archived but not permanently deleted.
+  - [x] Reference counts and order stay correct when two devices edit.
 - **Note:** the five default types are offered in the app ("Add default types"), not written by a script, so each environment gets them without a deployment. Saving a type never changes its position; only moving does. Deactivating and archiving are one action: it keeps the public label and records when it happened. The list shows how many dedications use each type.
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (renaming a type that another device had just archived restored it) and four medium: a save could undo a reorder made elsewhere; "Add default types" could replace a default that another device had renamed; a move was not checked against its unchanged neighbors; a failed action on an empty list was not shown.
 
 #### TASK-14 Dedications list
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 16B.
+- **Status:** Done (PR #17), verified by the iOS run of PR #18, which contains it. **Depends on:** 16B.
 - **Work:** search, filters, ordering, duplication, deletion, and copying between apps.
 - **Accepted when:**
-  - [ ] Search and filters work together, tested with 500 dedications.
-  - [ ] Reordering persists and matches the order client apps receive.
-  - [ ] Copying lists the languages that will be missing before it saves.
-  - [ ] Deletion asks for confirmation and can be undone from the trash.
+  - [x] Search and filters work together, tested with 500 dedications.
+  - [x] Reordering persists and matches the order client apps receive.
+  - [x] Copying lists the languages that will be missing before it saves.
+  - [x] Deletion asks for confirmation and can be undone from the trash.
 - **Note:** the list can be reordered only while nothing is filtered out, since a position between two shown records says nothing about the hidden ones. Duplicating is a copy into the same application. A copy is always a draft.
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed three medium: a copy that succeeded was reported as failed when the reload after it failed, which invited a second copy; an application whose dedications could not be read blocked choosing another; dedication counts in the applications list stayed old until a manual refresh.
 
 #### TASK-15 Dedication editor
-- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 14.
+- **Status:** Done (PR #18). **Depends on:** 14.
 - **Work:** build the full editor, with a language tab per supported language.
 - **Accepted when:**
-  - [ ] Every item in your editor list works for new and existing dedications.
-  - [ ] Publishing is blocked without default-language text, and other missing languages show a warning.
-  - [ ] Leaving with unsaved changes asks for confirmation.
-  - [ ] If another device changed the record, the save is refused and explained instead of overwriting it.
+  - [x] Every item in your editor list works for new and existing dedications.
+  - [x] Publishing is blocked without default-language text, and other missing languages show a warning.
+  - [x] Leaving with unsaved changes asks for confirmation.
+  - [x] If another device changed the record, the save is refused and explained instead of overwriting it.
 - **Note:** ordering is set by dragging in the list, not in the editor. An empty title is stored as the type's own title in that language; names are never filled in. The editor also publishes, unpublishes, archives and returns to draft, which TASK-22 builds on.
 - **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (choosing a type that had been archived meanwhile left the editor asking to reload a record that did not exist) and three medium: a title taken from one type stayed after choosing another; the message for a record changed elsewhere did not say that reloading replaces the typed text; types that failed to load could not be retried.
 
