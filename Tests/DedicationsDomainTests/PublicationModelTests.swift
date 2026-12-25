@@ -192,7 +192,8 @@ func aPublishedStateNeedsAPublishedVersion(status: PublicationStatus) {
             sortOrder: 0,
             deletedAt: nil,
             createdAt: created,
-            updatedAt: created
+            updatedAt: created,
+            revision: 0
         )
     }
 }

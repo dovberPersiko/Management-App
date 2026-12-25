@@ -1,8 +1,10 @@
 import DedicationsDomain
+import Foundation
 
 /// Actor-backed repository for dynamic dedication types.
-public actor InMemoryDedicationTypesRepository: DedicationTypesRepository {
+public actor InMemoryDedicationTypesRepository: DedicationTypesObserving {
     private var storage: [DedicationTypeID: DedicationType]
+    private var observers = ObserverRegistry<Bool, [DedicationType]>()
 
     /// Creates a repository seeded with dedication types.
     public init(dedicationTypes: [DedicationType] = []) throws {
@@ -20,13 +22,7 @@ public actor InMemoryDedicationTypesRepository: DedicationTypesRepository {
 
     /// Returns dedication types in configured order.
     public func dedicationTypes() async throws -> [DedicationType] {
-        storage.values.sorted { lhs, rhs in
-            if lhs.sortOrder == rhs.sortOrder {
-                lhs.id.value < rhs.id.value
-            } else {
-                lhs.sortOrder < rhs.sortOrder
-            }
-        }
+        orderedTypes()
     }
 
     /// Returns one dedication type or throws when it does not exist.
@@ -40,6 +36,7 @@ public actor InMemoryDedicationTypesRepository: DedicationTypesRepository {
     /// Creates or replaces an in-memory dedication type.
     public func save(_ dedicationType: DedicationType) async throws {
         storage[dedicationType.id] = dedicationType
+        observers.send(orderedTypes(), to: true)
     }
 
     /// Deletes an in-memory dedication type or throws when it does not exist.
@@ -47,5 +44,31 @@ public actor InMemoryDedicationTypesRepository: DedicationTypesRepository {
         guard storage.removeValue(forKey: id) != nil else {
             throw RepositoryError.notFound(resource: .dedicationType, id: id.value)
         }
+        observers.send(orderedTypes(), to: true)
+    }
+
+    /// Emits the types now and after each change.
+    public func dedicationTypeChanges() -> AsyncThrowingStream<[DedicationType], any Error> {
+        let (stream, continuation) = AsyncThrowingStream<[DedicationType], any Error>
+            .makeStream(bufferingPolicy: .bufferingNewest(1))
+        let token = UUID()
+        observers.add(token, key: true) { continuation.yield($0) }
+        continuation.onTermination = { _ in Task { await self.removeObserver(token) } }
+        continuation.yield(orderedTypes())
+        return stream
+    }
+
+    private func orderedTypes() -> [DedicationType] {
+        storage.values.sorted { lhs, rhs in
+            if lhs.sortOrder == rhs.sortOrder {
+                lhs.id.value < rhs.id.value
+            } else {
+                lhs.sortOrder < rhs.sortOrder
+            }
+        }
+    }
+
+    private func removeObserver(_ token: UUID) {
+        observers.remove(token)
     }
 }

@@ -23,6 +23,9 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
     public let createdAt: Date
     /// The instant when the record was last changed.
     public private(set) var updatedAt: Date
+    /// Advances when content or state changes, so that a stale write can be refused.
+    /// Reordering does not advance it.
+    public private(set) var revision: Int
 
     /// Recreates a stored record.
     public init(
@@ -34,8 +37,12 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
         sortOrder: Int,
         deletedAt: Date?,
         createdAt: Date,
-        updatedAt: Date
+        updatedAt: Date,
+        revision: Int
     ) throws {
+        guard revision >= 0 else {
+            throw DomainValidationError.negativeCount(field: "dedication.revision", value: revision)
+        }
         if published == nil, status == .published || status == .unpublished {
             throw DomainValidationError.publishedVersionMissing(status)
         }
@@ -54,6 +61,7 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
         self.deletedAt = deletedAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.revision = revision
     }
 
     /// Creates a record that has never been published.
@@ -73,7 +81,8 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
             sortOrder: sortOrder,
             deletedAt: nil,
             createdAt: createdAt,
-            updatedAt: createdAt
+            updatedAt: createdAt,
+            revision: 0
         )
     }
 
@@ -89,8 +98,14 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
             sortOrder: container.decode(Int.self, forKey: .sortOrder),
             deletedAt: container.decodeIfPresent(Date.self, forKey: .deletedAt),
             createdAt: container.decode(Date.self, forKey: .createdAt),
-            updatedAt: container.decode(Date.self, forKey: .updatedAt)
+            updatedAt: container.decode(Date.self, forKey: .updatedAt),
+            revision: container.decode(Int.self, forKey: .revision)
         )
+    }
+
+    /// The version of this record that a write is based on.
+    public var reference: DedicationRecordReference {
+        DedicationRecordReference(applicationId: applicationId, id: id, revision: revision)
     }
 
     /// The content that belongs in the public collection, or `nil` when nothing may be public.
@@ -135,7 +150,9 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
     /// Moves the dedication to a new display position.
     public func reordering(to newSortOrder: Int, at date: Date) throws -> Self {
         try DomainValidation.validateSortOrder(newSortOrder)
-        return try changing(at: date) { $0.sortOrder = newSortOrder }
+        var copy = try changing(at: date) { $0.sortOrder = newSortOrder }
+        copy.revision = revision
+        return copy
     }
 
     /// Soft-deletes the record. Its status is kept for a later restore.
@@ -155,6 +172,7 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
             copy.status = .unpublished
         }
         copy.updatedAt = max(date, updatedAt)
+        copy.revision += 1
         return copy
     }
 
@@ -187,6 +205,7 @@ public struct DedicationRecord: Codable, Identifiable, Equatable, Sendable {
         var copy = self
         apply(&copy)
         copy.updatedAt = max(date, updatedAt)
+        copy.revision += 1
         return copy
     }
 }

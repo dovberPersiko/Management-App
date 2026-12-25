@@ -38,6 +38,19 @@ public struct DedicationContent: Codable, Equatable, Sendable {
         self.schedule = schedule
     }
 
+    /// The same content with only the text that exists in `languages`, for copying to another
+    /// application. Nothing is translated or transliterated. Throws `translationsEmpty` when no
+    /// text remains.
+    public func restricted(to languages: [LanguageIdentifier]) throws -> DedicationContent {
+        try DedicationContent(
+            typeId: typeId,
+            translations: translations.filter { languages.contains($0.key) },
+            isFeatured: isFeatured,
+            placements: placements,
+            schedule: schedule
+        )
+    }
+
     /// Decodes and validates content.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
