@@ -50,13 +50,6 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "למחוק את הסוג?" } }
       }
     },
-    "types.editor.active" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Offer for new dedications" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "להציע בהקדשות חדשות" } }
-      }
-    },
     "types.editor.edit.title" : {
       "extractionState" : "manual",
       "localizations" : {

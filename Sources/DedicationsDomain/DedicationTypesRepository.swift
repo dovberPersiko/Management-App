@@ -6,7 +6,8 @@ public protocol DedicationTypesRepository: Sendable {
     /// Returns one dedication type or throws `RepositoryError.notFound`.
     func dedicationType(id: DedicationTypeID) async throws -> DedicationType
 
-    /// Creates or replaces a dedication type with the same stable identifier.
+    /// Creates a type, or replaces everything but the position of the existing one with the same
+    /// stable identifier. A position changes only through `moveDedicationType`.
     func save(_ dedicationType: DedicationType) async throws
 
     /// Deletes a dedication type with the given stable identifier. A type that a dedication

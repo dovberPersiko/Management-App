@@ -44,10 +44,6 @@ struct DedicationTypeEditorView: View {
                 }
             }
 
-            Section {
-                Toggle("types.editor.active", isOn: $viewModel.isActive)
-            }
-
             if let errorMessage = viewModel.errorMessage {
                 Section {
                     Label(errorMessage, systemImage: "exclamationmark.triangle.fill")

@@ -107,6 +107,56 @@ struct DedicationTypesViewModelTests {
     }
 
     @Test
+    func renamingDoesNotRestoreATypeArchivedElsewhere() async throws {
+        let first = try type("first", position: 0)
+        let repository = try ScriptedDedicationTypesRepository([first])
+        let viewModel = DedicationTypesViewModel(repository: repository)
+        await viewModel.load()
+        let editor = viewModel.editorViewModel(type: first)
+
+        await viewModel.toggleArchived(id: first.id)
+        editor.titles[1].text = "Renamed"
+        #expect(await editor.save())
+
+        let stored = try await repository.dedicationType(id: first.id)
+        #expect(!stored.isActive)
+        #expect(stored.localizedTitles.count == 2)
+    }
+
+    @Test
+    func addingDefaultsKeepsOneThatWasRenamedElsewhere() async throws {
+        let repository = try ScriptedDedicationTypesRepository()
+        let viewModel = DedicationTypesViewModel(repository: repository)
+        await viewModel.load()
+        let renamed = try type("merit", position: 0)
+        try await repository.save(renamed)
+
+        await viewModel.addDefaultTypes()
+
+        #expect(try await repository.dedicationType(id: renamed.id) == renamed)
+        #expect(try await repository.dedicationTypes().count == 5)
+    }
+
+    @Test
+    func aFailedActionOnAnEmptyListIsShown() async throws {
+        let viewModel = DedicationTypesViewModel(
+            repository: try ScriptedDedicationTypesRepository())
+        await viewModel.load()
+
+        await viewModel.toggleArchived(id: try DedicationTypeID("missing"))
+
+        #expect(viewModel.state == .failure("The dedication types could not be updated."))
+    }
+
+    @Test
+    func titlesFollowTheInterfaceLanguage() throws {
+        let merit = try #require(try DedicationType.defaults().last)
+        #expect(merit.title(for: Locale(identifier: "en_US")) == "In merit of")
+        #expect(merit.title(for: Locale(identifier: "he_IL")) == "לזכות")
+        #expect(merit.title(for: Locale(identifier: "fr_FR")) == "לזכות")
+    }
+
+    @Test
     func anUnusedTypeIsDeleted() async throws {
         let first = try type("first", position: 0)
         let repository = try ScriptedDedicationTypesRepository([first])

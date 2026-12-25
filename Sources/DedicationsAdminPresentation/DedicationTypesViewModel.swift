@@ -24,9 +24,7 @@ public final class DedicationTypesViewModel {
 
     /// Default types that are not in the list.
     public var missingDefaults: [DedicationType] {
-        let existing = Set(types.map(\.id))
-        let defaults = (try? DedicationType.defaults()) ?? []
-        return defaults.filter { !existing.contains($0.id) }
+        Self.missingDefaults(in: types)
     }
 
     private var types: [DedicationType] {
@@ -66,17 +64,12 @@ public final class DedicationTypesViewModel {
     /// Adds the default types that are missing, after the existing ones.
     public func addDefaultTypes() async {
         await perform {
-            var positions = self.types.map(\.sortOrder)
-            for type in self.missingDefaults {
+            // Read again, so that a default added and renamed elsewhere is not replaced.
+            let current = try await self.repository.dedicationTypes()
+            var positions = current.map(\.sortOrder)
+            for type in Self.missingDefaults(in: current) {
                 let position = DisplayOrder.positionAtEnd(of: positions)
-                try await self.repository.save(
-                    DedicationType(
-                        id: type.id,
-                        localizedTitles: type.localizedTitles,
-                        sortOrder: position,
-                        isActive: type.isActive
-                    )
-                )
+                try await self.repository.save(type.moved(to: position))
                 positions.append(position)
             }
         }
@@ -123,6 +116,13 @@ public final class DedicationTypesViewModel {
             .last { !offsets.contains($0) }
             .map { current[$0].id }
         await perform {
+            // Shown at once, so that the row does not jump back while the move is saved.
+            var reordered = current.filter { !moved.contains($0.id) }
+            let target = reordered.firstIndex { $0.id == anchor }.map { $0 + 1 } ?? 0
+            reordered.insert(
+                contentsOf: current.filter { moved.contains($0.id) }, at: target)
+            self.state = .content(reordered)
+
             for id in moved {
                 try await self.repository.moveDedicationType(id: id, after: anchor)
                 anchor = id
@@ -157,7 +157,13 @@ public final class DedicationTypesViewModel {
         }
         // Also after a failure, which can follow changes that did succeed.
         await reload()
-        if let failure {
+        guard let failure else {
+            return
+        }
+        // Only the list has room for an error beside its content.
+        if state == .empty {
+            state = .failure(errorMessageProvider(failure))
+        } else {
             actionErrorMessage = errorMessageProvider(failure)
         }
     }
@@ -177,6 +183,12 @@ public final class DedicationTypesViewModel {
                 state = .failure(errorMessageProvider(error))
             }
         }
+    }
+
+    private static func missingDefaults(in types: [DedicationType]) -> [DedicationType] {
+        let existing = Set(types.map(\.id))
+        let defaults = (try? DedicationType.defaults()) ?? []
+        return defaults.filter { !existing.contains($0.id) }
     }
 
     private static func defaultMessage(for error: Error) -> String {

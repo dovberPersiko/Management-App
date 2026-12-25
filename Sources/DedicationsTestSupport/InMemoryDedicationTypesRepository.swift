@@ -33,9 +33,10 @@ public actor InMemoryDedicationTypesRepository: DedicationTypesObserving {
         return dedicationType
     }
 
-    /// Creates or replaces an in-memory dedication type.
+    /// Creates a type, or replaces everything but the position of an existing one.
     public func save(_ dedicationType: DedicationType) async throws {
-        storage[dedicationType.id] = dedicationType
+        let position = storage[dedicationType.id]?.sortOrder ?? dedicationType.sortOrder
+        storage[dedicationType.id] = try dedicationType.moved(to: position)
         observers.send(orderedTypes(), to: true)
     }
 
@@ -61,15 +62,7 @@ public actor InMemoryDedicationTypesRepository: DedicationTypesObserving {
             in: orderedTypes().map { (id: $0.id, position: $0.sortOrder) }
         )
         for (changed, position) in changes {
-            guard let type = storage[changed] else {
-                continue
-            }
-            storage[changed] = try DedicationType(
-                id: type.id,
-                localizedTitles: type.localizedTitles,
-                sortOrder: position,
-                isActive: type.isActive
-            )
+            storage[changed] = try storage[changed]?.moved(to: position)
         }
         observers.send(orderedTypes(), to: true)
     }

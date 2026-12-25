@@ -17,7 +17,7 @@ import DedicationsDomain
 
         func save(_ dedicationType: DedicationType) async throws {
             if let index = values.firstIndex(where: { $0.id == dedicationType.id }) {
-                values[index] = dedicationType
+                values[index] = try dedicationType.moved(to: values[index].sortOrder)
             } else {
                 values.append(dedicationType)
             }

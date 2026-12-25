@@ -10,8 +10,6 @@ public final class DedicationTypeEditorViewModel {
     public var titles: [DedicationTypeTitle]
     /// A pending language tag to add a field for.
     public var languageInput = ""
-    /// Whether the type can be chosen for new dedications.
-    public var isActive: Bool
     /// Whether the type is being saved.
     public private(set) var isSaving = false
     /// A user-facing validation or persistence error.
@@ -44,7 +42,6 @@ public final class DedicationTypeEditorViewModel {
         titles = (offered + others).map {
             DedicationTypeTitle(language: $0, text: stored[$0] ?? "")
         }
-        isActive = type?.isActive ?? true
     }
 
     /// Adds a title field for the entered language.
@@ -97,22 +94,22 @@ public final class DedicationTypeEditorViewModel {
     }
 
     private func makeType(titles: [LanguageIdentifier: String]) async throws -> DedicationType {
-        let id: DedicationTypeID
-        let sortOrder: Int
         if let original {
-            id = original.id
-            // Read again, since the list may have been reordered elsewhere.
-            sortOrder = try await repository.dedicationType(id: id).sortOrder
-        } else {
-            id = try DedicationTypeID("type-\(UUID().uuidString.lowercased().prefix(8))")
-            let existing = try await repository.dedicationTypes()
-            sortOrder = DisplayOrder.positionAtEnd(of: existing.map(\.sortOrder))
+            // Read again, so that an archived type is not restored by renaming it.
+            let current = try await repository.dedicationType(id: original.id)
+            return try DedicationType(
+                id: current.id,
+                localizedTitles: titles,
+                sortOrder: current.sortOrder,
+                isActive: current.isActive
+            )
         }
+        let existing = try await repository.dedicationTypes()
         return try DedicationType(
-            id: id,
+            id: DedicationTypeID("type-\(UUID().uuidString.lowercased().prefix(8))"),
             localizedTitles: titles,
-            sortOrder: sortOrder,
-            isActive: isActive
+            sortOrder: DisplayOrder.positionAtEnd(of: existing.map(\.sortOrder)),
+            isActive: true
         )
     }
 }

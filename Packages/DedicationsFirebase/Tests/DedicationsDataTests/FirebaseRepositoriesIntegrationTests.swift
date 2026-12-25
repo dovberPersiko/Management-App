@@ -325,9 +325,10 @@ struct FirebaseRepositoriesIntegrationTests {
             isActive: false
         )
 
-        try await types.save(archived)
-        try await types.moveDedicationType(
-            id: memorial.id, after: DedicationTypeID("healing"))
+        let healing = try DedicationTypeID("healing")
+        async let archiving: Void = types.save(archived)
+        async let moving: Void = types.moveDedicationType(id: memorial.id, after: healing)
+        _ = try await (archiving, moving)
 
         let stored = try await types.dedicationTypes()
         #expect(stored.map(\.id.value) == ["healing", "memorial"])
