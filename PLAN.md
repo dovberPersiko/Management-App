@@ -277,6 +277,7 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
   - [ ] The app and the rules both block a default-language change while dedications exist.
   - [ ] Removing a language that has content is blocked with a clear explanation.
   - [ ] Published settings reach the public record in the same transaction.
+- **Review (Opus 5.6, 25 December 2026):** no critical, high or medium findings. Low, fixed: the message did not say that removed dedications count. Low, open for TASK-14: the app's sample mode for UI tests has no sample dedication records yet.
 
 #### TASK-13.1 Data integrity hardening
 - **Status:** Not started. **Depends on:** 08, 09, 12, 13.

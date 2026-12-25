@@ -11,8 +11,8 @@
     "application.error.languageInUse %@" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications still have text in %@. Remove that text first." } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "יש הקדשות עם טקסט בשפה %@. יש להסיר אותו קודם." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications, including removed ones, still have text in %@." } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "יש הקדשות, כולל כאלה שהוסרו, שעדיין יש בהן טקסט בשפה %@." } }
       }
     },
     "application.presentation.description" : {

@@ -305,7 +305,7 @@ public final class ApplicationEditorViewModel {
             case .defaultLanguageLocked:
                 return "The default language cannot change while the application has dedications."
             case let .languageInUse(language):
-                return "Dedications still have text in \(language). Remove that text first."
+                return "Dedications, including removed ones, still have text in \(language)."
             }
         }
 
