@@ -7,121 +7,96 @@ import Testing
 @Test
 func administrativeDocumentsRoundTripThroughDomainAndCodable() throws {
     let application = try makeDataTestApplication()
-    let dedication = try makeDataTestDedication(applicationId: application.id)
     let applicationDocument = AdministrativeApplicationDocument(
         application: application,
-        activeDedicationCount: 4,
-        featuredDedicationCount: 2
+        dedicationCount: 4
     )
-    let dedicationDocument = AdministrativeDedicationDocument(dedication: dedication)
+    let record = try makeDataTestRecord(applicationId: application.id)
+    let recordDocument = DedicationRecordDocument(record: record)
 
     #expect(try applicationDocument.domainValue(id: application.id) == application)
     #expect(
         try applicationDocument.summaryValue(id: application.id)
-            == ApplicationSummary(
-                application: application,
-                activeDedicationCount: 4,
-                featuredDedicationCount: 2
-            )
+            == ApplicationSummary(application: application, dedicationCount: 4)
     )
     #expect(
-        try dedicationDocument.domainValue(
-            id: dedication.id,
-            applicationId: application.id
-        ) == dedication
+        try recordDocument.domainValue(id: record.id, applicationId: application.id) == record
     )
     #expect(try roundTrip(applicationDocument) == applicationDocument)
-    #expect(try roundTrip(dedicationDocument) == dedicationDocument)
+    #expect(try roundTrip(recordDocument) == recordDocument)
 }
 
 @Test
-func applicationUpdatesDoNotOverwriteDenormalizedCounts() throws {
+func writtenApplicationFieldsLeaveCountersAndDatesToTheWriter() throws {
     let application = try makeDataTestApplication()
-    let update = FirestoreDocumentData.administrativeApplicationUpdate(application)
 
     #expect(
-        Set(update.keys) == [
-            "bundleIdentifier", "defaultLanguage", "isActive", "name",
-            "supportedLanguages", "updatedAt",
+        Set(FirestoreDocumentData.application(application).keys) == [
+            "bundleIdentifier", "defaultLanguage", "isActive", "name", "presentation",
+            "supportedLanguages",
         ]
     )
-    #expect(update["activeDedicationCount"] == nil)
-    #expect(update["featuredDedicationCount"] == nil)
-    #expect(update["createdAt"] == nil)
+    #expect(
+        Set(FirestoreDocumentData.publishedApplication(application).keys) == [
+            "defaultLanguage", "presentation", "revision", "schemaVersion", "supportedLanguages",
+        ]
+    )
 }
 
 @Test
-func publishedProjectionContainsNoAdministrativeMetadata() throws {
-    let application = try makeDataTestApplication()
-    let dedication = try makeDataTestDedication(applicationId: application.id)
-    let dedicationType = try makeDataTestDedicationType()
-    let applicationDocument = try PublishedApplicationDocument(
-        application: application,
-        publishedAt: dataTestDate
-    )
-    let dedicationDocument = try PublishedDedicationDocument(
-        dedication: dedication,
-        dedicationType: dedicationType,
-        publishedAt: dataTestDate
-    )
-
-    let applicationFields = try jsonFields(applicationDocument)
-    let dedicationFields = try jsonFields(dedicationDocument)
+func publicDedicationsAddOnlyVersionPositionAndDate() throws {
+    let content = try makeDataTestContent()
+    let stored = FirestoreDocumentData.content(content)
+    let published = FirestoreDocumentData.publishedDedication(stored, sortOrder: 3)
 
     #expect(
-        Set(applicationFields.keys) == [
-            "defaultLanguage", "publishedAt", "schemaVersion", "supportedLanguages",
-        ])
+        Set(stored.keys) == ["isFeatured", "placements", "translations", "typeId"]
+    )
     #expect(
-        Set(dedicationFields.keys) == [
-            "isFeatured", "placements", "publishedAt", "schemaVersion", "sortOrder",
-            "translations", "typeId", "typeTitles",
+        Set(published.keys).subtracting(stored.keys) == [
+            "publishedAt", "schemaVersion", "sortOrder",
         ])
-    #expect(dedicationFields["isActive"] == nil)
-    #expect(dedicationFields["createdAt"] == nil)
-    #expect(dedicationFields["updatedAt"] == nil)
-    #expect(dedicationFields["applicationId"] == nil)
 }
 
 @Test
 func publicDocumentsRoundTripAndValidateSchemaVersion() throws {
     let application = try makeDataTestApplication()
-    let dedication = try makeDataTestDedication(applicationId: application.id)
-    let dedicationType = try makeDataTestDedicationType()
+    let content = try makeDataTestContent()
     let appDocument = try PublishedApplicationDocument(
         application: application,
+        revision: dataTestDate
+    )
+    let dedicationDocument = PublishedDedicationDocument(
+        content: content,
+        sortOrder: 1,
         publishedAt: dataTestDate
     )
-    let dedicationDocument = try PublishedDedicationDocument(
-        dedication: dedication,
-        dedicationType: dedicationType,
-        publishedAt: dataTestDate
-    )
+    let titles = ["en": "Memorial"]
 
     let decodedApp = try roundTrip(appDocument)
     let decodedDedication = try roundTrip(dedicationDocument)
     try decodedApp.validateSchemaVersion()
-    try decodedDedication.validateSchemaVersion()
 
     #expect(decodedApp == appDocument)
     #expect(decodedDedication == dedicationDocument)
     #expect(decodedDedication.placements == [.dedicationsScreen, .splash])
     #expect(
         try decodedDedication.domainValue(
-            id: dedication.id,
-            applicationId: application.id
+            id: DedicationID("data-test-dedication"),
+            applicationId: application.id,
+            typeTitles: titles
         )
             == PublishedDedication(
-                id: dedication.id,
+                id: DedicationID("data-test-dedication"),
                 applicationId: application.id,
-                typeId: dedication.typeId,
-                typeTitles: dedicationType.localizedTitles,
-                translations: dedication.translations,
-                isFeatured: dedication.isFeatured,
-                placements: dedication.placements,
-                startDate: dedication.startDate,
-                endDate: dedication.endDate,
-                sortOrder: dedication.sortOrder,
+                typeId: content.typeId,
+                typeTitles: [LanguageIdentifier("en"): "Memorial"],
+                translations: content.translations,
+                isFeatured: content.isFeatured,
+                placements: content.placements,
+                startDate: nil,
+                endDate: nil,
+                sortOrder: 1,
                 publishedAt: dataTestDate
             )
     )
@@ -142,7 +117,7 @@ func inactiveContentCannotBeProjectedPublicly() throws {
     )
 
     #expect(throws: FirestoreSchemaError.inactiveContent) {
-        try PublishedApplicationDocument(application: inactive, publishedAt: dataTestDate)
+        try PublishedApplicationDocument(application: inactive, revision: dataTestDate)
     }
 }
 
@@ -186,7 +161,7 @@ func unsupportedPublishedSchemaVersionIsRejected() throws {
     let application = try makeDataTestApplication()
     let document = try PublishedApplicationDocument(
         application: application,
-        publishedAt: dataTestDate
+        revision: dataTestDate
     )
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .millisecondsSince1970
@@ -221,12 +196,10 @@ private func makeDataTestApplication() throws -> Application {
     )
 }
 
-private func makeDataTestDedication(applicationId: ApplicationID) throws -> Dedication {
+private func makeDataTestContent() throws -> DedicationContent {
     let english = try LanguageIdentifier("en")
     let hebrew = try LanguageIdentifier("he")
-    return try Dedication(
-        id: DedicationID("data-test-dedication"),
-        applicationId: applicationId,
+    return try DedicationContent(
         typeId: DedicationTypeID("memorial"),
         translations: [
             english: try DedicationTranslation(title: "In memory", name: "Example Person"),
@@ -234,23 +207,17 @@ private func makeDataTestDedication(applicationId: ApplicationID) throws -> Dedi
         ],
         isFeatured: true,
         placements: [.splash, .dedicationsScreen],
-        isActive: true,
-        startDate: nil,
-        endDate: nil,
-        sortOrder: 1,
-        createdAt: dataTestDate,
-        updatedAt: dataTestDate
+        schedule: .permanent
     )
 }
 
-private func makeDataTestDedicationType() throws -> DedicationType {
-    let english = try LanguageIdentifier("en")
-    let hebrew = try LanguageIdentifier("he")
-    return try DedicationType(
-        id: DedicationTypeID("memorial"),
-        localizedTitles: [english: "Memorial", hebrew: "לעילוי נשמת"],
-        sortOrder: 0,
-        isActive: true
+private func makeDataTestRecord(applicationId: ApplicationID) throws -> DedicationRecord {
+    try DedicationRecord(
+        newDraft: makeDataTestContent(),
+        id: DedicationID("data-test-dedication"),
+        applicationId: applicationId,
+        sortOrder: 1,
+        createdAt: dataTestDate
     )
 }
 

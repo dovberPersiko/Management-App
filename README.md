@@ -46,11 +46,11 @@ Run `make check` before opening a pull request. Open `DedicationsManagement.xcod
 
 Run `make firebase-emulators` for local Authentication and Firestore, then `make firebase-seed` in another terminal for example data. This uses the non-live `demo-dedications-local` project ID. See [Firebase Environment Setup](Docs/FIREBASE_SETUP.md) and [Firestore Schema](Docs/FIRESTORE_SCHEMA.md) before connecting any real project.
 
-Run `make firebase-rules-install` once to install the pinned local Firebase CLI and test SDK, then `make firebase-rules-test` to verify login identity, administrator grants, public reads, denied writes, schema validation, application ownership, atomic publication, logout, and revocation.
+Run `make firebase-rules-install` once to install the pinned local Firebase CLI and test SDK, then `make firebase-rules-test` to verify login identity, administrator grants, public reads, denied writes, schema validation, counters, atomic publication, logout, and revocation.
 
-Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. They need macOS with Xcode, because they run on an iOS Simulator. These cover administrator authentication, application/type/dedication CRUD, server timestamps, public projection rebuilds, authorization failures, conflicts, and cancellation.
+Run `make firebase-repositories-test` to start isolated emulators and execute Firebase repository integration tests. They need macOS with Xcode, because they run on an iOS Simulator. These cover administrator authentication, the shared repository contracts, public copies, counters under simultaneous writes, authorization failures, conflicts, and cancellation.
 
-The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, denormalized dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a staging project.
+The administration app includes authenticated and unauthenticated roots, application search, creation, editing, activation, details, dedication counts, placeholder dedication and type editors, settings, reusable state views, and English/Hebrew localization. Debug builds use Firebase emulators by default; set `DEDICATIONS_USE_CONFIGURED_FIREBASE=1` only when intentionally testing a staging project.
 
 ## Configuration
 

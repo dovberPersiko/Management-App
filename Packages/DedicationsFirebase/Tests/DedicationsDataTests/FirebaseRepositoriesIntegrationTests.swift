@@ -57,108 +57,270 @@ struct FirebaseRepositoriesIntegrationTests {
     }
 
     @Test
-    func repositoriesPerformCRUDAndMaintainPublicProjection() async throws {
-        let authentication = try await authorizeAdministrator()
-        let session = try await authentication.signIn(
-            email: Self.adminEmail,
-            password: Self.password
-        )
-        #expect(session.email == Self.adminEmail)
-        #expect(try await FirebaseAuthenticationRepository().currentSession() == session)
+    func repositoriesMaintainThePublicProjection() async throws {
+        let authentication = try await signInAdministrator()
+        #expect(try await FirebaseAuthenticationRepository().currentSession() != nil)
 
         let applications = FirebaseApplicationsRepository()
         let types = FirebaseDedicationTypesRepository()
-        let dedications = FirebaseDedicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
         let published = FirebasePublishedDedicationsRepository()
         let application = try makeApplication(isActive: true)
-        let dedicationType = try makeDedicationType(title: "Memorial")
-        let dedication = try makeDedication(applicationID: application.id, sortOrder: 2)
+        let type = try makeDedicationType(title: "Memorial")
+        let english = try LanguageIdentifier("en")
 
-        try await types.save(dedicationType)
+        try await types.save(type)
         try await applications.create(application)
-        await #expect(
-            throws: RepositoryError.conflict(
-                resource: .application,
-                id: application.id.value
-            )
-        ) {
-            try await applications.create(application)
-        }
-        try await dedications.save(dedication)
-
-        #expect(try await applications.applications().map(\.id) == [application.id])
-        let summary = try #require(try await applications.applicationSummaries().first)
-        #expect(summary.activeDedicationCount == 1)
-        #expect(summary.featuredDedicationCount == 1)
-        #expect(try await types.dedicationTypes().map(\.id) == [dedicationType.id])
-        #expect(
-            try await dedications.dedications(applicationId: application.id).map(\.id)
-                == [dedication.id]
-        )
-
-        let storedApplication = try await applications.application(id: application.id)
-        let storedDedication = try await dedications.dedication(
-            id: dedication.id,
-            applicationId: application.id
-        )
-        #expect(storedApplication.createdAt <= storedApplication.updatedAt)
-        #expect(storedDedication.createdAt <= storedDedication.updatedAt)
+        let draft = try await records.create(
+            makeContent(), id: DedicationID("integration-dedication"),
+            applicationId: application.id)
+        #expect(try await published.publishedDedications(applicationId: application.id).isEmpty)
+        let visible = try await records.publish(draft.reference)
 
         try await authentication.signOut()
         var publicValues = try await published.publishedDedications(applicationId: application.id)
-        #expect(publicValues.count == 1)
-        #expect(publicValues[0].sortOrder == 2)
-        #expect(publicValues[0].typeTitles[try LanguageIdentifier("en")] == "Memorial")
-        _ = try await authentication.signIn(
-            email: Self.adminEmail,
-            password: Self.password
-        )
+        #expect(publicValues.map(\.id) == [draft.id])
+        #expect(publicValues.first?.typeTitles[english] == "Memorial")
+        _ = try await authentication.signIn(email: Self.adminEmail, password: Self.password)
 
-        let updatedType = try makeDedicationType(title: "In Memoriam")
-        try await types.save(updatedType)
+        // Renaming a type leaves the dedications public, under the new name.
+        try await types.save(makeDedicationType(title: "In Memoriam"))
         publicValues = try await published.publishedDedications(applicationId: application.id)
-        #expect(publicValues[0].typeTitles[try LanguageIdentifier("en")] == "In Memoriam")
+        #expect(publicValues.first?.typeTitles[english] == "In Memoriam")
 
-        let inactiveApplication = try makeApplication(isActive: false)
-        try await applications.save(inactiveApplication)
+        try await applications.save(makeApplication(isActive: false))
         #expect(try await published.publishedDedications(applicationId: application.id).isEmpty)
-
-        let updatedDedication = try makeDedication(
-            applicationID: application.id,
-            sortOrder: 9
-        )
-        try await dedications.save(updatedDedication)
         try await applications.save(application)
+        #expect(
+            try await published.publishedDedications(applicationId: application.id).count == 1)
+
+        // Editing a published record and moving it leave stored content as it was published.
+        let edited = try await records.updateDraft(
+            makeContent(name: "Edited"), of: visible.reference)
+        let second = try await records.create(
+            makeContent(), id: DedicationID("second-dedication"), applicationId: application.id)
+        try await records.move(second.id, after: nil, applicationId: application.id)
+        try await records.move(edited.id, after: nil, applicationId: application.id)
         publicValues = try await published.publishedDedications(applicationId: application.id)
-        #expect(publicValues.map(\.sortOrder) == [9])
+        #expect(publicValues.first?.translations[english]?.name == "Example Person")
+        let republished = try await records.publish(edited.reference)
+        publicValues = try await published.publishedDedications(applicationId: application.id)
+        #expect(publicValues.first?.translations[english]?.name == "Edited")
 
-        try await dedications.deleteDedication(
-            id: dedication.id,
-            applicationId: application.id
-        )
-        let emptySummary = try #require(try await applications.applicationSummaries().first)
-        #expect(emptySummary.activeDedicationCount == 0)
-        #expect(emptySummary.featuredDedicationCount == 0)
+        let deleted = try await records.delete(republished.reference)
         #expect(try await published.publishedDedications(applicationId: application.id).isEmpty)
-        try await applications.deleteApplication(id: application.id)
-        try await types.deleteDedicationType(id: dedicationType.id)
+        try await records.deletePermanently(deleted.reference)
+        let other = try await records.delete(second.reference)
+        try await records.deletePermanently(other.reference)
 
+        #expect(try await applications.applicationSummaries().first?.dedicationCount == 0)
+        try await applications.deleteApplication(id: application.id)
+        try await types.deleteDedicationType(id: type.id)
         await #expect(
             throws: RepositoryError.notFound(resource: .application, id: application.id.value)
         ) {
             try await applications.application(id: application.id)
         }
-        await #expect(
-            throws: RepositoryError.notFound(
-                resource: .dedicationType,
-                id: dedicationType.id.value
-            )
-        ) {
-            try await types.dedicationType(id: dedicationType.id)
-        }
 
         try await authentication.signOut()
         #expect(try await authentication.currentSession() == nil)
+    }
+
+    @Test
+    func simultaneousChangesKeepTheCountersCorrect() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await applications.create(application)
+        let content = try makeContent()
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for number in 1...4 {
+                group.addTask {
+                    _ = try await records.create(
+                        content, id: DedicationID("record-\(number)"),
+                        applicationId: application.id)
+                }
+            }
+            try await group.waitForAll()
+        }
+        #expect(try await applications.applicationSummaries().first?.dedicationCount == 4)
+        #expect(try await Self.referenceCount(of: "memorial") == 4)
+
+        // Two saves of the same version: one wins and the other is told that it is stale.
+        let stored = try await records.record(
+            id: DedicationID("record-1"), applicationId: application.id)
+        let changed = try makeContent(name: "Changed")
+        let save: @Sendable () async -> RepositoryError? = {
+            do {
+                _ = try await records.updateDraft(changed, of: stored.reference)
+                return nil
+            } catch {
+                return error as? RepositoryError ?? .operationFailed(reason: "\(error)")
+            }
+        }
+        async let first = save()
+        async let second = save()
+        let failures = await [first, second].compactMap { $0 }
+        #expect(failures == [.conflict(resource: .dedication, id: "record-1")])
+    }
+
+    /// Moving the last record to the front leaves no gap, so the whole list is renumbered in
+    /// more than one transaction.
+    @Test
+    func renumberingALongListKeepsItsOrder() async throws {
+        _ = try await signInAdministrator()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await FirebaseApplicationsRepository().create(application)
+        var ids: [DedicationID] = []
+        for number in 1...12 {
+            let record = try await records.create(
+                makeContent(), id: DedicationID("record-\(number)"),
+                applicationId: application.id)
+            _ = try await records.publish(record.reference)
+            ids.append(record.id)
+        }
+
+        try await records.move(ids[11], after: nil, applicationId: application.id)
+
+        let expected = [ids[11]] + ids.dropLast()
+        #expect(
+            try await records.records(applicationId: application.id).map(\.id) == expected)
+        #expect(
+            try await FirebasePublishedDedicationsRepository()
+                .publishedDedications(applicationId: application.id).map(\.id) == expected)
+    }
+
+    @Test
+    func changingTheTypeOfADedicationMovesItsReference() async throws {
+        _ = try await signInAdministrator()
+        let types = FirebaseDedicationTypesRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try makeApplication(isActive: true)
+        try await types.save(makeDedicationType(title: "Memorial"))
+        try await types.save(makeDedicationType(id: "merit", title: "Merit"))
+        try await FirebaseApplicationsRepository().create(application)
+        let draft = try await records.create(
+            makeContent(), id: DedicationID("integration-dedication"),
+            applicationId: application.id)
+        let published = try await records.publish(draft.reference)
+
+        let edited = try await records.updateDraft(
+            makeContent(typeId: "merit"), of: published.reference)
+        #expect(try await Self.referenceCount(of: "memorial") == 1)
+        #expect(try await Self.referenceCount(of: "merit") == 1)
+
+        _ = try await records.publish(edited.reference)
+        #expect(try await Self.referenceCount(of: "memorial") == 0)
+        #expect(try await Self.referenceCount(of: "merit") == 1)
+        try await types.deleteDedicationType(id: DedicationTypeID("memorial"))
+        await #expect(
+            throws: RepositoryError.conflict(resource: .dedicationType, id: "merit")
+        ) {
+            try await types.deleteDedicationType(id: DedicationTypeID("merit"))
+        }
+    }
+
+    @Test
+    func changingABundleIdentifierReleasesTheOldOne() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let original = try makeApplication(isActive: true)
+        let other = try makeApplication(id: "other-app", isActive: true)
+        try await applications.create(original)
+        await #expect(
+            throws: RepositoryError.conflict(resource: .application, id: "other-app")
+        ) {
+            try await applications.create(other)
+        }
+
+        try await applications.save(
+            makeApplication(bundleIdentifier: "com.example.renamed", isActive: true))
+        try await applications.create(other)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func cancellingATaskStopsItsListener() async throws {
+        _ = try await signInAdministrator()
+        let records = FirebaseDedicationRecordsRepository()
+        let application = try ApplicationID("integration-app")
+        let (received, continuation) = AsyncStream<Void>.makeStream()
+        let observation = Task {
+            for try await _ in await records.recordChanges(applicationId: application) {
+                continuation.yield()
+            }
+        }
+        var first = received.makeAsyncIterator()
+        _ = await first.next()
+        #expect(records.observerCount == 1)
+
+        observation.cancel()
+        _ = await observation.result
+        while records.observerCount > 0 {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    @Test(arguments: ApplicationsContract.allCases)
+    func applicationsMeetContract(_ scenario: ApplicationsContract) async throws {
+        _ = try await signInAdministrator()
+        try await scenario.verify { FirebaseApplicationsRepository() }
+    }
+
+    @Test(arguments: DedicationTypesContract.allCases)
+    func dedicationTypesMeetContract(_ scenario: DedicationTypesContract) async throws {
+        _ = try await signInAdministrator()
+        try await scenario.verify { FirebaseDedicationTypesRepository() }
+    }
+
+    @Test(arguments: DedicationRecordsContract.allCases)
+    func dedicationRecordsMeetContract(_ scenario: DedicationRecordsContract) async throws {
+        _ = try await signInAdministrator()
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await scenario.verify { applications in
+            let repository = FirebaseApplicationsRepository()
+            for application in applications {
+                try await repository.create(application)
+            }
+            return FirebaseDedicationRecordsRepository()
+        }
+    }
+
+    @Test(arguments: PublishedDedicationsContract.allCases)
+    func publishedDedicationsMeetContract(
+        _ scenario: PublishedDedicationsContract
+    ) async throws {
+        let authentication = try await signInAdministrator()
+        try await FirebaseDedicationTypesRepository().save(makeDedicationType(title: "Memorial"))
+        try await scenario.verify { published in
+            let applications = FirebaseApplicationsRepository()
+            let records = FirebaseDedicationRecordsRepository()
+            for dedication in published.sorted(by: { $0.sortOrder < $1.sortOrder }) {
+                if (try? await applications.application(id: dedication.applicationId)) == nil {
+                    try await applications.create(
+                        Self.application(for: dedication))
+                }
+                let draft = try await records.create(
+                    DedicationContent(
+                        typeId: dedication.typeId,
+                        translations: dedication.translations,
+                        isFeatured: dedication.isFeatured,
+                        placements: dedication.placements,
+                        schedule: PublicationSchedule(
+                            startDate: dedication.startDate, endDate: dedication.endDate)
+                    ),
+                    id: dedication.id,
+                    applicationId: dedication.applicationId
+                )
+                _ = try await records.publish(draft.reference)
+            }
+            try await authentication.signOut()
+            return FirebasePublishedDedicationsRepository()
+        }
     }
 
     @Test
@@ -189,20 +351,20 @@ struct FirebaseRepositoriesIntegrationTests {
         }
         #expect(Auth.auth().currentUser == nil)
 
-        let administrator = try await authorizeAdministrator()
-        _ = try await administrator.signIn(
-            email: Self.adminEmail,
-            password: Self.password
-        )
+        _ = try await signInAdministrator()
         let application = try makeApplication(isActive: false)
         let type = try makeDedicationType(title: "Memorial")
-        let dedication = try makeDedication(applicationID: application.id, sortOrder: 0)
+        let content = try makeContent()
         let types = FirebaseDedicationTypesRepository()
-        let dedications = FirebaseDedicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
         // One expectation per write, so that a failure names the write that was refused.
         await #expect(throws: Never.self) { try await types.save(type) }
         await #expect(throws: Never.self) { try await applications.save(application) }
-        await #expect(throws: Never.self) { try await dedications.save(dedication) }
+        await #expect(throws: Never.self) {
+            _ = try await records.create(
+                content, id: DedicationID("integration-dedication"),
+                applicationId: application.id)
+        }
 
         await #expect(
             throws: RepositoryError.conflict(resource: .application, id: application.id.value)
@@ -282,6 +444,12 @@ struct FirebaseRepositoriesIntegrationTests {
         }
     }
 
+    private func signInAdministrator() async throws -> FirebaseAuthenticationRepository {
+        let authentication = try await authorizeAdministrator()
+        _ = try await authentication.signIn(email: Self.adminEmail, password: Self.password)
+        return authentication
+    }
+
     private func authorizeAdministrator() async throws -> FirebaseAuthenticationRepository {
         let credential = try await Auth.auth().createUser(
             withEmail: Self.adminEmail,
@@ -292,14 +460,18 @@ struct FirebaseRepositoriesIntegrationTests {
         return FirebaseAuthenticationRepository()
     }
 
-    private func makeApplication(isActive: Bool) throws -> Application {
+    private func makeApplication(
+        id: String = "integration-app",
+        bundleIdentifier: String = "com.example.integration",
+        isActive: Bool
+    ) throws -> Application {
         let english = try LanguageIdentifier("en")
         let hebrew = try LanguageIdentifier("he")
         let now = Date(timeIntervalSince1970: 1_700_000_000)
         return try Application(
-            id: ApplicationID("integration-app"),
+            id: ApplicationID(id),
             name: "Integration App",
-            bundleIdentifier: "com.example.integration",
+            bundleIdentifier: bundleIdentifier,
             supportedLanguages: [english, hebrew],
             defaultLanguage: english,
             isActive: isActive,
@@ -308,41 +480,65 @@ struct FirebaseRepositoriesIntegrationTests {
         )
     }
 
-    private func makeDedicationType(title: String) throws -> DedicationType {
+    private func makeDedicationType(
+        id: String = "memorial",
+        title: String
+    ) throws -> DedicationType {
         let english = try LanguageIdentifier("en")
         let hebrew = try LanguageIdentifier("he")
         return try DedicationType(
-            id: DedicationTypeID("memorial"),
+            id: DedicationTypeID(id),
             localizedTitles: [english: title, hebrew: "לעילוי נשמת"],
             sortOrder: 0,
             isActive: true
         )
     }
 
-    private func makeDedication(
-        applicationID: ApplicationID,
-        sortOrder: Int
-    ) throws -> Dedication {
+    private func makeContent(
+        typeId: String = "memorial",
+        name: String = "Example Person"
+    ) throws -> DedicationContent {
         let english = try LanguageIdentifier("en")
         let hebrew = try LanguageIdentifier("he")
-        let now = Date(timeIntervalSince1970: 1_700_000_000)
-        return try Dedication(
-            id: DedicationID("integration-dedication"),
-            applicationId: applicationID,
-            typeId: DedicationTypeID("memorial"),
+        return try DedicationContent(
+            typeId: DedicationTypeID(typeId),
             translations: [
-                english: try DedicationTranslation(title: "In memory", name: "Example Person"),
+                english: try DedicationTranslation(title: "In memory", name: name),
                 hebrew: try DedicationTranslation(title: "לעילוי נשמת", name: "ישראל ישראלי"),
             ],
             isFeatured: true,
             placements: [.splash, .dedicationsScreen],
-            isActive: true,
-            startDate: nil,
-            endDate: nil,
-            sortOrder: sortOrder,
-            createdAt: now,
-            updatedAt: now
+            schedule: PublicationSchedule(
+                startDate: Date(timeIntervalSince1970: 1_700_000_000.123456),
+                endDate: nil
+            )
         )
+    }
+
+    /// An application that can show the given public dedication.
+    nonisolated private static func application(
+        for dedication: PublishedDedication
+    ) throws -> Application {
+        let languages = dedication.translations.keys.sorted()
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        return try Application(
+            id: dedication.applicationId,
+            name: "Contract application",
+            bundleIdentifier: "com.example.\(dedication.applicationId.value)",
+            supportedLanguages: languages,
+            defaultLanguage: languages[0],
+            isActive: true,
+            createdAt: date,
+            updatedAt: date
+        )
+    }
+
+    nonisolated private static func referenceCount(of typeId: String) async throws -> Int? {
+        let snapshot = try await Firestore.firestore()
+            .collection("dedicationTypes")
+            .document(typeId)
+            .getDocument(source: .server)
+        return snapshot.data()?["referenceCount"] as? Int
     }
 
     nonisolated private static func writeAdministrator(uid: String, isActive: Bool = true)

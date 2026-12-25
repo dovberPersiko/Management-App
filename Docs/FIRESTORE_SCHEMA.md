@@ -1,147 +1,218 @@
 # Firestore Schema
 
-This is schema V1, which `firebase.json` still loads. [Schema V2](FIRESTORE_SCHEMA_V2.md) replaces it when TASK-09 moves the client, and this document is removed then.
+Schema version 2. No live project holds version 1 data, so there is no migration.
 
 ## Principles
 
-- Document IDs are the domain IDs; IDs are not duplicated as fields.
-- Administrative collections are private and retain operational metadata.
-- Public collections are minimal projections. Active dedications may be staged beneath an absent application parent; the parent is the visibility gate. Inactive dedication projections are deleted rather than exposed with `isActive: false`.
-- Language maps use normalized BCP 47 tags such as `en`, `he`, and `en-US` as keys.
-- All real writes use Firestore `FieldValue.serverTimestamp()`. Dates shown below are resolved timestamp values.
-- Display order is the tuple `(sortOrder, document ID)`. Multiple documents may be featured simultaneously.
+- Document IDs are the domain IDs and are not repeated as fields.
+- Public documents are minimal copies. They never hold drafts, statuses, counters, audit dates, bundle identifiers or administrator data.
+- A dedication names its type by `typeId` only. Type names live in one public catalog.
+- The private and public side of a change are written in one transaction, and the rules check them against each other.
+- Counters change only together with the document that justifies them.
+- Times are server timestamps in UTC. Schedule eligibility is decided by the client.
+- No code path translates or transliterates names.
 
-The checked-in rules allow unauthenticated reads only from `publishedApps`. Administrative collections require an authenticated user whose matching `admins/{uid}` document has role `administrator` and `isActive: true`; clients cannot mutate administrator grants.
+## Where each requirement lives
 
-Rules use exact field allowlists, type checks, bounded text, canonical language-tag checks, and server-timestamp equality. Applications support at most five languages so every dynamic language-map entry can be validated within Firestore's rule-expression limit. Language tags are canonical BCP 47 values of at most 35 characters. Stable IDs are 1–128 ASCII characters, start with an alphanumeric character, and otherwise allow alphanumerics, `-`, `_`, and `.`. Application names and dedication titles/names are limited to 200 characters, type titles to 100, descriptions to 2,000, and bundle identifiers to 255. Translation maps must contain every application language; additional valid translations are allowed so language migrations can be staged while the public parent is hidden.
+| Requirement | Collection or field |
+| --- | --- |
+| Multiple applications | `apps/{appId}`, `publishedApps/{appId}` |
+| Multiple languages per application | `supportedLanguages`, `defaultLanguage`, `translations` |
+| Application-specific dedications | `apps/{appId}/dedications` |
+| Dynamic dedication types | `dedicationTypes`, `publishedDedicationTypes` |
+| Public and private separation | the `published…` collections |
+| Draft and published content | `draft`, `published`, `status` |
+| Scheduling | `startDate`, `endDate` |
+| Featured content and placement | `isFeatured`, `placements` |
+| Ordering | `sortOrder` |
+| Reference counters | `dedicationCount`, `referenceCount` |
+| Soft deletion | `deletedAt` |
+| Presentation settings | `presentation` |
+| Unique bundle identifiers | `bundleIdentifiers` |
+| Dedications shared between applications | [Shared dedications](#shared-dedications), built in TASK-23 |
 
-Application and dedication-type deletion is available only to authorized administrators through repositories that first verify no administrative dedication depends on the record. Firestore Rules require an application's public visibility gate to be removed atomically with its private document. Rules cannot prove arbitrary subcollections are empty, so repository preflight checks are part of the administrative integrity contract; production cleanup should still be reviewed.
+## Limits
 
-## Administrative Collections
+| Value | Limit |
+| --- | --- |
+| Languages per application, type or dedication | 5 |
+| Language tag | BCP 47, 35 characters |
+| Stable ID | 128 ASCII characters |
+| Application name, dedication title and name | 200 UTF-16 units |
+| Type title | 100 UTF-16 units |
+| Description | 2,000 UTF-16 units |
+| Bundle identifier | 255 characters |
+| Featured limit setting | 1 to 20, or absent |
+| Records renumbered in one transaction | 8 |
+
+Rules count UTF-16 units, so Hebrew vowel points count as characters. The largest dedication record (five languages, two versions) is under 100 KB in any script, far below the 1 MiB document limit.
+
+## Private collections
+
+Only an active administrator can read or write them.
+
+### `admins/{uid}`
+
+`role` (`administrator`), `isActive`, `createdAt`, `updatedAt`. Clients can read their own document and never write it.
 
 ### `apps/{appId}`
 
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `name` | string | yes | Administrator-facing name |
-| `bundleIdentifier` | string | yes | Exact Apple bundle identifier |
-| `supportedLanguages` | string array | yes | Unique normalized BCP 47 tags |
-| `defaultLanguage` | string | yes | Must occur in `supportedLanguages` |
-| `isActive` | boolean | yes | Controls whether a public app projection may exist |
-| `activeDedicationCount` | integer | yes | Nonnegative counter updated atomically with dedication writes |
-| `featuredDedicationCount` | integer | yes | Nonnegative counter updated atomically with dedication writes |
-| `createdAt` | timestamp | yes | Server timestamp on create only |
-| `updatedAt` | timestamp | yes | Server timestamp on every write |
+| Field | Type | Notes |
+| --- | --- | --- |
+| `name` | string | |
+| `bundleIdentifier` | string | Reserved in `bundleIdentifiers` |
+| `supportedLanguages` | array | Unique tags |
+| `defaultLanguage` | string | In `supportedLanguages`; fixed while `dedicationCount` > 0 |
+| `isActive` | boolean | A public document exists only while true |
+| `presentation` | map | `showsTypeTitle`, `showsDescription`, optional `featuredLimit` |
+| `dedicationCount` | integer | Every record, including soft-deleted ones |
+| `lastDedication` | string | The record that justified the last count change |
+| `createdAt`, `updatedAt` | timestamp | A count change leaves them alone |
 
 ### `apps/{appId}/dedications/{dedicationId}`
 
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `typeId` | string | yes | References `dedicationTypes/{typeId}` |
-| `translations` | map | yes | Language tag to `{title, name, description?}` |
-| `isFeatured` | boolean | yes | No uniqueness constraint |
-| `placements` | string array | yes | `splash`, `dedicationsScreen`, or both |
-| `isActive` | boolean | yes | Inactive records have no public projection |
-| `startDate` | timestamp | no | Inclusive activation boundary |
-| `endDate` | timestamp | no | Exclusive deactivation boundary; later than start |
-| `sortOrder` | integer | yes | Nonnegative primary ordering key |
-| `createdAt` | timestamp | yes | Server timestamp on create only |
-| `updatedAt` | timestamp | yes | Server timestamp on every write |
+| Field | Type | Notes |
+| --- | --- | --- |
+| `status` | string | `draft`, `published`, `unpublished`, `archived` |
+| `draft` | map | Content, below |
+| `published` | map | Absent until first published |
+| `sortOrder` | integer | 0 or more |
+| `deletedAt` | timestamp | Present only while soft-deleted |
+| `revision` | integer | +1 for a content or state change, unchanged by reordering |
+| `createdAt`, `updatedAt` | timestamp | |
 
-Each application owns an independent subcollection. The applications list reads the two counters from the parent documents and does not query dedication subcollections.
+Content holds `typeId`, `translations` (language to `title`, `name`, optional `description`), `isFeatured`, `placements` (`splash`, `dedicationsScreen`) and optional `startDate` and `endDate`. The start is inclusive, the end exclusive and later than the start.
+
+A draft needs text in at least one of the application's languages. Publishing needs the default language.
+
+A language that any record has text in cannot be removed from an application (TASK-13). The administration app enforces this: the rules cannot count text per language. A save from another device at the same moment can slip through. The text is then kept and ignored, and the next edit of that draft drops it.
+
+Status moves as in `PublicationStatus`: draft to published or archived; published to published, unpublished or archived; unpublished to published or archived; archived to draft. Restoring a soft-deleted published record makes it unpublished.
 
 ### `dedicationTypes/{typeId}`
 
-Fields are `localizedTitles` (language-keyed string map), `sortOrder`, `isActive`, `createdAt`, and `updatedAt`. Types are documents, not an enum, so administrators can add types without shipping an app update.
+| Field | Type | Notes |
+| --- | --- | --- |
+| `localizedTitles` | map | Language to title, at least one |
+| `sortOrder` | integer | |
+| `isActive` | boolean | Only an active type can gain a reference |
+| `archivedAt` | timestamp | Optional. Hidden from administrator lists; implies `isActive: false` |
+| `referenceCount` | integer | Records whose draft or published version uses the type, each counted once |
+| `lastReference` | map | `appId`, `dedicationId` of the record that justified the last count change |
+| `createdAt`, `updatedAt` | timestamp | A count change leaves them alone |
 
-Initial documents:
+A type is deleted only when `referenceCount` is 0.
 
-| ID | English | Hebrew | Order |
-| --- | --- | --- | --- |
-| `memorial` | Memorial | לעילוי נשמת | 0 |
-| `recovery` | Recovery | לרפואה שלמה | 1 |
-| `success` | Success | להצלחה | 2 |
-| `merit` | Merit | לזכות | 3 |
+### `bundleIdentifiers/{bundleId}`
 
-### `admins/{userId}`
+`appId`. The document ID is the bundle identifier in lower case, so two applications cannot differ only by letter case.
 
-The document ID is the Firebase Authentication UID. Fields are `role` (`administrator`), `isActive`, `createdAt`, and `updatedAt`. Email and credentials remain in Firebase Authentication and are not duplicated in Firestore.
+## Public collections
 
-## Public Collections
+Anyone can read them. Only an administrator writes them.
 
-### `publishedApps/{appId}`
+| Path | Read | Fields |
+| --- | --- | --- |
+| `publishedApps/{appId}` | get by ID, no listing | `schemaVersion`, `supportedLanguages`, `defaultLanguage`, `presentation`, `revision` |
+| `publishedApps/{appId}/dedications/{id}` | get and list while the parent exists | `schemaVersion`, the published content, `sortOrder`, `publishedAt` |
+| `publishedDedicationTypes/{typeId}` | get and list | `schemaVersion`, `localizedTitles`, `sortOrder` |
+| `publishedCatalog/current` | get | `schemaVersion`, `revision` |
 
-Only active applications have a document. Fields are:
+`schemaVersion` is 2. A public dedication exists exactly when its record is `published` and not deleted. A future start date does not hide it from the server: clients receive it early and show it from that date.
 
-```json
-{
-  "schemaVersion": 1,
-  "supportedLanguages": ["en", "he"],
-  "defaultLanguage": "en",
-  "publishedAt": "server timestamp"
-}
-```
+The catalog keeps every type, including inactive ones, so existing dedications keep their labels.
 
-### `publishedApps/{appId}/dedications/{dedicationId}`
+### Revisions
 
-Active dedications are projected even while their application is inactive so reactivation requires only an atomic parent write. Consumer reads still require the active application's parent visibility gate:
+`revision` is a server timestamp. It replaces a counter: the rules can require it to equal the time of the write, and clients only compare it for change.
 
-```json
-{
-  "schemaVersion": 1,
-  "typeId": "memorial",
-  "typeTitles": { "en": "Memorial", "he": "לעילוי נשמת" },
-  "translations": {
-    "en": { "title": "In memory of", "name": "Example Person" },
-    "he": { "title": "לעילוי נשמת", "name": "ישראל ישראלי" }
-  },
-  "isFeatured": true,
-  "placements": ["dedicationsScreen", "splash"],
-  "sortOrder": 0,
-  "publishedAt": "server timestamp"
-}
-```
+- `publishedApps/{appId}.revision` changes with every write to that application's public dedications or settings.
+- `publishedCatalog/current.revision` changes with every write to the public type catalog.
 
-Optional schedule fields are omitted when absent.
+A client reads these two documents first and lists dedications or types only when a revision differs from its cache.
 
-Public documents deliberately omit `isActive`, `createdAt`, `updatedAt`, bundle identifiers, administrator records, and other operational fields. Consumers reject unsupported `schemaVersion` values.
+## Shared dedications
 
-`typeTitles` is a public snapshot of the referenced dynamic type, allowing existing clients to render new type IDs. Type activation, ordering, and audit timestamps remain private. Updating a type title hides each affected public app parent, rewrites its staged dedication projections, and restores the parent only after the rebuild succeeds. This is fail-closed rather than partially exposing mixed titles.
+One record shown by several applications. TASK-23 builds and measures it.
 
-## Publication and Atomicity
+| Path | Fields |
+| --- | --- |
+| `sharedDedications/{id}` | The dedication record fields: `status`, `draft`, `published`, `sortOrder`, `deletedAt`, `revision`, `createdAt`, `updatedAt`. Content adds `audience` |
+| `apps/{appId}/sharedOverrides/{id}` | Optional `sortOrder` and `placements`, `updatedAt` |
+| `publishedSharedDedications/{id}` | `schemaVersion`, the published content, `sortOrder`, `publishedAt` |
+| `publishedApps/{appId}/sharedOverrides/{id}` | `schemaVersion` and the optional `sortOrder` and `placements` |
 
-No Cloud Function is required. An authenticated admin client will use a Firestore write batch or transaction:
+- `audience` is `{allApps: true}` or `{allApps: false, appIds: [...]}` with 1 to 30 IDs. It is part of the content, so it changes publicly only on publish.
+- An application's override wins over the shared order and placement. Content has no override.
+- Text can be in any language, up to five. Each application resolves it with its own fallback.
+- A shared record counts toward `referenceCount` like any other, with `lastReference` as `{sharedId}`.
+- Publishing and withdrawing change `publishedCatalog/current.revision`. An override changes that application's `revision`.
+- A client runs two queries, `audience.allApps == true` and `audience.appIds` contains its ID, and orders the results itself. Single-field indexes serve both.
+- **Trade-off:** anyone who can list shared dedications can read the application IDs in their audiences, although applications cannot be listed. TASK-23 confirms that this is acceptable before building it.
 
-1. Create/update a dedication: write its administrative document and set or delete its public projection in the same atomic batch. If the app is visible, update the public parent `publishedAt` in that batch; otherwise the projection remains staged and unreadable.
-2. Deactivate an app: update the private app and delete `publishedApps/{appId}` atomically. Future public rules must require the parent document to exist before child reads, immediately hiding orphaned children.
-3. Reactivate or rebuild an app: while the public parent is absent, stage all child projections in bounded batches. The final atomic batch updates the private app and creates the public parent, acting as the visibility switch.
-4. Change languages or perform a bulk rebuild: first remove the public parent, rebuild children, then recreate the parent. This favors consistency over uninterrupted visibility.
+## Transactions
 
-Batch sizes must stay below Firestore write and transform limits; large rebuilds are chunked while the parent remains absent. Never write the administrative document and its public projection in separate visible operations.
+| Change | Documents written |
+| --- | --- |
+| Create or edit an application | app, bundle reservation when the identifier changes, public app while active |
+| Delete an application | app, bundle reservation, public app. Needs `dedicationCount` 0 |
+| Create a draft or a copy | record, app count, type count |
+| Save a draft | record, up to two type counts |
+| Publish | record, public dedication, public app, up to one type count |
+| Unpublish, archive, soft-delete | record, and public dedication and public app when it was public |
+| Restore, unarchive | record |
+| Delete permanently | record, app count, up to two type counts |
+| Move | record, public dedication and public app when published |
+| Create or edit a type | type, public type, catalog |
+| Delete a type | type, public type, catalog |
+| Save a shared draft | shared record, up to two type counts |
+| Publish or withdraw a shared dedication | shared record, public copy, catalog, up to one type count |
+| Set an override | override, public override, public app |
+| Delete an application's overrides | override, public override, public app, before the application is deleted |
 
-Security Rules enforce matching private/public application fields and exact dedication projections with `getAfter()`. Active dedication changes therefore require an atomic private/public batch, and app deactivation requires removing the public parent in the same batch. Rules cannot iterate an arbitrary collection to prove that every child was rebuilt; keeping the parent absent during staged rebuilds is the fail-closed boundary.
+Firestore client transactions read documents by ID and cannot run queries. A move or a new record therefore finds its neighbors with a query first, then reads them again by ID inside the transaction and starts over if they changed. Two records created at the end at the same moment can get the same position, and the document ID then decides.
 
-`createdAt` and `updatedAt` use server timestamps on create; updates preserve `createdAt` and replace `updatedAt`. Public projections replace `publishedAt` with a server timestamp on every publication.
+While an application is inactive it has no public document, and its public dedications stay in place, unreadable. Reactivating creates the public document with a new revision, so nothing has to be rebuilt.
 
-## Queries and Indexes
+### Ordering
 
-`Backend/firestore.indexes.json` supports:
+Positions start 1,024 apart, with document ID as the tie-breaker. A move takes the middle of the gap.
 
-- active apps ordered by `name`;
-- active or featured administrative dedications ordered by `sortOrder`;
-- active dedication types ordered by `sortOrder`;
-- public dedications filtered with `array-contains` on `placements`, ordered by `sortOrder`.
+When there is no gap, up to eight neighboring records are spread evenly between the two records around them, in one transaction. This is the normal repair and it touches a bounded number of records. Only if no eight neighbors have room is the whole list renumbered: above its current highest position, from the last record to the first, eight records per transaction. Every step keeps the order, so an interrupted renumbering leaves a correct list. Soft-deleted records take no part.
 
-Firestore supplies the final document-path ordering through `__name__`, which makes equal `sortOrder` values deterministic. Schedule eligibility is evaluated client-side after the placement query because both dates are optional and a two-sided schedule query would complicate indexes and exclude missing fields. Translation maps and localized type-title maps, including public `typeTitles`, are exempt from indexing.
+## Queries and indexes
 
-The emulator does not enforce composite indexes. Validate these queries against the staging project before production release.
+The queries are: applications by `name`, the records of one application by `sortOrder`, types by `sortOrder`, and all public dedications of one application by `sortOrder`. Filtering by status, type and placement happens on the device. No composite index is needed. `translations`, `draft.translations`, `published.translations` and `localizedTitles` are exempt from indexing.
 
-## Emulator Seed
+## Measurements
 
-`Backend/seed/firestore-seed.json` contains one application, two simultaneously featured dedications, all four initial types, a local administrator record, and matching public projections. With the emulator running, load it from another terminal:
+[Security Rules allow](https://firebase.google.com/docs/firestore/quotas) 1,000 expressions per request, 10 document reads per written document, and 20 per transaction. Each dedication transaction of the [rules](../Backend/firestore.rules) is measured in the emulator with five languages and texts of maximum length. Run `make firebase-measure-schema` to repeat it. `measure.test.mjs` keeps every transaction passing as part of the rules tests.
 
-```sh
-make firebase-seed
-```
+| Transaction | Expressions left (of 1,000) | Document reads left (of 10) |
+| --- | --- | --- |
+| Create a draft | 300 | 7 |
+| Publish for the first time | 580 | 8 |
+| Save a draft that changes the type of a published record | 105 | 6 |
+| Publish a draft that changes the type | 510 | 7 |
+| Soft-delete a published record | 685 | 9 |
+| Restore | 740 | 9 |
+| Delete permanently a record with two types | 825 | 5 |
+| Move a published record | 675 | 9 |
 
-The seed script clears only the `demo-dedications-local` emulator database, refuses non-demo project IDs and non-loopback hosts, and then writes the fixture through the emulator REST API. Fixed fixture timestamps are used for reproducibility; application code must use server timestamps.
+The figures are for the most constrained written document of each transaction.
+
+What the measurements decided:
+
+- **The emulator applies the expression budget to each written document.** Eight writes that each used almost all of it passed. Google documents the limit per request, so this is the largest open risk. If staging counts a whole transaction, TASK-08 moves text validation from saving a draft, which is private, to publishing, which has more than 500 expressions to spare.
+- **Validation must stay flat.** The first prototype exceeded the budget on two transactions. It now checks a translation key against the application's languages instead of matching a language tag pattern, counts types only for the change that happened, and skips the public comparison when nothing public changed.
+- **Five languages is the maximum.** Each language costs about 60 expressions on a draft save, so a sixth would leave only 45 of the tightest transaction's budget for the real rules.
+- **Renumbering uses 8 records per transaction.** Each record adds two document reads (record and public copy), next to the two shared ones (administrator and public application), so the documented limit of 20 allows eight. The emulator accepted 60, apparently because it does not count documents that the transaction itself writes. We do not rely on that.
+- **Single writes stay within 10 reads even if a document's state before and after count separately.** The most is eight, for a permanent delete.
+
+The emulator is not the production service. Check the tightest transaction and a renumbering batch on the staging project before TASK-08 is marked done.
+
+## Status
+
+`Backend/firestore.rules` implements the private and public collections above and is tested with the emulator. The adapters in `Packages/DedicationsFirebase` read and write these collections. A move that finds no gap renumbers the whole list until TASK-13.1 adds the neighbor repair described under [Ordering](#ordering).
+
+Shared dedications are not in the rules yet. TASK-23 adds them with their own measurement: they have no single application to check language tags against.

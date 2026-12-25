@@ -3,7 +3,10 @@ import DedicationsDomain
 import Foundation
 
 enum FirestoreRepositorySupport {
+    /// Runs one repository operation and maps what it throws. `keepingDomainErrors` is for
+    /// operations whose contract reports a refused change as a `DomainValidationError`.
     static func perform<Value>(
+        keepingDomainErrors: Bool = false,
         _ operation: () async throws -> Value
     ) async throws -> Value {
         try Task.checkCancellation()
@@ -13,8 +16,27 @@ enum FirestoreRepositorySupport {
             return value
         } catch is CancellationError {
             throw CancellationError()
+        } catch let error as DomainValidationError where keepingDomainErrors {
+            throw error
         } catch {
             throw map(error)
+        }
+    }
+
+    /// Converts a stored document. Values that the domain refuses mean that the data is invalid,
+    /// not that the caller asked for something wrong.
+    static func stored<Value>(
+        _ snapshot: DocumentSnapshot,
+        _ convert: () throws -> Value
+    ) throws -> Value {
+        do {
+            return try convert()
+        } catch let error as RepositoryError {
+            throw error
+        } catch {
+            throw RepositoryError.invalidData(
+                reason: "Firestore document at \(snapshot.reference.path) is invalid."
+            )
         }
     }
 
@@ -65,18 +87,5 @@ enum FirestoreRepositorySupport {
         default:
             return RepositoryError.operationFailed(reason: "The Firestore operation failed.")
         }
-    }
-
-    static func creationTimestamp(from snapshot: DocumentSnapshot) throws -> Any {
-        guard snapshot.exists else {
-            return FieldValue.serverTimestamp()
-        }
-        guard let createdAt = snapshot.data()?["createdAt"] as? Timestamp else {
-            throw RepositoryError.invalidData(
-                reason:
-                    "Firestore document at \(snapshot.reference.path) has no creation timestamp."
-            )
-        }
-        return createdAt
     }
 }

@@ -1,76 +1,5 @@
 {
-  "indexes": [
-    {
-      "collectionGroup": "apps",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "isActive",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "name",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "dedicationTypes",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "isActive",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "sortOrder",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "dedications",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "isActive",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "sortOrder",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "dedications",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "isFeatured",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "sortOrder",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "dedications",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "placements",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "sortOrder",
-          "order": "ASCENDING"
-        }
-      ]
-    }
-  ],
+  "indexes": [],
   "fieldOverrides": [
     {
       "collectionGroup": "dedications",
@@ -79,11 +8,21 @@
     },
     {
       "collectionGroup": "dedications",
-      "fieldPath": "typeTitles",
+      "fieldPath": "draft.translations",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "dedications",
+      "fieldPath": "published.translations",
       "indexes": []
     },
     {
       "collectionGroup": "dedicationTypes",
+      "fieldPath": "localizedTitles",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "publishedDedicationTypes",
       "fieldPath": "localizedTitles",
       "indexes": []
     }

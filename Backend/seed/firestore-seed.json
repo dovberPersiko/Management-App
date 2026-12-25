@@ -6,125 +6,108 @@
       "data": {
         "name": "Demo Prayers",
         "bundleIdentifier": "com.example.demo-prayers",
-        "supportedLanguages": ["en", "he"],
+        "supportedLanguages": [
+          "en",
+          "he"
+        ],
         "defaultLanguage": "en",
         "isActive": true,
-        "activeDedicationCount": 2,
-        "featuredDedicationCount": 2,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
-      }
-    },
-    {
-      "path": "apps/demo-prayers/dedications/memorial-example",
-      "data": {
-        "typeId": "memorial",
-        "translations": {
-          "en": {
-            "title": "In memory of",
-            "name": "Example Person",
-            "description": "A local emulator dedication"
-          },
-          "he": {
-            "title": "לעילוי נשמת",
-            "name": "ישראל ישראלי",
-            "description": "הקדשה מקומית לדוגמה"
-          }
+        "presentation": {
+          "showsTypeTitle": true,
+          "showsDescription": true
         },
-        "isFeatured": true,
-        "placements": ["dedicationsScreen", "splash"],
-        "isActive": true,
-        "sortOrder": 0,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
-      }
-    },
-    {
-      "path": "apps/demo-prayers/dedications/recovery-example",
-      "data": {
-        "typeId": "recovery",
-        "translations": {
-          "en": {
-            "title": "For a complete recovery",
-            "name": "Example Patient"
-          },
-          "he": {
-            "title": "לרפואה שלמה",
-            "name": "פלוני בן פלונית"
-          }
+        "dedicationCount": 2,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
         },
-        "isFeatured": true,
-        "placements": ["dedicationsScreen"],
-        "isActive": true,
-        "sortOrder": 1,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
       }
     },
     {
-      "path": "dedicationTypes/memorial",
+      "path": "bundleIdentifiers/com.example.demo-prayers",
       "data": {
-        "localizedTitles": { "en": "Memorial", "he": "לעילוי נשמת" },
-        "sortOrder": 0,
-        "isActive": true,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
-      }
-    },
-    {
-      "path": "dedicationTypes/recovery",
-      "data": {
-        "localizedTitles": { "en": "Recovery", "he": "לרפואה שלמה" },
-        "sortOrder": 1,
-        "isActive": true,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
-      }
-    },
-    {
-      "path": "dedicationTypes/success",
-      "data": {
-        "localizedTitles": { "en": "Success", "he": "להצלחה" },
-        "sortOrder": 2,
-        "isActive": true,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
-      }
-    },
-    {
-      "path": "dedicationTypes/merit",
-      "data": {
-        "localizedTitles": { "en": "Merit", "he": "לזכות" },
-        "sortOrder": 3,
-        "isActive": true,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
-      }
-    },
-    {
-      "path": "admins/local-admin",
-      "data": {
-        "role": "administrator",
-        "isActive": true,
-        "createdAt": { "$timestamp": "2026-01-01T00:00:00Z" },
-        "updatedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+        "appId": "demo-prayers"
       }
     },
     {
       "path": "publishedApps/demo-prayers",
       "data": {
-        "schemaVersion": 1,
-        "supportedLanguages": ["en", "he"],
+        "schemaVersion": 2,
+        "supportedLanguages": [
+          "en",
+          "he"
+        ],
         "defaultLanguage": "en",
-        "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+        "presentation": {
+          "showsTypeTitle": true,
+          "showsDescription": true
+        },
+        "revision": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "apps/demo-prayers/dedications/memorial-example",
+      "data": {
+        "status": "published",
+        "draft": {
+          "typeId": "memorial",
+          "translations": {
+            "en": {
+              "title": "In memory of",
+              "name": "Example Person",
+              "description": "A local emulator dedication"
+            },
+            "he": {
+              "title": "לעילוי נשמת",
+              "name": "ישראל ישראלי",
+              "description": "הקדשה מקומית לדוגמה"
+            }
+          },
+          "isFeatured": true,
+          "placements": [
+            "dedicationsScreen",
+            "splash"
+          ]
+        },
+        "published": {
+          "typeId": "memorial",
+          "translations": {
+            "en": {
+              "title": "In memory of",
+              "name": "Example Person",
+              "description": "A local emulator dedication"
+            },
+            "he": {
+              "title": "לעילוי נשמת",
+              "name": "ישראל ישראלי",
+              "description": "הקדשה מקומית לדוגמה"
+            }
+          },
+          "isFeatured": true,
+          "placements": [
+            "dedicationsScreen",
+            "splash"
+          ]
+        },
+        "sortOrder": 0,
+        "revision": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
       }
     },
     {
       "path": "publishedApps/demo-prayers/dedications/memorial-example",
       "data": {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "typeId": "memorial",
-        "typeTitles": { "en": "Memorial", "he": "לעילוי נשמת" },
         "translations": {
           "en": {
             "title": "In memory of",
@@ -138,17 +121,69 @@
           }
         },
         "isFeatured": true,
-        "placements": ["dedicationsScreen", "splash"],
+        "placements": [
+          "dedicationsScreen",
+          "splash"
+        ],
         "sortOrder": 0,
-        "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+        "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "apps/demo-prayers/dedications/recovery-example",
+      "data": {
+        "status": "published",
+        "draft": {
+          "typeId": "recovery",
+          "translations": {
+            "en": {
+              "title": "For a complete recovery",
+              "name": "Example Patient"
+            },
+            "he": {
+              "title": "לרפואה שלמה",
+              "name": "פלוני בן פלונית"
+            }
+          },
+          "isFeatured": true,
+          "placements": [
+            "dedicationsScreen"
+          ]
+        },
+        "published": {
+          "typeId": "recovery",
+          "translations": {
+            "en": {
+              "title": "For a complete recovery",
+              "name": "Example Patient"
+            },
+            "he": {
+              "title": "לרפואה שלמה",
+              "name": "פלוני בן פלונית"
+            }
+          },
+          "isFeatured": true,
+          "placements": [
+            "dedicationsScreen"
+          ]
+        },
+        "sortOrder": 1024,
+        "revision": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
       }
     },
     {
       "path": "publishedApps/demo-prayers/dedications/recovery-example",
       "data": {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "typeId": "recovery",
-        "typeTitles": { "en": "Recovery", "he": "לרפואה שלמה" },
         "translations": {
           "en": {
             "title": "For a complete recovery",
@@ -160,9 +195,13 @@
           }
         },
         "isFeatured": true,
-        "placements": ["dedicationsScreen"],
-        "sortOrder": 1,
-        "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
+        "placements": [
+          "dedicationsScreen"
+        ],
+        "sortOrder": 1024,
+        "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
       }
     },
     {
@@ -175,12 +214,38 @@
         ],
         "defaultLanguage": "he",
         "isActive": true,
-        "activeDedicationCount": 2,
-        "featuredDedicationCount": 1,
+        "presentation": {
+          "showsTypeTitle": true,
+          "showsDescription": true
+        },
+        "dedicationCount": 2,
         "createdAt": {
           "$timestamp": "2026-01-01T00:00:00Z"
         },
         "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "bundleIdentifiers/com.example.hebrew-community",
+      "data": {
+        "appId": "hebrew-community"
+      }
+    },
+    {
+      "path": "publishedApps/hebrew-community",
+      "data": {
+        "schemaVersion": 2,
+        "supportedLanguages": [
+          "he"
+        ],
+        "defaultLanguage": "he",
+        "presentation": {
+          "showsTypeTitle": true,
+          "showsDescription": true
+        },
+        "revision": {
           "$timestamp": "2026-01-01T00:00:00Z"
         }
       }
@@ -188,60 +253,39 @@
     {
       "path": "apps/hebrew-community/dedications/merit-example",
       "data": {
-        "typeId": "merit",
-        "translations": {
-          "he": {
-            "title": "לזכות",
-            "name": "משפחה לדוגמה"
-          }
+        "status": "published",
+        "draft": {
+          "typeId": "merit",
+          "translations": {
+            "he": {
+              "title": "לזכות",
+              "name": "משפחה לדוגמה"
+            }
+          },
+          "isFeatured": true,
+          "placements": [
+            "dedicationsScreen"
+          ]
         },
-        "isFeatured": true,
-        "placements": [
-          "dedicationsScreen"
-        ],
+        "published": {
+          "typeId": "merit",
+          "translations": {
+            "he": {
+              "title": "לזכות",
+              "name": "משפחה לדוגמה"
+            }
+          },
+          "isFeatured": true,
+          "placements": [
+            "dedicationsScreen"
+          ]
+        },
         "sortOrder": 0,
-        "isActive": true,
+        "revision": 1,
         "createdAt": {
           "$timestamp": "2026-01-01T00:00:00Z"
         },
         "updatedAt": {
-          "$timestamp": "2026-01-01T00:00:00Z"
-        }
-      }
-    },
-    {
-      "path": "apps/hebrew-community/dedications/success-example",
-      "data": {
-        "typeId": "success",
-        "translations": {
-          "he": {
-            "title": "להצלחה",
-            "name": "תלמידי הקהילה לדוגמה"
-          }
-        },
-        "isFeatured": false,
-        "placements": [
-          "dedicationsScreen"
-        ],
-        "sortOrder": 1,
-        "isActive": true,
-        "createdAt": {
-          "$timestamp": "2026-01-01T00:00:00Z"
-        },
-        "updatedAt": {
-          "$timestamp": "2026-01-01T00:00:00Z"
-        }
-      }
-    },
-    {
-      "path": "publishedApps/hebrew-community",
-      "data": {
-        "schemaVersion": 1,
-        "supportedLanguages": [
-          "he"
-        ],
-        "defaultLanguage": "he",
-        "publishedAt": {
           "$timestamp": "2026-01-01T00:00:00Z"
         }
       }
@@ -249,7 +293,7 @@
     {
       "path": "publishedApps/hebrew-community/dedications/merit-example",
       "data": {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "typeId": "merit",
         "translations": {
           "he": {
@@ -262,11 +306,47 @@
           "dedicationsScreen"
         ],
         "sortOrder": 0,
-        "typeTitles": {
-          "en": "Merit",
-          "he": "לזכות"
-        },
         "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "apps/hebrew-community/dedications/success-example",
+      "data": {
+        "status": "published",
+        "draft": {
+          "typeId": "success",
+          "translations": {
+            "he": {
+              "title": "להצלחה",
+              "name": "תלמידי הקהילה לדוגמה"
+            }
+          },
+          "isFeatured": false,
+          "placements": [
+            "dedicationsScreen"
+          ]
+        },
+        "published": {
+          "typeId": "success",
+          "translations": {
+            "he": {
+              "title": "להצלחה",
+              "name": "תלמידי הקהילה לדוגמה"
+            }
+          },
+          "isFeatured": false,
+          "placements": [
+            "dedicationsScreen"
+          ]
+        },
+        "sortOrder": 1024,
+        "revision": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
           "$timestamp": "2026-01-01T00:00:00Z"
         }
       }
@@ -274,7 +354,7 @@
     {
       "path": "publishedApps/hebrew-community/dedications/success-example",
       "data": {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "typeId": "success",
         "translations": {
           "he": {
@@ -286,12 +366,146 @@
         "placements": [
           "dedicationsScreen"
         ],
+        "sortOrder": 1024,
+        "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "dedicationTypes/memorial",
+      "data": {
+        "localizedTitles": {
+          "en": "Memorial",
+          "he": "לעילוי נשמת"
+        },
+        "sortOrder": 0,
+        "isActive": true,
+        "referenceCount": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedDedicationTypes/memorial",
+      "data": {
+        "schemaVersion": 2,
+        "localizedTitles": {
+          "en": "Memorial",
+          "he": "לעילוי נשמת"
+        },
+        "sortOrder": 0
+      }
+    },
+    {
+      "path": "dedicationTypes/recovery",
+      "data": {
+        "localizedTitles": {
+          "en": "Recovery",
+          "he": "לרפואה שלמה"
+        },
         "sortOrder": 1,
-        "typeTitles": {
+        "isActive": true,
+        "referenceCount": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedDedicationTypes/recovery",
+      "data": {
+        "schemaVersion": 2,
+        "localizedTitles": {
+          "en": "Recovery",
+          "he": "לרפואה שלמה"
+        },
+        "sortOrder": 1
+      }
+    },
+    {
+      "path": "dedicationTypes/success",
+      "data": {
+        "localizedTitles": {
           "en": "Success",
           "he": "להצלחה"
         },
-        "publishedAt": {
+        "sortOrder": 2,
+        "isActive": true,
+        "referenceCount": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedDedicationTypes/success",
+      "data": {
+        "schemaVersion": 2,
+        "localizedTitles": {
+          "en": "Success",
+          "he": "להצלחה"
+        },
+        "sortOrder": 2
+      }
+    },
+    {
+      "path": "dedicationTypes/merit",
+      "data": {
+        "localizedTitles": {
+          "en": "Merit",
+          "he": "לזכות"
+        },
+        "sortOrder": 3,
+        "isActive": true,
+        "referenceCount": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedDedicationTypes/merit",
+      "data": {
+        "schemaVersion": 2,
+        "localizedTitles": {
+          "en": "Merit",
+          "he": "לזכות"
+        },
+        "sortOrder": 3
+      }
+    },
+    {
+      "path": "publishedCatalog/current",
+      "data": {
+        "schemaVersion": 2,
+        "revision": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "admins/local-admin",
+      "data": {
+        "role": "administrator",
+        "isActive": true,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
           "$timestamp": "2026-01-01T00:00:00Z"
         }
       }

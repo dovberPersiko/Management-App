@@ -29,8 +29,7 @@ import DedicationsDomain
             values.append(
                 try ApplicationSummary(
                     application: application,
-                    activeDedicationCount: 0,
-                    featuredDedicationCount: 0
+                    dedicationCount: 0
                 )
             )
         }
@@ -41,8 +40,7 @@ import DedicationsDomain
             values.append(
                 try ApplicationSummary(
                     application: application,
-                    activeDedicationCount: previous?.activeDedicationCount ?? 0,
-                    featuredDedicationCount: previous?.featuredDedicationCount ?? 0
+                    dedicationCount: previous?.dedicationCount ?? 0
                 )
             )
         }

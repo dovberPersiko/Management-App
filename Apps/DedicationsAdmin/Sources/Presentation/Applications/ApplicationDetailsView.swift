@@ -35,11 +35,8 @@ struct ApplicationDetailsView: View {
             }
 
             Section("application.details.dedications") {
-                LabeledContent("applications.count.active") {
-                    Text(summary.activeDedicationCount, format: .number)
-                }
-                LabeledContent("applications.count.featured") {
-                    Text(summary.featuredDedicationCount, format: .number)
+                LabeledContent("applications.count.dedications") {
+                    Text(summary.dedicationCount, format: .number)
                 }
                 NavigationLink(value: AdminRoute.dedicationEditor(summary.id)) {
                     Label("dedication.add", systemImage: "plus")

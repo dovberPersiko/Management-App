@@ -12,34 +12,57 @@ public final class FirebasePublishedDedicationsRepository:
         self.firestore = firestore
     }
 
-    /// Fetches deterministically ordered public dedications from the server.
+    /// Fetches deterministically ordered public dedications from the server. Type titles come
+    /// from the public catalog, which all applications share.
     public func publishedDedications(
         applicationId: ApplicationID
     ) async throws -> [PublishedDedication] {
         try await FirestoreRepositorySupport.perform {
-            let applicationReference = firestore.collection("publishedApps")
-                .document(applicationId.value)
-            let applicationSnapshot = try await applicationReference.getDocument(source: .server)
-            guard applicationSnapshot.exists else {
+            let application = try await firestore.publishedApplicationDocument(applicationId)
+                .getDocument(source: .server)
+            guard application.exists else {
                 return []
             }
-            let applicationDocument = try FirestoreRepositorySupport.decode(
+            try FirestoreRepositorySupport.decode(
                 PublishedApplicationDocument.self,
-                from: applicationSnapshot
+                from: application
             )
-            try applicationDocument.validateSchemaVersion()
+            .validateSchemaVersion()
 
-            let snapshot = try await applicationReference.collection("dedications")
+            let dedications = try await firestore.publishedDedicationCollection(applicationId)
                 .order(by: "sortOrder")
                 .order(by: FieldPath.documentID())
                 .getDocuments(source: .server)
-            return try snapshot.documents.map { snapshot in
-                let id = try DedicationID(snapshot.documentID)
-                let document = try FirestoreRepositorySupport.decode(
-                    PublishedDedicationDocument.self,
-                    from: snapshot
-                )
-                return try document.domainValue(id: id, applicationId: applicationId)
+            guard !dedications.isEmpty else {
+                return []
+            }
+            let types = try await firestore.publishedTypeCollection.getDocuments(source: .server)
+            let titles = Dictionary(
+                uniqueKeysWithValues: try types.documents.map { snapshot in
+                    let type = try FirestoreRepositorySupport.decode(
+                        PublishedDedicationTypeDocument.self,
+                        from: snapshot
+                    )
+                    return (snapshot.documentID, type.localizedTitles)
+                }
+            )
+
+            return try dedications.documents.map { snapshot in
+                try FirestoreRepositorySupport.stored(snapshot) {
+                    let document = try FirestoreRepositorySupport.decode(
+                        PublishedDedicationDocument.self,
+                        from: snapshot
+                    )
+                    guard let typeTitles = titles[document.typeId] else {
+                        throw RepositoryError.invalidData(
+                            reason: "The type \(document.typeId) is not in the public catalog.")
+                    }
+                    return try document.domainValue(
+                        id: DedicationID(snapshot.documentID),
+                        applicationId: applicationId,
+                        typeTitles: typeTitles
+                    )
+                }
             }
         }
     }

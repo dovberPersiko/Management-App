@@ -1,7 +1,7 @@
 import DedicationsDomain
 import Foundation
 
-/// Minimal public fields stored at `publishedApps/{appId}`.
+/// Public fields stored at `publishedApps/{appId}`.
 public struct PublishedApplicationDocument: Codable, Equatable, Sendable {
     /// Published document contract version.
     public let schemaVersion: Int
@@ -9,18 +9,21 @@ public struct PublishedApplicationDocument: Codable, Equatable, Sendable {
     public let supportedLanguages: [String]
     /// Normalized fallback BCP 47 language identifier.
     public let defaultLanguage: String
-    /// Resolved server timestamp of the latest publication.
-    public let publishedAt: Date
+    /// How consumer apps show dedications.
+    public let presentation: PresentationSettings
+    /// Changes with every write to the application's public data.
+    public let revision: Date
 
     /// Creates a public projection from an active application.
-    public init(application: Application, publishedAt: Date) throws {
+    public init(application: Application, revision: Date) throws {
         guard application.isActive else {
             throw FirestoreSchemaError.inactiveContent
         }
         self.schemaVersion = FirestoreSchema.publishedVersion
         self.supportedLanguages = application.supportedLanguages.map(\.value)
         self.defaultLanguage = application.defaultLanguage.value
-        self.publishedAt = publishedAt
+        self.presentation = application.presentation
+        self.revision = revision
     }
 
     /// Verifies that this public projection is supported by the current SDK.

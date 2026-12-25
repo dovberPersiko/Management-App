@@ -21,6 +21,8 @@ public struct Application: Codable, Identifiable, Equatable, Sendable {
     public let defaultLanguage: LanguageIdentifier
     /// Whether the application can receive active dedications.
     public let isActive: Bool
+    /// How consumer apps show dedications.
+    public let presentation: PresentationSettings
     /// The instant when the application record was created.
     public let createdAt: Date
     /// The instant when the application record was last updated.
@@ -34,6 +36,7 @@ public struct Application: Codable, Identifiable, Equatable, Sendable {
         supportedLanguages: [LanguageIdentifier],
         defaultLanguage: LanguageIdentifier,
         isActive: Bool,
+        presentation: PresentationSettings = .standard,
         createdAt: Date,
         updatedAt: Date
     ) throws {
@@ -72,6 +75,7 @@ public struct Application: Codable, Identifiable, Equatable, Sendable {
         self.supportedLanguages = supportedLanguages
         self.defaultLanguage = defaultLanguage
         self.isActive = isActive
+        self.presentation = presentation
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -89,16 +93,13 @@ public struct Application: Codable, Identifiable, Equatable, Sendable {
             ),
             defaultLanguage: container.decode(LanguageIdentifier.self, forKey: .defaultLanguage),
             isActive: container.decode(Bool.self, forKey: .isActive),
+            presentation: container.decodeIfPresent(
+                PresentationSettings.self,
+                forKey: .presentation
+            ) ?? .standard,
             createdAt: container.decode(Date.self, forKey: .createdAt),
             updatedAt: container.decode(Date.self, forKey: .updatedAt)
         )
-    }
-
-    /// Validates that a dedication belongs to this application and has text in its default
-    /// language. Other supported languages are optional (decision D4).
-    public func validate(dedication: Dedication) throws {
-        try validateOwnership(dedication.applicationId)
-        try dedication.validateTranslations(requiredLanguages: [defaultLanguage])
     }
 
     /// Validates that a version of a dedication can be published in this application.

@@ -25,23 +25,11 @@ struct ApplicationRowView: View {
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
 
-            let countsLayout =
-                dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout(alignment: .center, spacing: 20))
-
-            countsLayout {
-                dedicationCount(
-                    summary.activeDedicationCount,
-                    title: "applications.count.active",
-                    systemImage: "checkmark.circle"
-                )
-                dedicationCount(
-                    summary.featuredDedicationCount,
-                    title: "applications.count.featured",
-                    systemImage: "star"
-                )
-            }
+            dedicationCount(
+                summary.dedicationCount,
+                title: "applications.count.dedications",
+                systemImage: "text.book.closed"
+            )
         }
         .accessibilityElement(children: .combine)
     }

@@ -9,15 +9,11 @@ func applicationSummaryRejectsNegativeCounts() throws {
 
     #expect(
         throws: DomainValidationError.negativeCount(
-            field: "application.activeDedicationCount",
+            field: "application.dedicationCount",
             value: -1
         )
     ) {
-        try ApplicationSummary(
-            application: application,
-            activeDedicationCount: -1,
-            featuredDedicationCount: 0
-        )
+        try ApplicationSummary(application: application, dedicationCount: -1)
     }
 }
 
@@ -129,12 +125,12 @@ func dedicationRejectsMoreThanFiveTranslations() throws {
 
     #expect(
         throws: DomainValidationError.tooManyLanguages(
-            field: "dedication.translations",
+            field: "dedicationContent.translations",
             maximum: 5,
             actual: 6
         )
     ) {
-        try makeDedication(translations: translations)
+        try makeContent(translations: translations)
     }
 }
 
@@ -168,21 +164,21 @@ func dedicationRejectsInvalidDateRange() throws {
             endDate: endDate
         )
     ) {
-        try makeDedication(startDate: startDate, endDate: endDate)
+        try makeContent(startDate: startDate, endDate: endDate)
     }
 }
 
 @Test
 func dedicationRequiresAtLeastOnePlacement() throws {
     #expect(throws: DomainValidationError.placementsEmpty) {
-        try makeDedication(placements: [])
+        try makeContent(placements: [])
     }
 }
 
 @Test
 func dedicationRequiresAtLeastOneTranslation() throws {
     #expect(throws: DomainValidationError.translationsEmpty) {
-        try makeDedication(translations: [:])
+        try makeContent(translations: [:])
     }
 }
 
@@ -280,12 +276,10 @@ func onlyTheDefaultLanguageIsRequiredAndMissingLanguagesAreReported() throws {
         supportedLanguages: [english, hebrew],
         defaultLanguage: english
     )
-    let dedication = try makeDedication(
-        translations: [english: try makeTranslation()]
-    )
+    let content = try makeContent(translations: [english: try makeTranslation()])
 
-    try application.validate(dedication: dedication)
-    #expect(application.missingLanguages(in: dedication.translations) == [hebrew])
+    try application.validate(content: content, of: application.id)
+    #expect(application.missingLanguages(in: content.translations) == [hebrew])
 }
 
 @Test
@@ -296,10 +290,10 @@ func dedicationWithoutDefaultLanguageTextIsRejected() throws {
         supportedLanguages: [english, hebrew],
         defaultLanguage: hebrew
     )
-    let dedication = try makeDedication(translations: [english: try makeTranslation()])
+    let content = try makeContent(translations: [english: try makeTranslation()])
 
     #expect(throws: DomainValidationError.missingTranslations([hebrew])) {
-        try application.validate(dedication: dedication)
+        try application.validate(content: content, of: application.id)
     }
 }
 
@@ -372,15 +366,6 @@ func dedicationTypeTitlesMatchFirestoreLimit() throws {
 }
 
 @Test
-func multipleDedicationsCanBeFeatured() throws {
-    let first = try makeDedication(id: DedicationID("first"), isFeatured: true)
-    let second = try makeDedication(id: DedicationID("second"), isFeatured: true)
-
-    #expect(first.isFeatured)
-    #expect(second.isFeatured)
-}
-
-@Test
 func allModelsRoundTripThroughCodable() throws {
     let english = try LanguageIdentifier("en-US")
     let hebrew = try LanguageIdentifier("he-IL")
@@ -389,7 +374,7 @@ func allModelsRoundTripThroughCodable() throws {
         supportedLanguages: [english, hebrew],
         defaultLanguage: english
     )
-    let dedication = try makeDedication(
+    let content = try makeContent(
         translations: [
             english: translation,
             hebrew: try DedicationTranslation(title: "לזכר", name: "ישראל"),
@@ -402,16 +387,16 @@ func allModelsRoundTripThroughCodable() throws {
         isActive: true
     )
     let publishedDedication = try PublishedDedication(
-        id: dedication.id,
-        applicationId: dedication.applicationId,
-        typeId: dedication.typeId,
+        id: DedicationID("dedication-one"),
+        applicationId: application.id,
+        typeId: content.typeId,
         typeTitles: dedicationType.localizedTitles,
-        translations: dedication.translations,
-        isFeatured: dedication.isFeatured,
-        placements: dedication.placements,
-        startDate: dedication.startDate,
-        endDate: dedication.endDate,
-        sortOrder: dedication.sortOrder,
+        translations: content.translations,
+        isFeatured: content.isFeatured,
+        placements: content.placements,
+        startDate: content.schedule.startDate,
+        endDate: content.schedule.endDate,
+        sortOrder: 0,
         publishedAt: referenceDate
     )
 
@@ -420,7 +405,7 @@ func allModelsRoundTripThroughCodable() throws {
     let decoder = JSONDecoder()
 
     #expect(try roundTrip(application, encoder: encoder, decoder: decoder) == application)
-    #expect(try roundTrip(dedication, encoder: encoder, decoder: decoder) == dedication)
+    #expect(try roundTrip(content, encoder: encoder, decoder: decoder) == content)
     #expect(try roundTrip(translation, encoder: encoder, decoder: decoder) == translation)
     #expect(try roundTrip(dedicationType, encoder: encoder, decoder: decoder) == dedicationType)
     #expect(
@@ -428,8 +413,8 @@ func allModelsRoundTripThroughCodable() throws {
             == publishedDedication
     )
 
-    let dedicationData = try encoder.encode(dedication)
-    let object = try #require(JSONSerialization.jsonObject(with: dedicationData) as? [String: Any])
+    let contentData = try encoder.encode(content)
+    let object = try #require(JSONSerialization.jsonObject(with: contentData) as? [String: Any])
     let translations = try #require(object["translations"] as? [String: Any])
     #expect(translations["en-US"] != nil)
     #expect(translations["he-IL"] != nil)
@@ -452,11 +437,11 @@ func decodingRevalidatesApplicationSettings() throws {
 @Test
 func decodingRejectsInvalidDedicationDateRange() throws {
     let startDate = referenceDate
-    let dedication = try makeDedication(
+    let schedule = try PublicationSchedule(
         startDate: startDate,
         endDate: startDate.addingTimeInterval(60)
     )
-    let encoded = try JSONEncoder().encode(dedication)
+    let encoded = try JSONEncoder().encode(schedule)
     var object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
     object["endDate"] = object["startDate"]
     let invalidData = try JSONSerialization.data(withJSONObject: object)
@@ -467,7 +452,7 @@ func decodingRejectsInvalidDedicationDateRange() throws {
             endDate: startDate
         )
     ) {
-        try JSONDecoder().decode(Dedication.self, from: invalidData)
+        try JSONDecoder().decode(PublicationSchedule.self, from: invalidData)
     }
 }
 
@@ -492,28 +477,19 @@ private func makeApplication(
     )
 }
 
-private func makeDedication(
-    id: DedicationID? = nil,
+private func makeContent(
     translations: [LanguageIdentifier: DedicationTranslation]? = nil,
-    isFeatured: Bool = false,
     placements: Set<DedicationPlacement> = [.splash, .dedicationsScreen],
     startDate: Date? = nil,
     endDate: Date? = nil
-) throws -> Dedication {
+) throws -> DedicationContent {
     let english = try LanguageIdentifier("en-US")
-    return try Dedication(
-        id: id ?? DedicationID("dedication-one"),
-        applicationId: ApplicationID("application-one"),
+    return try DedicationContent(
         typeId: DedicationTypeID("memorial"),
         translations: translations ?? [english: try makeTranslation()],
-        isFeatured: isFeatured,
+        isFeatured: false,
         placements: placements,
-        isActive: true,
-        startDate: startDate,
-        endDate: endDate,
-        sortOrder: 0,
-        createdAt: referenceDate,
-        updatedAt: referenceDate.addingTimeInterval(30)
+        schedule: PublicationSchedule(startDate: startDate, endDate: endDate)
     )
 }
 

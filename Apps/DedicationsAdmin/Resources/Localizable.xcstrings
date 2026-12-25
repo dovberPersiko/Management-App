@@ -281,18 +281,11 @@
         "he" : { "stringUnit" : { "state" : "translated", "value" : "הוספת יישום" } }
       }
     },
-    "applications.count.active" : {
+    "applications.count.dedications" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active dedications" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות פעילות" } }
-      }
-    },
-    "applications.count.featured" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Featured" } },
-        "he" : { "stringUnit" : { "state" : "translated", "value" : "מומלצות" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dedications" } },
+        "he" : { "stringUnit" : { "state" : "translated", "value" : "הקדשות" } }
       }
     },
     "applications.deactivate" : {

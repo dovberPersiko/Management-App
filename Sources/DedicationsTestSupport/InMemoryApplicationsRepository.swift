@@ -12,8 +12,7 @@ public actor InMemoryApplicationsRepository: ApplicationsObserving {
         for application in applications {
             let summary = try ApplicationSummary(
                 application: application,
-                activeDedicationCount: 0,
-                featuredDedicationCount: 0
+                dedicationCount: 0
             )
             guard storage.updateValue(summary, forKey: application.id) == nil else {
                 throw RepositoryError.conflict(
@@ -64,8 +63,7 @@ public actor InMemoryApplicationsRepository: ApplicationsObserving {
         }
         storage[application.id] = try ApplicationSummary(
             application: application,
-            activeDedicationCount: 0,
-            featuredDedicationCount: 0
+            dedicationCount: 0
         )
         observers.send(orderedSummaries(), to: true)
     }
@@ -75,8 +73,7 @@ public actor InMemoryApplicationsRepository: ApplicationsObserving {
         let previous = storage[application.id]
         storage[application.id] = try ApplicationSummary(
             application: application,
-            activeDedicationCount: previous?.activeDedicationCount ?? 0,
-            featuredDedicationCount: previous?.featuredDedicationCount ?? 0
+            dedicationCount: previous?.dedicationCount ?? 0
         )
         observers.send(orderedSummaries(), to: true)
     }

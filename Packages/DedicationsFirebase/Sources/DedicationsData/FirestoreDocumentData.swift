@@ -1,36 +1,16 @@
 import DedicationsDomain
 @preconcurrency import FirebaseFirestore
 
+/// The fields that are written. Audit dates, counters and revisions are added by the writer.
 enum FirestoreDocumentData {
-    static func administrativeApplication(
-        _ application: Application,
-        createdAt: Any,
-        activeDedicationCount: Int,
-        featuredDedicationCount: Int
-    ) -> [String: Any] {
+    static func application(_ application: Application) -> [String: Any] {
         [
             "name": application.name,
             "bundleIdentifier": application.bundleIdentifier,
             "supportedLanguages": application.supportedLanguages.map(\.value),
             "defaultLanguage": application.defaultLanguage.value,
             "isActive": application.isActive,
-            "activeDedicationCount": activeDedicationCount,
-            "featuredDedicationCount": featuredDedicationCount,
-            "createdAt": createdAt,
-            "updatedAt": FieldValue.serverTimestamp(),
-        ]
-    }
-
-    static func administrativeApplicationUpdate(
-        _ application: Application
-    ) -> [String: Any] {
-        [
-            "name": application.name,
-            "bundleIdentifier": application.bundleIdentifier,
-            "supportedLanguages": application.supportedLanguages.map(\.value),
-            "defaultLanguage": application.defaultLanguage.value,
-            "isActive": application.isActive,
-            "updatedAt": FieldValue.serverTimestamp(),
+            "presentation": presentation(application.presentation),
         ]
     }
 
@@ -39,59 +19,66 @@ enum FirestoreDocumentData {
             "schemaVersion": FirestoreSchema.publishedVersion,
             "supportedLanguages": application.supportedLanguages.map(\.value),
             "defaultLanguage": application.defaultLanguage.value,
-            "publishedAt": FieldValue.serverTimestamp(),
+            "presentation": presentation(application.presentation),
+            "revision": FieldValue.serverTimestamp(),
         ]
     }
 
-    static func administrativeDedication(
-        _ dedication: Dedication,
-        createdAt: Any
-    ) -> [String: Any] {
+    static func content(_ content: DedicationContent) -> [String: Any] {
         var data: [String: Any] = [
-            "typeId": dedication.typeId.value,
-            "translations": translations(dedication.translations),
-            "isFeatured": dedication.isFeatured,
-            "placements": dedication.placements.map(\.rawValue).sorted(),
-            "isActive": dedication.isActive,
-            "sortOrder": dedication.sortOrder,
-            "createdAt": createdAt,
-            "updatedAt": FieldValue.serverTimestamp(),
+            "typeId": content.typeId.value,
+            "translations": translations(content.translations),
+            "isFeatured": content.isFeatured,
+            "placements": content.placements.map(\.rawValue).sorted(),
         ]
-        data["startDate"] = dedication.startDate.map(Timestamp.init(date:))
-        data["endDate"] = dedication.endDate.map(Timestamp.init(date:))
+        data["startDate"] = content.schedule.startDate.map(Timestamp.init(date:))
+        data["endDate"] = content.schedule.endDate.map(Timestamp.init(date:))
         return data
     }
 
+    /// The public copy of a stored `published` map. The stored values are passed through as
+    /// they are, because the rules require the two to be identical.
     static func publishedDedication(
-        _ dedication: Dedication,
-        dedicationType: DedicationType
+        _ storedContent: [String: Any],
+        sortOrder: Int
     ) -> [String: Any] {
-        var data: [String: Any] = [
-            "schemaVersion": FirestoreSchema.publishedVersion,
-            "typeId": dedication.typeId.value,
-            "typeTitles": localizedStrings(dedicationType.localizedTitles),
-            "translations": translations(dedication.translations),
-            "isFeatured": dedication.isFeatured,
-            "placements": dedication.placements.map(\.rawValue).sorted(),
-            "sortOrder": dedication.sortOrder,
-            "publishedAt": FieldValue.serverTimestamp(),
-        ]
-        data["startDate"] = dedication.startDate.map(Timestamp.init(date:))
-        data["endDate"] = dedication.endDate.map(Timestamp.init(date:))
+        var data = storedContent
+        data["schemaVersion"] = FirestoreSchema.publishedVersion
+        data["sortOrder"] = sortOrder
+        data["publishedAt"] = FieldValue.serverTimestamp()
         return data
     }
 
-    static func dedicationType(
-        _ dedicationType: DedicationType,
-        createdAt: Any
-    ) -> [String: Any] {
+    static func dedicationType(_ dedicationType: DedicationType) -> [String: Any] {
         [
             "localizedTitles": localizedStrings(dedicationType.localizedTitles),
             "sortOrder": dedicationType.sortOrder,
             "isActive": dedicationType.isActive,
-            "createdAt": createdAt,
-            "updatedAt": FieldValue.serverTimestamp(),
         ]
+    }
+
+    static func publishedDedicationType(_ dedicationType: DedicationType) -> [String: Any] {
+        [
+            "schemaVersion": FirestoreSchema.publishedVersion,
+            "localizedTitles": localizedStrings(dedicationType.localizedTitles),
+            "sortOrder": dedicationType.sortOrder,
+        ]
+    }
+
+    static func publishedCatalog() -> [String: Any] {
+        [
+            "schemaVersion": FirestoreSchema.publishedVersion,
+            "revision": FieldValue.serverTimestamp(),
+        ]
+    }
+
+    private static func presentation(_ settings: PresentationSettings) -> [String: Any] {
+        var data: [String: Any] = [
+            "showsTypeTitle": settings.showsTypeTitle,
+            "showsDescription": settings.showsDescription,
+        ]
+        data["featuredLimit"] = settings.featuredLimit
+        return data
     }
 
     private static func translations(

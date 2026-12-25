@@ -13,28 +13,24 @@ public struct AdministrativeApplicationDocument: Codable, Equatable, Sendable {
     public let defaultLanguage: String
     /// Whether the application may have a public projection.
     public let isActive: Bool
-    /// Precomputed number of active dedications.
-    public let activeDedicationCount: Int
-    /// Precomputed number of featured dedications.
-    public let featuredDedicationCount: Int
+    /// How consumer apps show dedications.
+    public let presentation: PresentationSettings
+    /// Number of dedication records, including soft-deleted ones.
+    public let dedicationCount: Int
     /// Resolved creation server timestamp.
     public let createdAt: Date
     /// Resolved modification server timestamp.
     public let updatedAt: Date
 
     /// Creates an administrative document from a domain application.
-    public init(
-        application: Application,
-        activeDedicationCount: Int = 0,
-        featuredDedicationCount: Int = 0
-    ) {
+    public init(application: Application, dedicationCount: Int = 0) {
         self.name = application.name
         self.bundleIdentifier = application.bundleIdentifier
         self.supportedLanguages = application.supportedLanguages.map(\.value)
         self.defaultLanguage = application.defaultLanguage.value
         self.isActive = application.isActive
-        self.activeDedicationCount = activeDedicationCount
-        self.featuredDedicationCount = featuredDedicationCount
+        self.presentation = application.presentation
+        self.dedicationCount = dedicationCount
         self.createdAt = application.createdAt
         self.updatedAt = application.updatedAt
     }
@@ -48,6 +44,7 @@ public struct AdministrativeApplicationDocument: Codable, Equatable, Sendable {
             supportedLanguages: try supportedLanguages.map(LanguageIdentifier.init),
             defaultLanguage: try LanguageIdentifier(defaultLanguage),
             isActive: isActive,
+            presentation: presentation,
             createdAt: createdAt,
             updatedAt: updatedAt
         )
@@ -57,8 +54,7 @@ public struct AdministrativeApplicationDocument: Codable, Equatable, Sendable {
     public func summaryValue(id: ApplicationID) throws -> ApplicationSummary {
         try ApplicationSummary(
             application: domainValue(id: id),
-            activeDedicationCount: activeDedicationCount,
-            featuredDedicationCount: featuredDedicationCount
+            dedicationCount: dedicationCount
         )
     }
 }

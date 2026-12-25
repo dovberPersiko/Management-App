@@ -13,7 +13,7 @@ struct AdminCompositionRoot {
         let authenticationRepository = FirebaseAuthenticationRepository()
         dependencies = AdminDependencies(
             applicationsRepository: FirebaseApplicationsRepository(),
-            dedicationsRepository: FirebaseDedicationsRepository(),
+            dedicationsRepository: FirebaseDedicationRecordsRepository(),
             dedicationTypesRepository: FirebaseDedicationTypesRepository(),
             authenticationRepository: authenticationRepository
         )

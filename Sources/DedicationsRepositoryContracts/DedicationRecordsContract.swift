@@ -19,6 +19,7 @@ public enum DedicationRecordsContract: String, CaseIterable, Sendable {
     case permanentlyDeletesOnlyDeletedRecords
     case movesWithoutInvalidatingReferences
     case copiesOnlySupportedLanguages
+    case dropsUnsupportedLanguages
     case scopesRecordsToTheirApplication
     case emitsChanges
 
@@ -198,6 +199,18 @@ public enum DedicationRecordsContract: String, CaseIterable, Sendable {
             _ = try await repository.delete(current.reference)
             await #expect(throws: DomainValidationError.dedicationDeleted) {
                 try await repository.copy(first, from: app, to: other.id, newId: third)
+            }
+
+        case .dropsUnsupportedLanguages:
+            let created = try await repository.create(
+                ContractFixtures.content(["he", "en"]), id: first, applicationId: other.id)
+            #expect(created.draft.translations == (try ContractFixtures.translations(["he"])))
+            let edited = try await repository.updateDraft(
+                ContractFixtures.content(["he", "en"], name: "Edited"), of: created.reference)
+            #expect(Set(edited.draft.translations.keys) == [try LanguageIdentifier("he")])
+            await #expect(throws: DomainValidationError.translationsEmpty) {
+                try await repository.updateDraft(
+                    ContractFixtures.content(["en"]), of: edited.reference)
             }
 
         case .scopesRecordsToTheirApplication:

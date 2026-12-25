@@ -1,7 +1,10 @@
-// Authorization and integrity tests for the Schema V2 rules.
+// Authorization and integrity tests for the security rules.
 import { after, before, beforeEach, describe, test } from "node:test";
+import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { serverTimestamp } from "firebase/firestore";
+import { deleteApp, initializeApp } from "firebase/app";
+import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signOut } from "firebase/auth";
+import { connectFirestoreEmulator, doc, getDocFromServer, getFirestore, serverTimestamp } from "firebase/firestore";
 import { createApplication, deleteType, saveType } from "./client.mjs";
 import { environment } from "./environment.mjs";
 import {
@@ -129,6 +132,61 @@ describe("an administrator", () => {
   });
 });
 
+describe("an administrator's access", () => {
+  const grant = () => `admins/${administratorId}`;
+  const revoke = () => arrange((firestore) => firestore.doc(grant()).update({ isActive: false }));
+
+  test("ends as soon as the grant is removed", async () => {
+    const database = administrator();
+    await assertSucceeds(database.doc(`apps/${appId}`).get());
+    await revoke();
+    await assertFails(database.doc(`apps/${appId}`).get());
+  });
+
+  test("ends an open listener on the grant when the grant is removed", async () => {
+    // The admin app relies on this to return to the sign-in screen.
+    const events = [];
+    let notify;
+    const next = () => new Promise((resolve) => {
+      if (events.length > 0) resolve(events.shift());
+      else notify = () => resolve(events.shift());
+    });
+    const push = (event) => {
+      events.push(event);
+      notify?.();
+      notify = undefined;
+    };
+    const stop = administrator().doc(grant()).onSnapshot(
+      (snapshot) => push(snapshot.data().isActive ? "active" : "inactive"),
+      (error) => push(error.code),
+    );
+    assert.equal(await next(), "active");
+    await revoke();
+    assert.equal(await next(), "permission-denied");
+    stop();
+  });
+
+  test("works with an Authentication identity only while it is signed in", async () => {
+    const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const app = initializeApp(
+      { apiKey: "demo-api-key", projectId: testEnvironment.projectId },
+      `auth-rules-${suffix}`,
+    );
+    const auth = getAuth(app);
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    const credential = await createUserWithEmailAndPassword(auth, `admin-${suffix}@example.com`, "local-test-password");
+    await arrange((firestore) => firestore.doc(`admins/${credential.user.uid}`).set({ role: "administrator", isActive: true }));
+
+    const database = getFirestore(app);
+    connectFirestoreEmulator(database, "127.0.0.1", 8080);
+    await assert.doesNotReject(getDocFromServer(doc(database, `apps/${appId}`)));
+
+    await signOut(auth);
+    await assert.rejects(getDocFromServer(doc(database, `apps/${appId}`)));
+    await deleteApp(app);
+  });
+});
+
 // The integrity gaps that PLAN.md section 2 found in V1.
 describe("gaps of V1", () => {
   test("a counter cannot be set without a dedication change", async () => {
@@ -185,6 +243,13 @@ describe("gaps of V1", () => {
 describe("applications", () => {
   test("are created with a reservation and a public document", async () => {
     await assertSucceeds(createApplication(administrator()));
+  });
+
+  test("accept canonical BCP 47 language identifiers", async () => {
+    await assertSucceeds(createApplication(administrator(), {
+      isActive: false,
+      overrides: { supportedLanguages: ["en-US", "zh-Hant-TW", "x-internal", "en-GB-oed"], defaultLanguage: "en-US" },
+    }));
   });
 
   test("are created without a public document while inactive", async () => {

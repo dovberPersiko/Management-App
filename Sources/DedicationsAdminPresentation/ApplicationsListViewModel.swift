@@ -95,6 +95,7 @@ public final class ApplicationsListViewModel {
                 supportedLanguages: application.supportedLanguages,
                 defaultLanguage: application.defaultLanguage,
                 isActive: !application.isActive,
+                presentation: application.presentation,
                 createdAt: application.createdAt,
                 updatedAt: max(Date.now, application.updatedAt)
             )
@@ -103,8 +104,7 @@ public final class ApplicationsListViewModel {
             var updatedSummaries = summaries
             updatedSummaries[index] = try ApplicationSummary(
                 application: updated,
-                activeDedicationCount: summary.activeDedicationCount,
-                featuredDedicationCount: summary.featuredDedicationCount
+                dedicationCount: summary.dedicationCount
             )
             state = .content(updatedSummaries)
             actionErrorMessage = nil
