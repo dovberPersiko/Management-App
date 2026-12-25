@@ -8,7 +8,7 @@ public struct PublishedDedication: Codable, Identifiable, Equatable, Sendable {
     public let applicationId: ApplicationID
     /// Dynamic dedication type identifier.
     public let typeId: DedicationTypeID
-    /// Public localized type titles captured when the dedication was published.
+    /// The type's public titles, empty when the type is not in the public catalog.
     public let typeTitles: [LanguageIdentifier: String]
     /// Localized dedication content.
     public let translations: [LanguageIdentifier: DedicationTranslation]
@@ -39,9 +39,6 @@ public struct PublishedDedication: Codable, Identifiable, Equatable, Sendable {
         sortOrder: Int,
         publishedAt: Date
     ) throws {
-        guard !typeTitles.isEmpty else {
-            throw DomainValidationError.localizedTitlesEmpty
-        }
         try DomainValidation.validateLanguageCount(
             typeTitles.count,
             field: "publishedDedication.typeTitles"
@@ -77,6 +74,25 @@ public struct PublishedDedication: Codable, Identifiable, Equatable, Sendable {
         self.endDate = endDate
         self.sortOrder = sortOrder
         self.publishedAt = publishedAt
+    }
+
+    /// The same dedication with the type titles of the current catalog.
+    public func withTypeTitles(
+        _ typeTitles: [LanguageIdentifier: String]
+    ) throws -> PublishedDedication {
+        try PublishedDedication(
+            id: id,
+            applicationId: applicationId,
+            typeId: typeId,
+            typeTitles: typeTitles,
+            translations: translations,
+            isFeatured: isFeatured,
+            placements: placements,
+            startDate: startDate,
+            endDate: endDate,
+            sortOrder: sortOrder,
+            publishedAt: publishedAt
+        )
     }
 
     /// Decodes and validates a published dedication.

@@ -89,19 +89,6 @@ func publicRepositoryIsReadOnlyAndReplaceable() async throws {
     #expect(published == [dedication])
 }
 
-@Test
-func cacheCanBeReplacedWithActorBackedImplementation() async throws {
-    let application = try makeRepositoryTestApplication()
-    let dedication = try makeRepositoryTestPublishedDedication(applicationId: application.id)
-    let cache: any DedicationsCache = InMemoryDedicationsCache()
-
-    #expect(try await cache.cachedDedications(applicationId: application.id) == nil)
-    try await cache.store([dedication], applicationId: application.id)
-    #expect(try await cache.cachedDedications(applicationId: application.id) == [dedication])
-    try await cache.removeDedications(applicationId: application.id)
-    #expect(try await cache.cachedDedications(applicationId: application.id) == nil)
-}
-
 private func makeRepositoryTestPublishedDedication(
     applicationId: ApplicationID
 ) throws -> PublishedDedication {

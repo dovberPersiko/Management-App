@@ -23,7 +23,7 @@ Cloud Firestore is the remote source of truth. Consumer apps are identified inde
 | Presentation (logic) | `Sources/DedicationsAdminPresentation` | View models and the admin dependency container | Foundation, Observation, Domain |
 | Presentation (views) | `Apps/DedicationsAdmin/Sources/Presentation`, `PreviewSupport` | SwiftUI screens, navigation and previews | Foundation, SwiftUI, CoreGraphics, AdminPresentation, Domain |
 | Composition | `Apps/DedicationsAdmin/Sources/Application` | Builds concrete dependencies, localizes error messages | Foundation, SwiftUI, AdminPresentation, Data, Domain |
-| Consumer SDK | `Sources/DedicationsKit` | Public facade, and later caching, rules and reusable views | Foundation, SwiftUI, Domain |
+| Consumer SDK | `Sources/DedicationsKit` | Public facade, REST client and caching, and later display rules and reusable views | Foundation (and FoundationNetworking on Linux), SwiftUI, Domain |
 | Test support | `Sources/DedicationsTestSupport` | In-memory repositories and cache | Foundation, Domain |
 | Repository contracts | `Sources/DedicationsRepositoryContracts` | The behavior every repository must have. Used by test targets only | Foundation, Testing, Domain |
 | Infrastructure | `Backend/`, `Scripts/`, `.github/`, `Config/` | Security rules, indexes, emulators, build and CI scripts | Not imported by Swift code |
