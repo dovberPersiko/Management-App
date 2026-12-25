@@ -102,10 +102,10 @@ No live Firebase project is connected in the repository, so V2 can replace V1 wi
 
 ## 5. How the work will run
 
-- **Models.** Opus 5.6 wrote this plan. Sonnet 5.6 writes the code.
+- **Models.** Opus 5.6 wrote this plan and reviews each task. Sonnet 5.6 writes the code.
 - **Order.** One task at a time in the order below, each in its own branch and pull request.
 - **Definition of done.** Acceptance criteria checked with evidence in the pull request, relevant tests passing, documentation updated, and a code review completed with no open critical or high-severity finding.
-- **Review.** A separate review pass after each task. You merge each pull request unless you tell me otherwise.
+- **Review.** A separate review pass with Opus 5.6 after each task. You merge each pull request unless you tell me otherwise.
 - **Checkpoints.** I stop for your review at the end of each phase.
 - **Safety.** Tests use only the `demo-dedications-local` emulator project and refuse to start against any other. No credentials go in the repository. Nothing reaches production without your explicit approval.
 
@@ -135,17 +135,19 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 1: Foundation
 
 #### TASK-01 Project setup
-- **Status:** In progress. **Depends on:** plan approval.
+- **Status:** In progress: two criteria are still open. **Depends on:** plan approval.
 - **Exists:** repository structure, Makefile, emulator configuration, Git configuration.
 - **Work:** commit `PLAN.md`; add Linux and macOS CI; rename "development" to "staging" and complete the local, staging and production separation; add a UI test target; replace the roadmap with this plan.
 - **Accepted when:**
-  - [ ] A pull request runs formatting, Swift tests, rules tests and an admin app build without your Mac.
-  - [ ] All existing tests pass, or each failure is recorded and fixed.
-  - [ ] I can read build logs and Simulator screenshots from the cloud container.
-  - [ ] Each environment has its own configuration, and a Debug build cannot select production.
+  - [x] A pull request runs formatting, Swift tests, rules tests and an admin app build without your Mac. (PR #1, commit `2dc6dd4`)
+  - [ ] All existing tests pass, or each failure is recorded and fixed. (one intermittent failure is recorded and not yet fixed)
+  - [x] I can read build logs and Simulator screenshots from the cloud container. (logs download directly; each new screenshot storage host has to be allowed first)
+  - [ ] Each environment has its own configuration, and a Debug build cannot select production. (waits for the first CI build of the `Staging` configuration)
   - [x] A secret scan finds no credentials in the repository. (gitleaks 8.30.1, full history, 25 December 2026)
-- **Evidence so far (25 December 2026, in the cloud container):** 16 security rules tests and the build script tests pass; 50 Swift tests pass on Linux with Swift 6.2.3; formatting passes.
-- **Not yet run:** the 14 Firebase data tests, the iOS builds, the UI tests and the screenshots. No GitHub Actions job has run yet.
+- **Evidence (25 December 2026, GitHub Actions, commit `2dc6dd4`):** secret scan, security rules and build script tests, Swift tests on Linux, formatting, 67 Swift package tests, 3 Firebase repository tests on a Simulator, the Release build and 3 UI tests all passed.
+- **Fixed during this task:** the admin app had no launch screen, so it ran in a 320x480 window. `XCUIDevice.appearance` had no effect under `xcodebuild`, so UI tests now set the appearance through a Debug-only launch argument.
+- **Open:** `repositoriesMapAuthorizationAndConflictFailures` failed once (commit `e590cac`): one of its three administrator writes was refused as `forbidden`. It passed on the next run. Each write now has its own expectation so a repeat identifies it. The cause is not known.
+- **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Two medium findings, both fixed: the unedited placeholder in `.firebaserc` let a staging file that named the production project through, and CI never built the `Staging` configuration. Accepted low findings: actions are pinned to version tags rather than commit hashes, and the dark mode UI test forces the appearance instead of using the system setting.
 
 #### TASK-02 Architecture design
 - **Status:** Partial. **Depends on:** 01.

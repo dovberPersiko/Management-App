@@ -83,6 +83,9 @@ jobs:
       - name: Build the Release configuration
         if: ${{ !cancelled() }}
         run: make admin-build CONFIGURATION=Release
+      - name: Build the Staging configuration
+        if: ${{ !cancelled() }}
+        run: make admin-build CONFIGURATION=Staging
       - name: Run UI tests
         if: ${{ !cancelled() }}
         run: make admin-ui-test

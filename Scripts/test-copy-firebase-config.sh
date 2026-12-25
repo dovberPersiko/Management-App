@@ -44,6 +44,9 @@ rm "$root/Config/Firebase/Production/GoogleService-Info.plist"
 printf '{"projects":{"production": "demo-production"}}\n' >"$root/.firebaserc"
 expect 1 "Debug rejects the production alias from .firebaserc" Staging Debug YES
 
+printf '{"projects":{"production": "replace-with-production-project-id"}}\n' >"$root/.firebaserc"
+expect 1 "the placeholder from .firebaserc.example is not a production project" Staging Debug YES
+
 rm "$root/.firebaserc"
 expect 1 "a configuration that cannot be compared with production is rejected" Staging Debug YES
 

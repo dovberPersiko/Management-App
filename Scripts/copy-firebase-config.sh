@@ -40,6 +40,8 @@ if [[ "$environment" != "Production" ]]; then
     if [[ -f "$SRCROOT/.firebaserc" ]]; then
         production_ids+=$'\n'"$(sed -n 's/.*"production"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$SRCROOT/.firebaserc")"
     fi
+    # The unedited placeholders of .firebaserc.example do not identify a project.
+    production_ids="$(grep -v '^replace-with-' <<<"$production_ids" || true)"
     # Without a production project ID to compare against, the file cannot be trusted.
     if [[ -z "${production_ids//$'\n'/}" ]]; then
         echo "error: cannot verify $source_plist. Add the production alias to .firebaserc." >&2
