@@ -5,7 +5,7 @@ SIMULATOR ?= iPhone 17
 # Listed folders, so that the formatter never walks a package build folder.
 SWIFT_SOURCES = Sources Tests Apps Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
 
-.PHONY: admin-build admin-ui-test boundaries kit-api-check kit-integration-test scripts-test build check firebase-dev firebase-emulators firebase-measure-schema firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build admin-ui-test boundaries kit-api-check kit-integration-test samples scripts-test build check firebase-dev firebase-emulators firebase-measure-schema firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -31,6 +31,22 @@ admin-ui-test:
 		-destination 'platform=iOS Simulator,name=$(SIMULATOR)' \
 		-derivedDataPath '$(CURDIR)/.build/DerivedData' \
 		-resultBundlePath build/ui-tests.xcresult \
+		test
+
+# Builds the UIKit sample, and builds, runs and photographs the SwiftUI one.
+samples:
+	xcodebuild -project DedicationsManagement.xcodeproj \
+		-scheme KitSampleUIKit \
+		-destination 'generic/platform=iOS Simulator' \
+		-derivedDataPath '$(CURDIR)/.build/DerivedData' \
+		CODE_SIGNING_ALLOWED=NO \
+		build
+	rm -rf build/sample-tests.xcresult
+	xcodebuild -project DedicationsManagement.xcodeproj \
+		-scheme KitSampleSwiftUI \
+		-destination 'platform=iOS Simulator,name=$(SIMULATOR)' \
+		-derivedDataPath '$(CURDIR)/.build/DerivedData' \
+		-resultBundlePath build/sample-tests.xcresult \
 		test
 
 scripts-test:

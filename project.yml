@@ -31,6 +31,8 @@ targets:
     dependencies:
       - package: DedicationsManagement
         product: DedicationsAdminPresentation
+      - package: DedicationsManagement
+        product: DedicationsKit
       - package: DedicationsFirebase
         product: DedicationsData
       - package: DedicationsManagement
@@ -78,6 +80,59 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: true
         PRODUCT_BUNDLE_IDENTIFIER: com.example.DedicationsAdminUITests
+  # Sample client apps. They use only the public API of DedicationsKit, on the lowest iOS it
+  # supports.
+  KitSampleSwiftUI:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Examples/KitSample/SwiftUI
+      - path: Examples/KitSample/Shared
+    dependencies:
+      - package: DedicationsManagement
+        product: DedicationsKit
+      - package: DedicationsManagement
+        product: DedicationsDomain
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.KitSampleSwiftUI
+    scheme:
+      testTargets:
+        - KitSampleUITests
+  KitSampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Examples/KitSample/UITests
+    dependencies:
+      - target: KitSampleSwiftUI
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.KitSampleUITests
+  KitSampleUIKit:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Examples/KitSample/UIKit
+      - path: Examples/KitSample/Shared
+    dependencies:
+      - package: DedicationsManagement
+        product: DedicationsKit
+      - package: DedicationsManagement
+        product: DedicationsDomain
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.KitSampleUIKit
+    scheme: {}
   FirebaseTestHost:
     type: application
     platform: iOS

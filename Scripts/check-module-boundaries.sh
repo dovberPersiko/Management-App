@@ -13,7 +13,9 @@ allowed_imports() {
     Packages/DedicationsFirebase/Sources/DedicationsData)
         echo "Foundation DedicationsDomain FirebaseAuth FirebaseCore FirebaseFirestore"
         ;;
-    Sources/DedicationsKit) echo "Foundation FoundationNetworking SwiftUI DedicationsDomain" ;;
+    Sources/DedicationsKit)
+        echo "Foundation FoundationNetworking Observation SwiftUI UIKit DedicationsDomain"
+        ;;
     Sources/DedicationsAdminPresentation) echo "Foundation Observation DedicationsDomain" ;;
     Sources/DedicationsTestSupport) echo "Foundation DedicationsDomain" ;;
     Sources/DedicationsRepositoryContracts) echo "Foundation Testing DedicationsDomain" ;;
@@ -21,7 +23,8 @@ allowed_imports() {
         echo "Foundation SwiftUI DedicationsAdminPresentation DedicationsData DedicationsDomain"
         ;;
     Apps/DedicationsAdmin/Sources/Presentation | Apps/DedicationsAdmin/Sources/PreviewSupport)
-        echo "Foundation SwiftUI CoreGraphics DedicationsAdminPresentation DedicationsDomain"
+        echo "Foundation SwiftUI CoreGraphics DedicationsAdminPresentation DedicationsDomain \
+DedicationsKit"
         ;;
     *) return 1 ;;
     esac

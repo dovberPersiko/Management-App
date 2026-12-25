@@ -99,13 +99,18 @@ jobs:
       - name: Run UI tests
         if: ${{ !cancelled() }}
         run: make admin-ui-test
+      - name: Build and run the DedicationsKit samples
+        if: ${{ !cancelled() }}
+        run: make samples
       - name: Export screenshots
         if: always()
         run: |
-          if [ -d build/ui-tests.xcresult ]; then
-            xcrun xcresulttool export attachments \
-              --path build/ui-tests.xcresult --output-path build/screenshots
-          fi
+          for tests in ui sample; do
+            if [ -d "build/$tests-tests.xcresult" ]; then
+              xcrun xcresulttool export attachments \
+                --path "build/$tests-tests.xcresult" --output-path "build/screenshots/$tests"
+            fi
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7

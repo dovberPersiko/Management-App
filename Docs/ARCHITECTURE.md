@@ -21,9 +21,9 @@ Cloud Firestore is the remote source of truth. Consumer apps are identified inde
 | Domain | `Sources/DedicationsDomain` | Entities, value objects, validation, repository contracts, errors | Foundation |
 | Data | `Packages/DedicationsFirebase/Sources/DedicationsData` | Firebase adapters, document mapping, error mapping | Foundation, Domain, FirebaseAuth, FirebaseCore, FirebaseFirestore |
 | Presentation (logic) | `Sources/DedicationsAdminPresentation` | View models and the admin dependency container | Foundation, Observation, Domain |
-| Presentation (views) | `Apps/DedicationsAdmin/Sources/Presentation`, `PreviewSupport` | SwiftUI screens, navigation and previews | Foundation, SwiftUI, CoreGraphics, AdminPresentation, Domain |
+| Presentation (views) | `Apps/DedicationsAdmin/Sources/Presentation`, `PreviewSupport` | SwiftUI screens, navigation and previews | Foundation, SwiftUI, CoreGraphics, AdminPresentation, Domain, Kit (the preview's row) |
 | Composition | `Apps/DedicationsAdmin/Sources/Application` | Builds concrete dependencies, localizes error messages | Foundation, SwiftUI, AdminPresentation, Data, Domain |
-| Consumer SDK | `Sources/DedicationsKit` | Public facade, REST client and caching, and later display rules and reusable views | Foundation (and FoundationNetworking on Linux), SwiftUI, Domain |
+| Consumer SDK | `Sources/DedicationsKit` | Public facade, REST client, caching, display rules and reusable views | Foundation (and FoundationNetworking on Linux), Observation, SwiftUI, UIKit (the view controller only), Domain |
 | Test support | `Sources/DedicationsTestSupport` | In-memory repositories and cache | Foundation, Domain |
 | Repository contracts | `Sources/DedicationsRepositoryContracts` | The behavior every repository must have. Used by test targets only | Foundation, Testing, Domain |
 | Infrastructure | `Backend/`, `Scripts/`, `.github/`, `Config/` | Security rules, indexes, emulators, build and CI scripts | Not imported by Swift code |

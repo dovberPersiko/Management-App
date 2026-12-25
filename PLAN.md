@@ -388,13 +388,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 - **Review (Opus 5.6, 25 December 2026):** no critical or high findings. Fixed two medium: a suggested start kept the current seconds, which the picker does not show; the test of an open screen did not prove that the dedication appears at its start.
 
 #### TASK-20 SwiftUI components
-- **Status:** Not started. **Depends on:** 19, 21.
+- **Status:** In progress: written; waits for the iOS build and screenshots. **Depends on:** 19, 21.
 - **Work:** build the four components with replaceable styles, plus a UIKit wrapper.
 - **Accepted when:**
   - [ ] Two visibly different styles work without changing Kit code.
   - [ ] Screenshots cover Hebrew, English, dark mode and the largest text size without clipping.
   - [ ] VoiceOver reads each dedication as one clear sentence.
   - [ ] An app can use the data API without the components.
+- **Note:** `Examples/KitSample` also serves the first criterion of TASK-17. The administrator preview draws with `DedicationRow`.
 
 ### Phase 6: Several applications
 
