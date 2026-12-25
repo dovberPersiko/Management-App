@@ -5,7 +5,7 @@ SIMULATOR ?= iPhone 17
 # Listed folders, so that the formatter never walks a package build folder.
 SWIFT_SOURCES = Sources Tests Apps Packages/DedicationsFirebase/Sources Packages/DedicationsFirebase/Tests
 
-.PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
+.PHONY: admin-build admin-ui-test boundaries scripts-test build check firebase-dev firebase-emulators firebase-repositories-test firebase-rules-install firebase-rules-test firebase-seed firebase-validate format lint project test
 
 build:
 	swift build
@@ -36,6 +36,8 @@ admin-ui-test:
 scripts-test:
 	bash Scripts/test-copy-firebase-config.sh
 	bash Scripts/test-check-module-boundaries.sh
+	bash Scripts/test-check-deploy-target.sh
+	node --test Backend/seed/seed-firestore.test.mjs Backend/rules-tests/demo-project.test.mjs
 
 boundaries:
 	bash Scripts/check-module-boundaries.sh
@@ -54,6 +56,15 @@ firebase-emulators:
 		--config firebase.json \
 		--project $(FIREBASE_LOCAL_PROJECT) \
 		--only auth,firestore
+
+# Starts the emulators, seeds them and keeps them running until Ctrl+C.
+firebase-dev:
+	$(FIREBASE_CLI) emulators:exec \
+		--config firebase.json \
+		--project $(FIREBASE_LOCAL_PROJECT) \
+		--only auth,firestore \
+		--ui \
+		"node Backend/seed/seed-firestore.mjs && echo 'Emulators are ready. Press Ctrl+C to stop.' && node -e 'setInterval(() => {}, 60000)'"
 
 firebase-validate:
 	$(FIREBASE_CLI) emulators:exec \

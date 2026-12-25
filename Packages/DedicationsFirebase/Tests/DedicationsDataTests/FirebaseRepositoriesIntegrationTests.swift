@@ -7,6 +7,25 @@ import Testing
 
 @testable import DedicationsData
 
+/// Refuses to run against any project but the one the emulators serve.
+private func requireEmulatorProject(_ projectID: String?) throws {
+    guard projectID == FirebaseBackendEnvironment.emulatorProjectID else {
+        throw ForeignFirebaseProject(projectID: projectID)
+    }
+}
+
+/// The configured Firebase project is not the emulator project.
+private struct ForeignFirebaseProject: Error {
+    let projectID: String?
+}
+
+@Test
+func integrationTestsRefuseOtherProjects() {
+    for projectID in ["dedications-staging", "dedications-production", "demo-another", nil] {
+        #expect(throws: ForeignFirebaseProject.self) { try requireEmulatorProject(projectID) }
+    }
+}
+
 @Suite(
     .serialized,
     .enabled(
@@ -15,7 +34,7 @@ import Testing
 )
 @MainActor
 struct FirebaseRepositoriesIntegrationTests {
-    private static let projectID = "demo-dedications-local"
+    private static let projectID = FirebaseBackendEnvironment.emulatorProjectID
     private static let adminEmail = "repository-admin@example.com"
     private static let password = "local-test-password"
     private static let firebaseConfiguration: Void = FirebaseBootstrap.configure(
@@ -24,6 +43,9 @@ struct FirebaseRepositoriesIntegrationTests {
 
     init() async throws {
         _ = Self.firebaseConfiguration
+        // `configure` keeps an app that already exists, so check what is really configured
+        // before anything is written or deleted.
+        try requireEmulatorProject(FirebaseApp.app()?.options.projectID)
         try? Auth.auth().signOut()
         try await Self.delete(
             "http://127.0.0.1:9099/emulator/v1/projects/\(Self.projectID)/accounts"

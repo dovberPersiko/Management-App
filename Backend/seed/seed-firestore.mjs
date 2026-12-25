@@ -1,14 +1,11 @@
 import { readFile } from "node:fs/promises";
+import { requireDemoProject } from "../demo-project.mjs";
 
 const seedURL = new URL("./firestore-seed.json", import.meta.url);
 const seed = JSON.parse(await readFile(seedURL, "utf8"));
-const projectId = process.env.FIREBASE_PROJECT_ID ?? seed.projectId;
+const projectId = requireDemoProject(process.env.FIREBASE_PROJECT_ID ?? seed.projectId);
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080";
 const emulatorURL = new URL(`http://${emulatorHost}`);
-
-if (!projectId.startsWith("demo-")) {
-    throw new Error(`Refusing to seed non-demo Firebase project: ${projectId}`);
-}
 
 if (!["127.0.0.1", "localhost", "::1"].includes(emulatorURL.hostname)) {
     throw new Error(`Refusing to seed non-local Firestore host: ${emulatorURL.hostname}`);

@@ -20,8 +20,9 @@ import {
   getFirestore,
   serverTimestamp,
 } from "firebase/firestore";
+import { requireDemoProject } from "../demo-project.mjs";
 
-const projectId = process.env.GCLOUD_PROJECT ?? "demo-dedications-local";
+const projectId = requireDemoProject(process.env.GCLOUD_PROJECT ?? "demo-dedications-local");
 const fixedDate = new Date("2026-01-01T00:00:00Z");
 let testEnvironment;
 

@@ -164,6 +164,137 @@
         "sortOrder": 1,
         "publishedAt": { "$timestamp": "2026-01-01T00:00:00Z" }
       }
+    },
+    {
+      "path": "apps/hebrew-community",
+      "data": {
+        "name": "Hebrew Community",
+        "bundleIdentifier": "com.example.hebrew-community",
+        "supportedLanguages": [
+          "he"
+        ],
+        "defaultLanguage": "he",
+        "isActive": true,
+        "activeDedicationCount": 2,
+        "featuredDedicationCount": 1,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "apps/hebrew-community/dedications/merit-example",
+      "data": {
+        "typeId": "merit",
+        "translations": {
+          "he": {
+            "title": "לזכות",
+            "name": "משפחה לדוגמה"
+          }
+        },
+        "isFeatured": true,
+        "placements": [
+          "dedicationsScreen"
+        ],
+        "sortOrder": 0,
+        "isActive": true,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "apps/hebrew-community/dedications/success-example",
+      "data": {
+        "typeId": "success",
+        "translations": {
+          "he": {
+            "title": "להצלחה",
+            "name": "תלמידי הקהילה לדוגמה"
+          }
+        },
+        "isFeatured": false,
+        "placements": [
+          "dedicationsScreen"
+        ],
+        "sortOrder": 1,
+        "isActive": true,
+        "createdAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        },
+        "updatedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedApps/hebrew-community",
+      "data": {
+        "schemaVersion": 1,
+        "supportedLanguages": [
+          "he"
+        ],
+        "defaultLanguage": "he",
+        "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedApps/hebrew-community/dedications/merit-example",
+      "data": {
+        "schemaVersion": 1,
+        "typeId": "merit",
+        "translations": {
+          "he": {
+            "title": "לזכות",
+            "name": "משפחה לדוגמה"
+          }
+        },
+        "isFeatured": true,
+        "placements": [
+          "dedicationsScreen"
+        ],
+        "sortOrder": 0,
+        "typeTitles": {
+          "en": "Merit",
+          "he": "לזכות"
+        },
+        "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "path": "publishedApps/hebrew-community/dedications/success-example",
+      "data": {
+        "schemaVersion": 1,
+        "typeId": "success",
+        "translations": {
+          "he": {
+            "title": "להצלחה",
+            "name": "תלמידי הקהילה לדוגמה"
+          }
+        },
+        "isFeatured": false,
+        "placements": [
+          "dedicationsScreen"
+        ],
+        "sortOrder": 1,
+        "typeTitles": {
+          "en": "Success",
+          "he": "להצלחה"
+        },
+        "publishedAt": {
+          "$timestamp": "2026-01-01T00:00:00Z"
+        }
+      }
     }
   ]
 }

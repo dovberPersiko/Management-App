@@ -1,5 +1,8 @@
 /// Selects the Firebase services used by the administration application.
 public enum FirebaseBackendEnvironment: Equatable, Sendable {
+    /// The project the emulators serve. A `demo-` project has no live resources.
+    public static let emulatorProjectID = "demo-dedications-local"
+
     /// Uses the configured Firebase project.
     case configuredProject
     /// Uses local Authentication and Firestore emulators.
