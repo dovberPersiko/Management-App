@@ -61,6 +61,16 @@ public struct DedicationType: Codable, Identifiable, Equatable, Sendable {
         )
     }
 
+    /// The same type at another position.
+    public func moved(to sortOrder: Int) throws -> DedicationType {
+        try DedicationType(
+            id: id,
+            localizedTitles: localizedTitles,
+            sortOrder: sortOrder,
+            isActive: isActive
+        )
+    }
+
     /// Encodes language-keyed titles as a JSON-friendly keyed object.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)

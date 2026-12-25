@@ -6,6 +6,7 @@ public enum DedicationTypesContract: String, CaseIterable, Sendable {
     case savesAndReplaces
     case ordersBySortOrder
     case deletesAndReportsMissing
+    case movesByPosition
     case emitsChanges
 
     /// Creates the repository under test.
@@ -27,7 +28,11 @@ public enum DedicationTypesContract: String, CaseIterable, Sendable {
                 isActive: false
             )
             try await repository.save(replaced)
-            #expect(try await repository.dedicationType(id: first.id) == replaced)
+            let stored = try await repository.dedicationType(id: first.id)
+            #expect(!stored.isActive)
+            #expect(try await repository.referenceCounts()[first.id] == 0)
+            // Only a move changes the position.
+            #expect(stored.sortOrder == first.sortOrder)
 
         case .ordersBySortOrder:
             try await repository.save(second)
@@ -42,6 +47,26 @@ public enum DedicationTypesContract: String, CaseIterable, Sendable {
             try await repository.deleteDedicationType(id: first.id)
             await #expect(throws: RepositoryError.self) {
                 try await repository.dedicationType(id: first.id)
+            }
+
+        case .movesByPosition:
+            let third = try type(sortOrder: 3)
+            for value in [first, second, third] {
+                try await repository.save(value)
+            }
+            let mine = [first.id, second.id, third.id]
+            func order() async throws -> [DedicationTypeID] {
+                try await repository.dedicationTypes().map(\.id).filter(mine.contains)
+            }
+            try await repository.moveDedicationType(id: third.id, after: nil)
+            #expect(try await order() == [third.id, first.id, second.id])
+            try await repository.moveDedicationType(id: third.id, after: first.id)
+            #expect(try await order() == [first.id, third.id, second.id])
+            let moved = try await repository.dedicationType(id: third.id)
+            #expect(moved.localizedTitles == third.localizedTitles)
+            await #expect(throws: RepositoryError.self) {
+                try await repository.moveDedicationType(
+                    id: DedicationTypeID("missing"), after: nil)
             }
 
         case .emitsChanges:

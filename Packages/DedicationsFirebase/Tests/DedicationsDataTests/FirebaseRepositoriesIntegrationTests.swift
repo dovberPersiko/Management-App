@@ -330,6 +330,43 @@ struct FirebaseRepositoriesIntegrationTests {
     }
 
     @Test
+    func archivingAndReorderingTypesAtTheSameTimeKeepsBoth() async throws {
+        _ = try await signInAdministrator()
+        let applications = FirebaseApplicationsRepository()
+        let records = FirebaseDedicationRecordsRepository()
+        let types = FirebaseDedicationTypesRepository()
+        let application = try makeApplication(isActive: true)
+        try await types.save(makeDedicationType(title: "Memorial"))
+        try await types.save(makeDedicationType(id: "healing", title: "Healing"))
+        try await types.moveDedicationType(
+            id: DedicationTypeID("healing"), after: DedicationTypeID("memorial"))
+        try await applications.create(application)
+        _ = try await records.create(
+            makeContent(), id: DedicationID("record"), applicationId: application.id)
+        let memorial = try await types.dedicationType(id: DedicationTypeID("memorial"))
+        let archived = try DedicationType(
+            id: memorial.id,
+            localizedTitles: memorial.localizedTitles,
+            sortOrder: memorial.sortOrder,
+            isActive: false
+        )
+
+        let healing = try DedicationTypeID("healing")
+        async let archiving: Void = types.save(archived)
+        async let moving: Void = types.moveDedicationType(id: memorial.id, after: healing)
+        _ = try await (archiving, moving)
+
+        let stored = try await types.dedicationTypes()
+        #expect(stored.map(\.id.value) == ["healing", "memorial"])
+        #expect(stored.last?.isActive == false)
+        #expect(try await types.referenceCounts() == [healing: 0, memorial.id: 1])
+        #expect(try await Self.referenceCount(of: "memorial") == 1)
+        await #expect(throws: RepositoryError.self) {
+            try await types.deleteDedicationType(id: memorial.id)
+        }
+    }
+
+    @Test
     func changingTheTypeOfADedicationMovesItsReference() async throws {
         _ = try await signInAdministrator()
         let types = FirebaseDedicationTypesRepository()

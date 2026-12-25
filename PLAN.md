@@ -296,12 +296,14 @@ Status values: **Not started**, **Partial** (code exists but criteria are unmet 
 ### Phase 4: Dedication management
 
 #### TASK-16B Dedication types
-- **Status:** Not started (placeholder screen). **Depends on:** 13.1.
+- **Status:** In progress: written, waits for the iOS tests. **Depends on:** 13.1.
 - **Work:** build type management. Seed In memory of, For recovery, For success and For blessings, and keep the existing "In merit of" (לזכות) as a fifth type.
 - **Accepted when:**
   - [ ] A new type can be created and used without an app update.
   - [ ] A type with references can be archived but not permanently deleted.
   - [ ] Reference counts and order stay correct when two devices edit.
+- **Note:** the five default types are offered in the app ("Add default types"), not written by a script, so each environment gets them without a deployment. Saving a type never changes its position; only moving does. Deactivating and archiving are one action: it keeps the public label and records when it happened. The list shows how many dedications use each type.
+- **Review (Opus 5.6, 25 December 2026):** no critical findings. Fixed one high (renaming a type that another device had just archived restored it) and four medium: a save could undo a reorder made elsewhere; "Add default types" could replace a default that another device had renamed; a move was not checked against its unchanged neighbors; a failed action on an empty list was not shown.
 
 #### TASK-14 Dedications list
 - **Status:** Not started. **Depends on:** 16B.
